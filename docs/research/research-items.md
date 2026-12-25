@@ -7,7 +7,7 @@ What we needed to find out before designing the app, and the answers so far. Res
 ## Main results
 
 1. **We can read every Anki package format in Swift.** Tested, including decks from the real ai-anki-deck-creator exporter.
-2. **Normal iCloud sync needs Apple's paid developer program, $99 a year.** The owner declined it, so we plan to sync through a folder in iCloud Drive instead. This still needs a test.
+2. **Normal iCloud sync needs Apple's paid developer program, $99 a year.** The owner declined it, so we plan to sync through a folder in iCloud Drive instead. Access to such a folder [works on the iPhone](icloud-sync.md#tested-on-an-iphone).
 3. **"Anki" cannot be in the app's name on the App Store** without its owner's permission. Our product name is [Deck Smash](publishing.md#name).
 4. **The Swift scheduling library counts days in UTC.** In Korea its day changes at 09:00, which gives wrong intervals for morning study. Tested, with a simple fix.
 
@@ -17,15 +17,15 @@ What we needed to find out before designing the app, and the answers so far. Res
 |---|---|---|---|
 | R1 | Which deck formats exist, and can we read them? | Three package versions; all read in Swift. [Formats](anki-formats.md) | Answered |
 | R2 | How do cards turn into something to show? | HTML templates in a web view, with a template engine we write. [Cards](cards-and-scheduling.md#showing-cards) | Answered |
-| R3 | Can audio play by itself on the front? | Yes, with the iPhone's own audio player instead of the web view. [Audio](cards-and-scheduling.md#audio) | Needs an iPhone test |
+| R3 | Can audio play by itself on the front? | Yes, with the iPhone's own audio player instead of the web view. [Audio](cards-and-scheduling.md#audio) | Answered, tested on an iPhone |
 | R4 | How do we schedule reviews? | FSRS-6 through `swift-fsrs` 6.0.0, with a corrected day boundary. [Scheduling](cards-and-scheduling.md#scheduling) | Answered |
-| R5 | How do we sync through iCloud? | Keep deck and review files in an iCloud Drive folder. [Sync](icloud-sync.md) | Needs a test on real devices |
+| R5 | How do we sync through iCloud? | Keep deck and review files in an iCloud Drive folder. [Sync](icloud-sync.md) | Folder access tested on an iPhone; two devices [exempt](../phase-1/phase-1.md#exempt) |
 | R6 | What can we use and publish legally? | Our own code only; avoid Anki's code and name. [Publishing](publishing.md) | Answered, not legal advice |
 | R7 | What does it cost to run and publish? | Nothing for own use, with a reinstall every 7 days; $99 a year to publish. [Publishing](publishing.md#cost) | Answered |
 | R8 | Can existing Anki progress come along? | Possible, but not wanted. [Progress](anki-formats.md#study-progress) | Closed |
 | R9 | Are decks from strangers safe to open? | Treat them as untrusted web pages. [Rules](../software-architecture.md#untrusted-decks) | Answered |
 | R10 | Which card features do the owner's decks use? | Only text, CSS and MP3. [Decks](study-experience.md#the-decks) | Answered |
-| R11 | Can a card open ChatGPT or Claude with a ready-made prompt? | Yes, but the user taps Send. [AI prompts](ai-prompts.md) | Needs an iPhone test |
+| R11 | Can a card open ChatGPT or Claude with a ready-made prompt? | Yes, but the user taps Send. [AI prompts](ai-prompts.md) | Answered, tested on an iPhone |
 | R12 | What happens when a word appears in two units? | Each unit keeps its own card. [Repeated words](study-experience.md#repeated-words) | Decided |
 | R13 | How long does answer audio run? | About 15 seconds, up to a minute. All of it plays. [Audio length](study-experience.md#audio-length) | Decided |
 | R14 | How much daily study do 1,704 cards need? | About 80 reviews a day at 20 new cards. [Workload](study-experience.md#daily-workload) | Answered |
@@ -72,11 +72,7 @@ Decided 2026-12-25, except where another date is given.
 
 One topic is postponed until its milestone starts: [how Settings lists AI apps](ai-prompts.md#decision).
 
-These checks need an iPhone and have not been done yet. They are the work of [P1-M5](../phase-1/phase-1.md#milestones):
-
-1. Access to the [iCloud Drive folder](icloud-sync.md#tests-needed-on-real-devices) from an app signed with a free account.
-2. The [AI prompt links](ai-prompts.md#tests-needed-on-an-iphone).
-3. Automatic [audio](cards-and-scheduling.md#audio).
+The iPhone checks were done in [P1-M5](../phase-1/milestone-05-iphone-tests-overview.md), and all of them passed: the [iCloud Drive folder](icloud-sync.md#tested-on-an-iphone), the [AI prompt links](ai-prompts.md#tested-on-an-iphone) and automatic [audio](cards-and-scheduling.md#audio).
 
 ## Not researched
 

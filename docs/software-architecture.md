@@ -233,7 +233,7 @@ Run on a Mac on 2026-12-25 with throwaway code, against the owner's 20 decks whe
 
 The redirect and connection checks used `WKWebView`. SwiftUI's `WebPage` offers the same two controls in the iOS 27.3 SDK, but was not run.
 
-Nothing here has run on an iPhone. The [open device checks](research/research-items.md#still-open) still apply. If iCloud Drive access fails with a free account, only the `SyncFolder` implementation changes.
+These tests ran on a Mac. Folder access, automatic audio and the AI links were [tested on an iPhone](research/research-items.md#still-open) separately.
 
 ## Left out
 

@@ -1,6 +1,6 @@
 # P1-M5 overview: iPhone tests
 
-Status: Active
+Status: Done
 
 A throwaway app, Probe, tries three things on the owner's iPhone that later milestones rely on: access to an iCloud Drive folder, automatic audio and the AI links. The work is described in the [execution plan](milestone-05-iphone-tests-execution-plan.md).
 
@@ -24,14 +24,14 @@ Answer the [open iPhone checks](../research/research-items.md#still-open) before
 
 A test is checked when its result is recorded, whether it worked or not.
 
-- [ ] **Folder, restart:** after a force-quit, the app reads and writes in the picked folder without asking again.
-- [ ] **Folder, phone restart:** the same after restarting the iPhone.
-- [ ] **Folder, reinstall:** the same after installing over the old copy.
-- [ ] **Folder, Mac:** a file written on the phone reaches the Mac, and a file added on the Mac can be read in the app.
-- [ ] **Folder, download:** after "Remove Download" in Files, the app downloads and reads the file.
-- [ ] **Audio:** both clips play by themselves, in order, with silent mode on.
-- [ ] **AI links:** each opens its app with the whole prompt, unsent.
-- [ ] **Return:** coming back from the AI app shows the same card and side.
-- [ ] The results are in the research docs, and the folder question is settled in [AGENTS.md](../../AGENTS.md#undecided).
-- [ ] Probe is deleted from the repository and the iPhone.
-- [ ] `make check` passes.
+- [x] **Folder, restart:** after a force-quit, the app reads and writes in the picked folder without asking again. [Works](../research/icloud-sync.md#tested-on-an-iphone).
+- [x] **Folder, phone restart:** the same after restarting the iPhone. [Works](../research/icloud-sync.md#tested-on-an-iphone).
+- [x] **Folder, reinstall:** the same after installing over the old copy. [Works](../research/icloud-sync.md#tested-on-an-iphone).
+- [x] **Folder, Mac:** a file written on the phone reaches the Mac, and a file added on the Mac can be read in the app. [Works](../research/icloud-sync.md#tested-on-an-iphone).
+- [x] **Folder, download:** after "Remove Download" in Files, the app downloads and reads the file. [Works](../research/icloud-sync.md#tested-on-an-iphone).
+- [x] **Audio:** both clips play by themselves, in order, with silent mode on. [Works](../research/cards-and-scheduling.md#audio).
+- [x] **AI links:** each opens its app with the whole prompt, unsent. [Works](../research/ai-prompts.md#tested-on-an-iphone).
+- [x] **Return:** coming back from the AI app shows the same card and side. [Works](../research/ai-prompts.md#tested-on-an-iphone).
+- [x] The results are in the research docs, and the folder question is settled in [AGENTS.md](../../AGENTS.md#undecided).
+- [x] Probe is deleted from the repository and the iPhone.
+- [x] `make check` passes.

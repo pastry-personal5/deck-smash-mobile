@@ -40,9 +40,9 @@ Ask before changing these, or anything else the [owner decided](docs/research/re
 
 ## Undecided
 
-Ask before building on these. Once one is settled, remove it here and [record the decision](docs/development-process.md#decisions).
+Ask before building on anything listed here. Once one is settled, remove it here and [record the decision](docs/development-process.md#decisions).
 
-- Whether an app signed with a free account can keep using an iCloud Drive folder. It is [still untested](docs/research/icloud-sync.md#tests-needed-on-real-devices).
+Nothing is listed now.
 
 ## Documentation
 

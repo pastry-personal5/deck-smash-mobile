@@ -2,7 +2,7 @@
 
 Status: Done
 
-A button on a card that opens an AI app on the phone with a prompt about that card's word. Requested by the owner and researched 2026-12-25. Nothing here has been tried on an iPhone yet.
+A button on a card that opens an AI app on the phone with a prompt about that card's word. Requested by the owner and researched 2026-12-25. The ChatGPT and Claude links [work on the owner's iPhone](#tested-on-an-iphone).
 
 ## The feature
 
@@ -56,7 +56,12 @@ Drawbacks: the user must create each shortcut by hand, the Shortcuts app appears
 - **Privacy.** The word leaves the phone only when the user taps the button.
 - **Sync.** Templates belong in the [iCloud Drive folder](icloud-sync.md) with the other settings.
 
-## Tests needed on an iPhone
+## Tested on an iPhone
 
-1. Open each link with the app installed and signed in, using Korean text, quotes and line breaks.
-2. Return to Deck Smash and check that the same card is still showing.
+Tested on the owner's iPhone on 2026-12-26 with a throwaway app, with both AI apps installed and signed in:
+
+- **The ChatGPT and Claude links opened their apps**, not the browser. The app allowed only installed apps to take the link, with `universalLinksOnly`.
+- **The whole prompt arrived, unsent.** It had three lines with Korean text, both kinds of quotes, `&`, `+`, `=` and `%`. Everything except letters and digits was percent-encoded.
+- **Coming back showed the same card and side.** iOS had not closed the app in between.
+
+Not tested: the Claude Code link, long prompts, and a phone without the AI app.

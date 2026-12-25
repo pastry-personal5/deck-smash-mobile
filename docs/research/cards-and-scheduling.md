@@ -59,7 +59,9 @@ For anything unsupported, show the card as well as possible and say what is miss
 | Opus in `.webm` | No |
 | Ogg Vorbis | Not tested |
 
-Tested on macOS 27, not on an iPhone. ai-anki-deck-creator uses MP3.
+Tested on macOS 27. ai-anki-deck-creator uses MP3.
+
+**Tested on the owner's iPhone on 2026-12-26:** two MP3 clips played from memory with `AVAudioPlayer` and the `playback` category. They started by themselves when the app opened, played in order through the speaker, and were heard with silent mode on. The other formats were not tried there.
 
 ## Scheduling
 

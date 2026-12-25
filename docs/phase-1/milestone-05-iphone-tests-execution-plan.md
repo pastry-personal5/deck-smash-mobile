@@ -1,8 +1,8 @@
 # P1-M5 execution plan: iPhone tests
 
-Status: Active
+Status: Done
 
-How the Probe app is built, used and removed. The goal and the checklist are in the [overview](milestone-05-iphone-tests-overview.md).
+How the Probe app is built, used and removed. The goal and the checklist are in the [overview](milestone-05-iphone-tests-overview.md). Probe was in commit `bb61858` and is now deleted.
 
 ## Approach
 
