@@ -72,6 +72,8 @@ No owner decisions are open. These checks need an iPhone and wait until coding s
 - It calls the sync method unresearched. See [icloud-sync.md](icloud-sync.md).
 - It recommends not building the app now. The owner has decided to build it.
 
+[icloud-sync.md](icloud-sync.md) proposed one settings file per device and about 130 bytes per review. The [architecture](../architecture/data-and-sync.md) keeps setting changes in the same log as reviews, at about 200 bytes per review.
+
 ## Not researched
 
 - Accessibility, iPad layout, widgets, Apple Watch and Mac versions.
