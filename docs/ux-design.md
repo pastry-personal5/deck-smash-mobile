@@ -513,6 +513,7 @@ The owner's 20 decks set no colours at all and a fixed text size of 20 pixels. T
 | Four grade buttons, no swipes | Two buttons, or swiping to grade | None for one hand; the buttons are within reach | Owner |
 | No Undo | Taking back the last grade | A wrong tap stays, and changes when the card comes back | Owner |
 | No Replay or Stop button | A row of buttons above the grades | Clips are replayed one by one. A long answer is silenced only by moving on | Owner |
+| An app icon of one card cut in two | Cards that double in width, a card shaped like a D, a fan of cards, or a stack with one card knocked out | None found | Owner |
 | Grades without times | Showing when the card would come back | The effect of a grade is not visible | Owner |
 | One Ask AI menu, at the top right | A button for each template | Two taps instead of one, and out of the thumb's reach | Owner |
 | Sound plays on silent | Following silent mode | The iPhone can speak out loud on a bus | Owner |
@@ -548,4 +549,4 @@ These come on top of the [checks that need an iPhone](research/research-items.md
 
 ## Left out
 
-VoiceOver and Reduce Motion support, the app icon, a button that studies all decks together, undo, statistics, card editing, widgets, keyboard shortcuts, and a layout made for iPhone Duo. The picture for the Menu button is described here but not drawn yet.
+VoiceOver and Reduce Motion support, a button that studies all decks together, undo, statistics, card editing, widgets, keyboard shortcuts, and a layout made for iPhone Duo. The picture for the Menu button is described here but not drawn yet.

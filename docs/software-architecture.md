@@ -48,6 +48,7 @@ Makefile                     every command; run `make` to list them
 project.yml                  app settings; `make generate` turns it into DeckSmash.xcodeproj
 App/                         iPhone and iPad app
   DeckSmashApp.swift         startup: creates everything and connects it
+  AppIcon.icon/              app icon, in every iOS look; edit it in Icon Composer
   Library/ Study/ Settings/  one folder per area: views and view models
   Device/                    audio, card web view, reminders, expiry warning
 AppTests/                    tests that need the simulator

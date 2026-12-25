@@ -18,4 +18,10 @@ import Testing
         let manifest = info["UIApplicationSceneManifest"] as? [String: Any]
         #expect(manifest?["UIApplicationSupportsMultipleScenes"] as? Bool == false)
     }
+
+    @Test func hasAnIcon() {
+        let icons = info["CFBundleIcons"] as? [String: Any]
+        let primary = icons?["CFBundlePrimaryIcon"] as? [String: Any]
+        #expect(primary?["CFBundleIconName"] as? String == "AppIcon")
+    }
 }
