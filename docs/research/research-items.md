@@ -60,7 +60,9 @@ Decided 2026-12-25, except where another date is given.
 | Layers | [Three](../software-architecture.md#layers): Domain, Application and Infrastructure |
 | Name | [Deck Smash](publishing.md#name), `deck-smash` |
 | Stack and license | Swift and SwiftUI, Apache-2.0 |
-| Checks from P1-M4 on | `swift format`, SwiftLint and tests. Turn off SwiftLint's `trailing_comma` rule, which contradicts `swift format` |
+| Libraries | [Four approved](publishing.md#licenses), each added when first needed. Decided 2026-12-26 |
+| Version 1.0.0 | [What it holds and when it is finished](../phase-1/phase-1.md#goal). Decided 2026-12-26 |
+| Checks from P1-M4 on | `swift format`, SwiftLint and tests, all run by one command, by hand. No git hook and no GitHub. Turn off SwiftLint's `trailing_comma` rule, which contradicts `swift format` |
 
 ## Still open
 

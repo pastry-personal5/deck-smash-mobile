@@ -100,7 +100,7 @@ No short step is longer than 15 minutes. The queue shows cards [up to 20 minutes
 
 ### Adding the library
 
-Not added yet. When coding starts:
+Not added yet. When scheduling is built:
 
 - **Name the exact version**, because an update can change due dates: `.package(url: "https://github.com/open-spaced-repetition/swift-fsrs", exact: "6.0.0")`. The product is `FSRS`. Only the Infrastructure layer uses it.
 - **Replay a card with `next`, one review at a time.** Do not use `reschedule`: it skips a review that fails and only prints the error.

@@ -155,7 +155,7 @@ If the deck still has new cards, a second line can follow:
 
 The last line of text is the [next cards](#next-cards) line. On iPad, beside the list, there is no button.
 
-**The deck was deleted on another device** (the deleted screen)
+**The deck was deleted on another device** (the deleted screen, during study or on Ready)
 
 > **This deck was deleted**
 > It was deleted on another device. Your progress is kept, and importing the deck again brings it back.

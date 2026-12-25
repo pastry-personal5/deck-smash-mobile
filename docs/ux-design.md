@@ -243,7 +243,7 @@ When the deck has nothing left, the done screen appears:
 
 ### Deleted on another device
 
-If the deck being studied was deleted on another device, this screen appears in place of the next card:
+If the open deck was deleted on another device, this screen appears. During study it takes the place of the next card. On [Ready](#ready) it replaces the screen at once:
 
 ```text
 +--------------------------------------+
@@ -260,7 +260,7 @@ If the deck being studied was deleted on another device, this screen appears in 
 +--------------------------------------+
 ```
 
-- **The card on screen stays until it is graded**, and that grade is saved.
+- **During study, the card on screen stays until it is graded**, and that grade is saved.
 - **On iPad, beside the list, there is no button**, as on the done screen.
 
 ## iPad

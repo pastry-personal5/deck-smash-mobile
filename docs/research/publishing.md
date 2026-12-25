@@ -48,7 +48,7 @@ The project plans to use Apache-2.0.
 | [zstd](https://github.com/facebook/zstd) 1.6.0 | BSD | New package format |
 | [GRDB](https://github.com/groue/GRDB.swift) 7.12.1 | MIT | The app's database, and reading packages |
 
-All the libraries had a release in November 2026. The owner asked for `swift-fsrs` on 2026-12-25; it is [added when coding starts](cards-and-scheduling.md#adding-the-library). The other three are not approved yet.
+All the libraries had a release in November 2026. The owner approved all four by 2026-12-26. Each is added when the first feature that uses it is built, so the project never carries an unused one.
 
 ## If we publish
 

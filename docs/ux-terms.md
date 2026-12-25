@@ -19,7 +19,7 @@ The one name for each thing in Deck Smash. Used in the app, the [UX design](ux-d
 | **Ready** | The step between choosing a deck and studying it | Overview, start screen |
 | **Study** | One card at a time: question, answer, grade | Review screen, session |
 | **Done screen** | What Study shows when the deck has nothing left today | Summary, results |
-| **Deleted screen** | What Study shows when the deck was deleted on another device | Error screen |
+| **Deleted screen** | What Study or Ready shows when the deck was deleted on another device | Error screen |
 | **Today** | Totals for all decks together, and the state of sync | Info, statistics |
 | **Manage Decks** | Where decks are looked up and deleted | Decks, library |
 | **Deck Details** | One deck: its cards, file and Delete Deck | Deck info |
