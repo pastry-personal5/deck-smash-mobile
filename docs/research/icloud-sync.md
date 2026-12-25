@@ -8,24 +8,16 @@ How decks, audio and progress move between an iPhone and an iPad without AnkiWeb
 
 **Sync through a folder in iCloud Drive that the user picks.** The app keeps decks and reviews there as files, and iOS copies them between devices.
 
-Normal iCloud sync for apps (CloudKit) is ruled out: it needs the [paid program](publishing.md#cost), which the owner declined.
+Normal iCloud sync for apps (CloudKit) is ruled out: it needs the [paid program](publishing.md#cost), which the owner declined. AnkiWeb is ruled out too: its [terms](https://ankiweb.net/account/terms) allow only approved clients.
 
-The owner confirmed on 2026-12-25 that iCloud Drive works with their accounts. Apple documents that an app can [keep access to a picked folder](https://developer.apple.com/documentation/uikit/providing-access-to-directories). Access from an app signed with a free account is still untested, so check it first when coding starts.
+The owner confirmed on 2026-12-25 that iCloud Drive works with their accounts. Apple documents that an app can [keep access to a picked folder](https://developer.apple.com/documentation/uikit/providing-access-to-directories). Access from an app signed with a free account is still [untested](#tests-needed-on-real-devices). Test it before building sync.
 
 ## How it works
 
-| Data | In the folder | When two devices disagree |
-|---|---|---|
-| Deck with audio | The imported package, unchanged | Later import wins, using [Anki's note rules](anki-formats.md#importing-the-same-deck-again) |
-| Reviews | One set of files per device, only ever added to | No conflict; keep both |
-| Deck settings | One file per device | Latest change wins |
-| Due dates | Not stored | Recalculated on each device |
+The design is in [Data and sync](../architecture/data-and-sync.md). It rests on these points:
 
-- **Each device writes only its own files.** Two devices never change the same file, so iCloud has no conflicts to resolve.
-- **Each review entry** holds the card, time, button and time zone offset. Identify a card by its deck name, note `guid` and card number, so that [repeated words](study-experience.md#repeated-words) keep separate progress in each unit.
-- **Start a new review file each month.** One entry is about 130 bytes, so 200 reviews a day make about 10 MB a year. Small files avoid uploading old reviews again. Others use the same [one file per device, split into chunks](https://tonsky.me/blog/crdt-filesync/) design.
-- **Give each install its own random ID** in the file name. A reinstalled or restored app must never write to a file another install uses.
-- **Skip a broken last line.** A file may arrive while it is half written.
+- **Each install writes only its own files**, a new one each month. Two devices never change the same file, so iCloud has no conflicts to resolve. Others use the same [one file per device, split into chunks](https://tonsky.me/blog/crdt-filesync/) design.
+- **Due dates are not stored.** Each device calculates them from the reviews.
 - **The app's database stays on the device.** Never put a SQLite file in the shared folder.
 - **The folder is also the backup.** It is outside the app, so it survives the app being deleted.
 
@@ -43,7 +35,6 @@ Anki does it differently: it merges review history but [keeps the most recently 
 - **Pick the folder once on each device.** Access [does not carry over](https://developer.apple.com/forums/thread/127729) from one device to another.
 - **Access can be lost.** An Apple engineer advises planning for [when, not if](https://developer.apple.com/forums/thread/849439), saved folder access fails. Ask for the folder again, and keep studying from local data meanwhile.
 - **Files may not be downloaded yet.** [Request the download](https://developer.apple.com/documentation/foundation/filemanager/startdownloadingubiquitousitem(at:)) and show that the app is waiting. Do not treat a missing file as deleted.
-- **No background sync is planned.** Sync [when the app opens, after studying a deck, when the user leaves the app](../software-architecture.md#main-flows), and on request. Show the last sync time.
 - **iCloud Drive decides when files arrive.** Studying on the second device right away may show old due dates until the files arrive.
 
 ## Tests needed on real devices

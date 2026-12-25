@@ -1,6 +1,8 @@
 # Alternatives for studying our decks on iPhone and iPad
 
-Researched 2026-12-25. See [feasibility.md](feasibility.md) for the deck format and the case for building an app.
+Status: Archived
+
+Written 2026-12-25, before the owner [decided to build the app](../research/research-items.md#decided-by-the-owner). The recommendation no longer applies, and prices are from that day. See also [feasibility.md](feasibility.md).
 
 ## Requirements
 

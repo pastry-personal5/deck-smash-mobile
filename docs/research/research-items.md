@@ -40,7 +40,7 @@ Decided 2026-12-25, except where another date is given.
 | Topic | Decision |
 |---|---|
 | Goal | Build it, for better features than AnkiMobile |
-| First better feature | [AI prompt buttons](ai-prompts.md): prompt templates with a slot for the word, opened in ChatGPT or Claude Code. The user taps Send there |
+| First better feature | [AI prompt buttons](ai-prompts.md): prompt templates with a slot for the word, opened in an AI app such as ChatGPT or Claude. The user taps Send there |
 | AI prompt templates | [Each belongs to one AI app](ai-prompts.md#decision). One task can have several, one for each app |
 | Users | Only the owner at first |
 | Apple's paid program | No. Reinstall the app from Xcode every 7 days |
@@ -64,31 +64,20 @@ Decided 2026-12-25, except where another date is given.
 | Version 1.0.0 | [What it holds and when it is finished](../phase-1/phase-1.md#goal). Decided 2026-12-26 |
 | Bundle ID | `com.unidentifiedstealthstartup.DeckSmash`. Never change it: iOS would treat it as a new app with empty data. Decided 2026-12-26 |
 | Xcode project | Generated from `project.yml` with XcodeGen and not kept in git. Decided 2026-12-26 |
-| Checks from P1-M4 on | `swift format`, SwiftLint and tests, all run by one command, `make check`, by hand. No git hook and no GitHub. Turn off SwiftLint's `trailing_comma` rule, which contradicts `swift format` |
+| Checks from P1-M4 on | `swift format`, SwiftLint and tests, all run by one command, `make check`, by hand. No git hook or GitHub Actions runs them. Turn off SwiftLint's `trailing_comma` rule, which contradicts `swift format` |
 
 ## Still open
 
 One topic is postponed until its milestone starts: [how Settings lists AI apps](ai-prompts.md#decision).
 
-These checks need an iPhone and wait until coding starts:
+These checks need an iPhone and have not been done yet:
 
 1. Access to the [iCloud Drive folder](icloud-sync.md#tests-needed-on-real-devices) from an app signed with a free account.
 2. The [AI prompt links](ai-prompts.md#tests-needed-on-an-iphone).
 3. Automatic [audio](cards-and-scheduling.md#audio), and whether data survives the [weekly reinstall](publishing.md#cost).
 
-## Changes to earlier research
-
-[feasibility.md](feasibility.md) was written for ai-anki-deck-creator decks only. These points no longer hold:
-
-- It says newer formats can be ignored. "Any Anki deck" needs them.
-- It leaves out arbitrary decks and Anki's template engine. Both are now in scope.
-- It calls the sync method unresearched. See [icloud-sync.md](icloud-sync.md).
-- It recommends not building the app now. The owner has decided to build it.
-
-[icloud-sync.md](icloud-sync.md) proposed one settings file per device and about 130 bytes per review. The [architecture](../architecture/data-and-sync.md) keeps setting changes in the same log as reviews, at about 200 bytes per review. It also had an entry for undoing a review, which the [UX design](../ux-design.md#decisions) dropped.
-
 ## Not researched
 
-- Widgets, Apple Watch and Mac versions. The [UX design](../ux-design.md) now covers iPad and the first accessibility rules.
+- Widgets, Apple Watch and Mac versions.
 - AI features inside the app itself. [AI prompt buttons](ai-prompts.md) only open other apps.
 - Speed and battery use on a real iPhone.

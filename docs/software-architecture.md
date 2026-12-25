@@ -43,6 +43,8 @@ Arrows show who may import whom. Nothing points outward.
 
 ## Folders
 
+So far only an empty app and the three empty layers exist. The folders inside `App/` and `Infrastructure/` come with the first feature that needs them.
+
 ```text
 Makefile                     every command; run `make` to list them
 project.yml                  app settings; `make generate` turns it into DeckSmash.xcodeproj
@@ -148,7 +150,7 @@ These have no ports, because no inner layer needs them.
 
 Grading and sync use the same recalculation. There is no second, faster path that could give another answer.
 
-FSRS runs with the default FSRS-6 weights, 90% target retention, learning steps of 1 and 10 minutes, and one relearning step of 10 minutes. The app [passes the weights itself](research/cards-and-scheduling.md#settings), because the library would otherwise use FSRS-5. Changing any of these, or the FSRS library, can change every due date. Both devices then need the same app version to agree, so the project names one exact version of `swift-fsrs`.
+FSRS runs with [these settings](research/cards-and-scheduling.md#settings). Changing any of them, or the FSRS library, can change every due date. Both devices then need the same app version to agree, so the project names one exact version of `swift-fsrs`.
 
 **Sync** runs when the app opens, when a deck is done or its card is closed, when the user leaves the app, and on request. Leaving matters most, because people rarely end study with a button. The app [asks iOS for extra time](https://developer.apple.com/documentation/uikit/extending-your-app-s-background-execution-time) to finish. The steps are in [Data and sync](architecture/data-and-sync.md#sync-steps).
 
@@ -184,7 +186,7 @@ Swift 6 language mode. Domain types are `Sendable` values. Screens run on the ma
 
 ## Testing
 
-Domain, Application and Infrastructure tests run on a Mac with `make test-kit`, without a simulator. `make check` runs these, the app tests, lint and the format check. It skips the package tests or the app tests if none of their files changed since they last passed. `make -B check` skips nothing.
+Domain, Application and Infrastructure tests run on a Mac with `make test-kit`, without a simulator. [AGENTS.md](../AGENTS.md) says which tests to run when.
 
 | Layer | How |
 |---|---|
@@ -204,7 +206,7 @@ Two tests guard the central promises:
 |---|---|---|
 | One package with three layers | Folders in one app target, where nothing enforces the rules; or a package per feature, which is too much for this app; or two layers without ports | Types used across layers must be `public`, and each port has only one real implementation. The owner confirmed three layers on 2026-12-25 |
 | A log, with everything else calculated | Saving each card's due date and merging it, which can lose reviews | The log format must stay readable forever |
-| Settings in the same log | A settings file per device, as [first proposed](research/icloud-sync.md#how-it-works) | None found; one format and one merge rule fewer |
+| Settings in the same log | A settings file per device | None found; one format and one merge rule fewer |
 | Packages stay zipped; media is read when needed | Unpacking every file | About 254 MB on each device for the owner's decks instead of 120 MB, because both directions repeat clips. The iCloud folder holds the same again |
 | Replaced deck files are deleted | Keeping every file, which adds about 254 MB for each full re-export | One more kind of log entry |
 | JavaScript off | Running card scripts in a sandbox | Decks that need scripts look incomplete. MathJax would need this to change |

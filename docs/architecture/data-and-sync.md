@@ -43,10 +43,10 @@ One JSON object per line. Every entry has:
 | `kind` | `review`, `import`, `remove` or `setting` |
 
 ```json
-{"v":1,"id":"…","at":1766650000000,"tz":540,"kind":"review","deck":"v-book-unit11-english-to-korean","guid":"eb02…","ord":0,"rating":3}
-{"v":1,"id":"…","at":1766640000000,"tz":540,"kind":"import","package":"<sha256>","file":"unit11.apkg","renamed":{"old deck":"new deck"}}
-{"v":1,"id":"…","at":1766640000500,"tz":540,"kind":"remove","package":"<sha256>"}
-{"v":1,"id":"…","at":1766640001000,"tz":540,"kind":"setting","key":"newCardsPerDay","value":20}
+{"v":1,"id":"…","at":1798186000000,"tz":540,"kind":"review","deck":"v-book-unit11-english-to-korean","guid":"eb02…","ord":0,"rating":3}
+{"v":1,"id":"…","at":1798176000000,"tz":540,"kind":"import","package":"<sha256>","file":"unit11.apkg","renamed":{"old deck":"new deck"}}
+{"v":1,"id":"…","at":1798176000500,"tz":540,"kind":"remove","package":"<sha256>"}
+{"v":1,"id":"…","at":1798176001000,"tz":540,"kind":"setting","key":"newCardsPerDay","value":20}
 ```
 
 A review takes about 200 bytes, so 200 reviews a day make about 15 MB a year.

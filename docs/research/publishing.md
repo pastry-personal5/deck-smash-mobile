@@ -23,7 +23,7 @@ A free account also allows only 3 devices and 3 apps per device.
 
 ## Name
 
-**The product name is Deck Smash.** The owner chose it on 2026-12-25. The project name in kebab case is `deck-smash`, and in camel case `DeckSmash`. The repository folder is still `ai-anki-mobile`.
+**The product name is Deck Smash.** The owner chose it on 2026-12-25. The project name in kebab case is `deck-smash`, and in camel case `DeckSmash`. The repository is `deck-smash-mobile`.
 
 We have not checked whether the name is free on the App Store or as a trademark.
 
@@ -37,7 +37,7 @@ A description such as "opens Anki decks" is a different matter from the name. We
 
 ## Licenses
 
-The project plans to use Apache-2.0.
+Deck Smash uses [Apache-2.0](../../LICENSE).
 
 | Item | License | Use |
 |---|---|---|
@@ -45,7 +45,7 @@ The project plans to use Apache-2.0.
 | [Amgi](https://github.com/antigluten/amgi), an iOS app on Anki's engine | AGPL-3.0 | Look, do not copy |
 | [`swift-fsrs`](https://github.com/open-spaced-repetition/swift-fsrs) 6.0.0 | MIT | Scheduling |
 | [ZIPFoundation](https://github.com/weichsel/ZIPFoundation) 0.9.21 | MIT | Opening packages |
-| [zstd](https://github.com/facebook/zstd) 1.6.0 | BSD | New package format |
+| [zstd](https://github.com/meta/zstd) 1.6.0 | BSD | New package format |
 | [GRDB](https://github.com/groue/GRDB.swift) 7.12.1 | MIT | The app's database, and reading packages |
 
 All the libraries had a release in November 2026. The owner approved all four by 2026-12-26. Each is added when the first feature that uses it is built, so the project never carries an unused one.

@@ -149,13 +149,8 @@ A [proposed change](https://github.com/open-spaced-repetition/swift-fsrs/pull/37
 - Tune its settings to the user. Default settings work, and a deck exported with its presets can carry its own.
 - Convert SM-2 progress.
 
-## Safety
+## Scripts in cards
 
-Decks are web pages written by strangers, and many contain scripts. Proposed rules:
+Decks are web pages written by strangers, and many contain scripts. Deck Smash [runs none of them](../software-architecture.md#untrusted-decks).
 
-- Block network access from cards, and open links in Safari only when tapped.
-- Keep no cookies or stored data, and give scripts no access to the app.
-- Accept only plain media file names, and limit unpacked size so a harmful file cannot fill the phone.
-- Never run code from a deck outside the web view.
-
-App Review [rule 2.5.2](https://developer.apple.com/app-store/review/guidelines/#software-requirements) bars downloaded code that changes an app's features. Scripts inside cards are common in Anki apps, but we found no Apple statement about them.
+If that changes: App Review [rule 2.5.2](https://developer.apple.com/app-store/review/guidelines/#software-requirements) bars downloaded code that changes an app's features. Scripts inside cards are common in Anki apps, but we found no Apple statement about them.

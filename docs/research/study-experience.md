@@ -39,10 +39,7 @@ The Swift reader opened all 20 decks. Apple's audio player opened every clip on 
 | English to Korean | 1.3 s | 15.2 s | 40.8 s |
 | Korean to English | 2.7 s | 14.1 s | 60.7 s |
 
-**The owner chose on 2026-12-25 to play all answer audio, in order.** At 100 reviews a day, hearing every answer in full takes about 25 minutes. The [UX design](../ux-design.md#sound) follows two rules:
-
-- Grading a card or leaving it stops the audio at once.
-- Each clip has its own play button, which plays only that clip.
+**The owner chose on 2026-12-25 to play all answer audio, in order.** At 100 reviews a day, hearing every answer in full takes about 25 minutes. The [UX design](../ux-design.md#sound) says what stops it and how to play a clip again.
 
 [AnkiMobile](https://docs.ankiweb.net/ankimobile/preferences.md) can hide play buttons and replay audio with a tap or swipe. Anki's deck option only turns autoplay [on or off](https://docs.ankiweb.net/manual/deck-options.md#audio).
 

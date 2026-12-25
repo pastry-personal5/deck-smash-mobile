@@ -1,10 +1,12 @@
 # Feasibility: iOS app for studying Anki decks
 
-Researched 2026-12-25. See [competitors.md](competitors.md) for existing apps and their prices.
+Status: Archived
+
+Written 2026-12-25, before the owner [decided to build the app](../research/research-items.md#decided-by-the-owner). It covers only decks from ai-anki-deck-creator. Replaced by the [research](../research/research-items.md). See [competitors.md](competitors.md) for existing apps and their prices.
 
 ## Question
 
-Can we build an iOS app that helps a user memorize material, as AnkiMobile does, using decks exported by [ai-anki-deck-creator](https://github.com/pastry-personal5/ai-anki-deck-creator)?
+Can we build an iOS app that helps a user memorize material, as AnkiMobile does, using decks exported by ai-anki-deck-creator (private repository)?
 
 ## Conclusion
 

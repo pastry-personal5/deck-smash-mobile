@@ -2,7 +2,7 @@
 
 Status: Active
 
-All phases and their status. This file is the only place that says which phase is active.
+All phases and their status. If another page disagrees about which phase is active, this one is right.
 
 | Phase | Status |
 |---|---|

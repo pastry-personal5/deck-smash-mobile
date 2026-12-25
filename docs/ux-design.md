@@ -73,14 +73,14 @@ flowchart LR
 
 ### The numbers
 
-The same three numbers appear on Home, Ready, Study and Today, always with these names, colours and this order.
+The same three numbers appear on Home, Ready, Study and Today, always with these names, colours and this order. [UX terms](ux-terms.md#the-three-numbers) says what each one counts.
 
-| Name | Colour | Counts | Light mode | Dark mode |
-|---|---|---|---|---|
-| **New** | Blue | Cards never graded, up to what is left of the daily limit | `#0062CC` | `#4DA3FF` |
-| **Learning** | Red | Cards in short steps of minutes, after a first grade other than Easy, or after Again | `#C9211E` | `#FF6961` |
-| **Due** | Green | Learned cards whose due date is today or earlier | `#1A7F37` | `#30D158` |
-| Any of them | Grey | Zero | `#6C6C70` | `#98989D` |
+| Name | Colour | Light mode | Dark mode |
+|---|---|---|---|
+| **New** | Blue | `#0062CC` | `#4DA3FF` |
+| **Learning** | Red | `#C9211E` | `#FF6961` |
+| **Due** | Green | `#1A7F37` | `#30D158` |
+| Any of them at zero | Grey | `#6C6C70` | `#98989D` |
 
 - **They say what the deck would give you today.** Cards held back because of the other direction are not counted. During study, the card on screen is still counted until it is graded.
 - **Size on Home and Study:** 11 points, the smallest iOS text style. They grow with the iOS text size.
@@ -411,7 +411,7 @@ Settings                                 Sync
 | Sound  Lower music, pause talk  > |    | Last sync                   19:42 |
 | Reminder                 08:00  > |    |                                   |
 | Sync                     19:42  > |    | Sync Now                          |
-| About                      1.0  > |    | Change Sync Folder                |
+| About                    1.0.0  > |    | Change Sync Folder                |
 |                                   |    |                                   |
 |                                   |    | iCloud Drive copies the files to  |
 |                                   |    | your other devices. This can take |
@@ -486,7 +486,7 @@ The owner's 20 decks set no colours at all and a fixed text size of 20 pixels. T
 
 ## Accessibility
 
-**Exempt in version 1.0.0 (Phase 1):** VoiceOver and Reduce Motion. The app is not designed or tested for them yet. The rules below still apply.
+**[Exempt in version 1.0.0](phase-1/phase-1.md#exempt):** VoiceOver and Reduce Motion. The app is not designed or tested for them yet. The rules below still apply.
 
 - **Touch size:** buttons are at least 44 by 44 points, [Apple's standard size](https://developer.apple.com/design/human-interface-guidelines/accessibility). Play buttons inside a card are at least 28 by 28, Apple's minimum, because lines of text are close together.
 - **Large text:** the app's own text grows with the iOS setting, and cards grow up to double. At the largest sizes the grades become two rows of two. On Home, the headings disappear and each deck shows its numbers below the name, each with its own label.
@@ -549,4 +549,4 @@ These come on top of the [checks that need an iPhone](research/research-items.md
 
 ## Left out
 
-VoiceOver and Reduce Motion support, a button that studies all decks together, undo, statistics, card editing, widgets, keyboard shortcuts, and a layout made for iPhone Duo. The picture for the Menu button is described here but not drawn yet.
+A button that studies all decks together, undo, statistics, card editing, widgets, keyboard shortcuts, and a layout made for iPhone Duo. The picture for the Menu button is described here but not drawn yet.

@@ -8,7 +8,7 @@ What is inside Anki's deck files and how to read them. Based on the source code 
 
 An `.apkg` or `.colpkg` file is a ZIP holding a SQLite database and numbered media files. There are three versions. A throwaway Swift reader opened all three, and its code compiled for iOS.
 
-The new format needs one thing iOS lacks: a **zstd** decompressor. The official [zstd library](https://github.com/facebook/zstd) works as a Swift package.
+The new format needs one thing iOS lacks: a **zstd** decompressor. The official [zstd library](https://github.com/meta/zstd) works as a Swift package.
 
 ## The three versions
 
