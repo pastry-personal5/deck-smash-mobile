@@ -184,7 +184,7 @@ Swift 6 language mode. Domain types are `Sendable` values. Screens run on the ma
 
 ## Testing
 
-Domain, Application and Infrastructure tests run on a Mac with `make test-kit`, without a simulator. `make check` runs these, the app tests, lint and the format check.
+Domain, Application and Infrastructure tests run on a Mac with `make test-kit`, without a simulator. `make check` runs these, the app tests, lint and the format check. It skips the package tests or the app tests if none of their files changed since they last passed. `make -B check` skips nothing.
 
 | Layer | How |
 |---|---|
