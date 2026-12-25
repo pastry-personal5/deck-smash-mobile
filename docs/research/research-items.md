@@ -8,7 +8,7 @@ What we needed to find out before designing the app, and the answers so far. Res
 
 1. **We can read every Anki package format in Swift.** Tested, including decks from the real ai-anki-deck-creator exporter.
 2. **Normal iCloud sync needs Apple's paid developer program, $99 a year.** The owner declined it, so we plan to sync through a folder in iCloud Drive instead. This still needs a test.
-3. **"Anki" cannot be in the app's name on the App Store** without its owner's permission. Our product name is [Deck Crush](publishing.md#name).
+3. **"Anki" cannot be in the app's name on the App Store** without its owner's permission. Our product name is [Deck Smash](publishing.md#name).
 4. **The Swift scheduling library counts days in UTC.** In Korea its day changes at 09:00, which gives wrong intervals for morning study. Tested, with a simple fix.
 
 ## Items
@@ -51,7 +51,7 @@ Decided 2026-12-25.
 | New cards a day | [20 by default](study-experience.md#daily-workload), across all decks |
 | Both directions of a word | [On different days](study-experience.md#daily-workload) |
 | Existing Anki progress | Not imported. Every card starts as new |
-| Name | [Deck Crush](publishing.md#name), `deck-crush` |
+| Name | [Deck Smash](publishing.md#name), `deck-smash` |
 | Stack and license | Swift and SwiftUI, Apache-2.0 |
 | Checks from P1-M4 on | `swift format`, SwiftLint and tests. Turn off SwiftLint's `trailing_comma` rule, which contradicts `swift format` |
 

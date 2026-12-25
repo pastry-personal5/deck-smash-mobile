@@ -8,7 +8,7 @@ A button on a card that opens an AI app on the phone with a prompt about that ca
 
 1. The user keeps a list of prompt templates, each with a placeholder for the word or expression.
 2. On a card, the user taps a template's button.
-3. Deck Crush puts the word into the template and opens the chosen AI app with that prompt.
+3. Deck Smash puts the word into the template and opens the chosen AI app with that prompt.
 
 Example template: `Explain "{word}" in simple English and give three example sentences.`
 
@@ -34,7 +34,7 @@ Proposed, not yet agreed: each template chooses its own app, from ChatGPT, Claud
 
 ## Not chosen: sending automatically with Shortcuts
 
-Deck Crush can [run a shortcut by name](https://support.apple.com/guide/shortcuts/run-a-shortcut-from-a-url-apd624386f42/ios) and pass it the prompt. The shortcut then uses the AI app's own action.
+Deck Smash can [run a shortcut by name](https://support.apple.com/guide/shortcuts/run-a-shortcut-from-a-url-apd624386f42/ios) and pass it the prompt. The shortcut then uses the AI app's own action.
 
 - **Claude** has an [Ask Claude action](https://support.claude.com/en/articles/10263469-use-claude-app-intents-shortcuts-and-widgets-on-ios), which can answer without opening the Claude app.
 - **ChatGPT** has an [Ask ChatGPT action](https://9to5mac.com/2024/05/23/apple-shortcuts-and-chatgpt-for-mac/). We found no current OpenAI page describing it.
@@ -55,4 +55,4 @@ Drawbacks: the user must create each shortcut by hand, the Shortcuts app appears
 ## Tests needed on an iPhone
 
 1. Open each link with the app installed and signed in, using Korean text, quotes and line breaks.
-2. Return to Deck Crush and check that the same card is still showing.
+2. Return to Deck Smash and check that the same card is still showing.

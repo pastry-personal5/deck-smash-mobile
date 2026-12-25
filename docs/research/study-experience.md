@@ -60,7 +60,7 @@ Simulated with Anki 26.11's own FSRS simulator: 1,704 cards, default settings, 9
 
 Aiming for 85% retention instead cuts reviews by roughly a quarter to a third. These are model estimates, not the owner's results.
 
-**One limit for everything.** Anki's default of 20 new cards applies to each deck. Studying 20 separate decks could introduce 400 new cards a day. Deck Crush uses one daily limit across all decks. The owner chose 20 as the default.
+**One limit for everything.** Anki's default of 20 new cards applies to each deck. Studying 20 separate decks could introduce 400 new cards a day. Deck Smash uses one daily limit across all decks. The owner chose 20 as the default.
 
 **Both directions of a word.** They are separate notes, so Anki's [sibling burying](https://docs.ankiweb.net/manual/deck-options.md#burying) does not keep them apart. The owner chose to keep them on different days. The app can pair them by unit and `Headword`. We found no solid study of how much this matters.
 

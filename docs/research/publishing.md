@@ -23,7 +23,7 @@ A free account also allows only 3 devices and 3 apps per device.
 
 ## Name
 
-**The product name is Deck Crush.** The owner chose it on 2026-12-25. The project name in kebab case is `deck-crush`. The repository folder is still `ai-anki-mobile`.
+**The product name is Deck Smash.** The owner chose it on 2026-12-25. The project name in kebab case is `deck-smash`, and in camel case `DeckSmash`. The repository folder is still `ai-anki-mobile`.
 
 We have not checked whether the name is free on the App Store or as a trademark.
 
