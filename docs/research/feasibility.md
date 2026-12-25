@@ -10,7 +10,19 @@ Can we build an iOS app that helps a user memorize material, as AnkiMobile does,
 
 Yes. A native, offline reviewer for those decks is low-risk technically. The main limits are AnkiWeb's terms and the license on Anki's engine.
 
-**Recommendation (not yet decided):** build it in native Swift, for personal use first.
+## Recommendation
+
+Not yet decided by the owner.
+
+**Do not build the app now. Use an existing app for personal study.** Building is feasible, but [AnkiMobile](competitors.md) is documented to cover what we need: our decks, automatic front audio, and sync of decks, audio and progress. It costs $24.99 once. Our own app would need its own sync, because AnkiWeb does not accept third-party clients.
+
+1. Import one real deck per direction into the free Anki app on a Mac.
+2. Try the same decks in MintDeck, the only free app that might meet every requirement.
+3. If MintDeck falls short, buy AnkiMobile.
+
+**Reconsider building if** a real deck fails in these apps in a way that re-exporting cannot fix, if daily study shows a need they do not meet, or if the goal becomes a public app with a clear difference.
+
+**If we build,** use native Swift, and design sync before writing the app. Sync is now a requirement, and it affects how progress is stored.
 
 ## Deck format
 
@@ -45,7 +57,7 @@ Limits: the deck was synthetic. It used the exporter's schema, but simplified HT
 | Reads our decks | Yes, tested with a synthetic deck | Expected; not tested |
 | Reads any Anki deck | Needs more work | Yes |
 | Scheduling | [swift-fsrs](https://github.com/open-spaced-repetition/swift-fsrs) (MIT, FSRS-6) | Anki's own |
-| Sync | None at first | Self-hosted Anki sync server |
+| Sync | We must build it; not researched | Self-hosted Anki sync server |
 | License | Our choice | AGPL-3.0 |
 | Evidence | The probe above | [Amgi](https://github.com/antigluten/amgi), an open-source iOS app |
 
@@ -57,14 +69,15 @@ Native Swift fits because our decks use only a small part of what Anki supports.
 - **AGPL on the App Store is a legal risk, not a settled ban.** Apple [removed GNU Go in 2010](https://lwn.net/Articles/391423) after a GPL complaint. Current App Store terms were not checked. A native app that uses no Anki code avoids the issue.
 - **Book content may be copyrighted.** The decks come from scanned vocabulary books. Bundling or sharing them in a public app is a different matter from personal study.
 
-## Proposed first version
+## Proposed first version, if we build
 
 - Import a deck from Files or AirDrop.
 - Show due cards and play the front audio automatically when a card opens.
 - Rate each card Again, Hard, Good or Easy.
 - Save progress on the device.
+- Sync decks, audio and progress across devices. The method is not researched yet; iCloud is the likely candidate.
 
-Left out: sync, card editing, statistics, AI features and support for arbitrary Anki decks.
+Left out: card editing, statistics, AI features and support for arbitrary Anki decks.
 
 ## Open questions
 
