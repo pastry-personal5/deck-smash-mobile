@@ -1,0 +1,24 @@
+#!/bin/sh
+
+scissors='------------------------ >8 ------------------------'
+commented_scissors=$(printf '%s\n' "$scissors" | git stripspace --comment-lines) || exit 1
+comment_prefix=${commented_scissors%" $scissors"}
+
+if awk -v scissors="$commented_scissors" -v comment_prefix="$comment_prefix" '
+    { sub(/\r$/, "") }
+    $0 == scissors { exit }
+    index($0, comment_prefix) == 1 { next }
+    /^[[:space:]]*$/ {
+        if (title) separator = 1
+        next
+    }
+    !title { title = 1; next }
+    separator && /^[A-Za-z-]+-[Bb][Yy]:/ { next }
+    separator { body = 1; exit }
+    END { exit !(title && body) }
+' "$1"; then
+    exit 0
+fi
+
+printf '%s\n' 'Commit message requires a title, a blank line, and a body that is more than Co-Authored-By style lines.' >&2
+exit 1

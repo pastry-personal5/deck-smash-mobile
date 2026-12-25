@@ -1,0 +1,45 @@
+# Documentation index
+
+Status: Active
+
+Every doc, one line each. Read only the one you need. The rules for writing docs are in [AGENTS.md](../AGENTS.md#documentation).
+
+## Plan and process
+
+| Doc | What it covers |
+|---|---|
+| [Roadmap](roadmap.md) | All phases, and which one is active |
+| [Phase 1](phase-1/phase-1.md) | What version 1.0.0 holds, its milestones, and what it is exempt from |
+| [Development process](development-process.md) | Phases, milestones, plan files, and what each status means |
+| [Contribution guide](contribution-guide.md) | Setup, checks and commit messages |
+
+## Design
+
+| Doc | What it covers |
+|---|---|
+| [Software architecture](software-architecture.md) | Layers, use cases, main flows, protection against harmful decks, and testing |
+| [Data and sync](architecture/data-and-sync.md) | What is stored, the log format, and how two devices reach the same result |
+| [UX design](ux-design.md) | What each screen shows and does |
+| [UX terms](ux-terms.md) | The one name for each thing, and its name in the code |
+| [Messages](ux/messages.md) | The exact wording of every notice, question and error |
+
+## Research
+
+| Doc | What it covers |
+|---|---|
+| [Research items](research/research-items.md) | Every question with its answer, the owner's decisions, and what is still open |
+| [Anki deck formats](research/anki-formats.md) | What is inside `.apkg` and `.colpkg` files, and how to read them |
+| [Cards, audio and scheduling](research/cards-and-scheduling.md) | Template features, audio formats, FSRS settings and the start of the day |
+| [iCloud sync](research/icloud-sync.md) | Why sync uses an iCloud Drive folder, and what to test on real devices |
+| [Studying the owner's decks](research/study-experience.md) | What the 20 decks contain: repeated words, audio length and daily workload |
+| [AI prompt buttons](research/ai-prompts.md) | Opening an AI app with a prompt about the card's word |
+| [Cost, name and licenses](research/publishing.md) | Free or paid Apple account, the name, and library licenses |
+
+## Archive
+
+Not maintained. Do not rely on these.
+
+| Doc | What it covers |
+|---|---|
+| [Feasibility](archive/feasibility.md) | The first study of building the app |
+| [Alternatives](archive/competitors.md) | Existing apps and their prices in December 2026 |

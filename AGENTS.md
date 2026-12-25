@@ -17,3 +17,44 @@
 - One `@Suite` per topic. It passes alone, in any order and next to other suites, so it shares no state with them.
 - Put a test in `Packages/DeckSmashKit/Tests`, in the target of its layer. Use `AppTests` only for what needs the simulator, which is much slower.
 - Add suites to an existing test target. Add a target only for tests slow enough to be worth skipping on their own.
+
+## Work on the active milestone
+
+- Follow the phase and milestone order in the [roadmap](docs/roadmap.md) and the [development process](docs/development-process.md). Read the milestone's plan and the design docs it needs first.
+- Change code, tests and the affected docs together.
+- If a command cannot run, say so and leave its checklist item unchecked.
+- Give every commit a body that explains why. See [Commit messages](docs/contribution-guide.md#commit-messages).
+- Ask before changing dependencies or build tools, deleting user data, or restructuring the repository.
+
+## Follow the layer rules
+
+Imports, protocols, time and library types follow the [rules between layers](docs/software-architecture.md#rules).
+
+## Decided
+
+Ask before changing these, or anything else the [owner decided](docs/research/research-items.md#decided-by-the-owner).
+
+- **Stack:** Swift 6 and SwiftUI for iOS 27. See [Software architecture](docs/software-architecture.md).
+- **Screens and behavior:** [UX design](docs/ux-design.md). Names come from [UX terms](docs/ux-terms.md).
+- **License:** Apache-2.0 for all project code. A dependency needs a compatible license.
+
+## Undecided
+
+Ask before building on these. Once one is settled, remove it here and [record the decision](docs/development-process.md#decisions).
+
+- The order of the milestones [after P1-M4](docs/phase-1/phase-1.md#milestones).
+- Whether an app signed with a free account can keep using an iCloud Drive folder. It is [still untested](docs/research/icloud-sync.md#tests-needed-on-real-devices).
+
+## Documentation
+
+- Name files in lowercase kebab-case. Start each doc with a title, a `Status:` line and a summary of one to three sentences.
+- List each new doc in [docs/README.md](docs/README.md).
+- Link to a fact instead of copying it.
+- Update `README.md` for changes the user sees, and this file for new tools or commands.
+- Move docs that are replaced or no longer used to `docs/archive/` with `git mv`, then update their status and the links to them. Archived docs are not maintained.
+
+## Read only what is needed
+
+- Skip `build/`, `DeckSmash.xcodeproj/`, `.build/`, `data/`, `LICENSE` and `docs/archive/`. Search with `git grep` or `rg`.
+- Start at [docs/README.md](docs/README.md), then read only the relevant docs or sections.
+- Look at `git diff --stat` before a full diff.
