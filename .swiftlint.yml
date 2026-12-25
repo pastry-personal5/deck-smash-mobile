@@ -1,6 +1,7 @@
 included:
   - App
   - AppTests
+  - Probe
   - Packages/DeckSmashKit
 excluded:
   - Packages/DeckSmashKit/.build

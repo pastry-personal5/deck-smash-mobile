@@ -38,6 +38,20 @@ targets:
         # Never change this: iOS would treat it as a new app with empty data.
         PRODUCT_BUNDLE_IDENTIFIER: com.unidentifiedstealthstartup.DeckSmash
         TARGETED_DEVICE_FAMILY: "1,2"
+  # Throwaway app for P1-M5, deleted when the milestone is done.
+  Probe:
+    type: application
+    platform: iOS
+    sources: [Probe]
+    info:
+      path: build/generated/Probe-Info.plist
+      properties:
+        CFBundleDisplayName: Probe
+        UILaunchScreen: {}
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.unidentifiedstealthstartup.DeckSmash.Probe
+        TARGETED_DEVICE_FAMILY: "1"
   DeckSmashTests:
     type: bundle.unit-test
     platform: iOS
@@ -56,3 +70,7 @@ schemes:
         DeckSmashTests: [test]
     test:
       targets: [DeckSmashTests]
+  Probe:
+    build:
+      targets:
+        Probe: all

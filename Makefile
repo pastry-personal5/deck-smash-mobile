@@ -11,7 +11,7 @@ DEVELOPMENT_TEAM ?= $(shell /usr/libexec/PlistBuddy -c 'Print :IDEProvisioningTe
 
 BUNDLE_ID := com.unidentifiedstealthstartup.DeckSmash
 KIT := Packages/DeckSmashKit
-SWIFT_FILES := App AppTests $(KIT)/Package.swift $(KIT)/Sources $(KIT)/Tests
+SWIFT_FILES := App AppTests Probe $(KIT)/Package.swift $(KIT)/Sources $(KIT)/Tests
 PRODUCTS := build/DerivedData/Build/Products
 XCODEBUILD := xcodebuild -project DeckSmash.xcodeproj -scheme DeckSmash -derivedDataPath build/DerivedData
 ON_SIMULATOR := -destination 'platform=iOS Simulator,name=$(SIMULATOR),OS=$(SIMULATOR_OS)'
@@ -37,7 +37,7 @@ OVERRIDE := $(filter command environment,$(origin ONLY) $(origin SIMULATOR) $(or
 GROUPS := $(addprefix $(if $(OVERRIDE),,$(PASSED)/),test-kit test-app)
 
 .DEFAULT_GOAL := help
-.PHONY: help check format-check lint test-kit test-app format generate open run install clean
+.PHONY: help check format-check lint test-kit test-app format generate open run install install-probe probe-log clean
 
 help: ## List the commands
 	@awk -F ':.*## ' '/^[a-z-]+:.*## / { printf "  make %-13s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -92,6 +92,19 @@ install: generate ## Install on the iPhone. Repeat every 7 days
 	@xcrun devicectl device process launch --terminate-existing --device '$(DEVICE)' $(BUNDLE_ID) >/dev/null || { \
 		echo 'Installed, but it did not open. Unlock the phone. If the developer is not trusted yet, allow it'; \
 		echo 'in Settings > General > VPN & Device Management. Then open the app or run this again.'; exit 1; }
+
+# Throwaway, for P1-M5.
+install-probe: generate ## Install the P1-M5 test app on the iPhone
+	@test -n '$(DEVICE)' || { echo 'No paired iPhone found.'; exit 1; }
+	@$(subst -scheme DeckSmash,-scheme Probe,$(XCODEBUILD)) build -quiet -configuration Release \
+		-destination 'generic/platform=iOS' -allowProvisioningUpdates
+	@xcrun devicectl device install app --device '$(DEVICE)' $(PRODUCTS)/Release-iphoneos/Probe.app >/dev/null
+
+probe-log: ## Copy the P1-M5 results to build/logs/probe.log
+	@mkdir -p build/logs
+	@xcrun devicectl device copy from --device '$(DEVICE)' --domain-type appDataContainer \
+		--domain-identifier $(BUNDLE_ID).Probe --source Documents/probe.log \
+		--destination build/logs/probe.log >/dev/null
 
 clean: ## Delete everything make has built
 	@rm -rf build DeckSmash.xcodeproj $(KIT)/.build
