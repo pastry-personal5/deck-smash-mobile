@@ -6,9 +6,9 @@ A button on a card that opens an AI app on the phone with a prompt about that ca
 
 ## The feature
 
-1. The user keeps a list of prompt templates, each with a placeholder for the word or expression.
+1. The user keeps a list of prompt templates, each with a placeholder for the word or expression. Each template belongs to one AI app.
 2. On a card, the user taps a template's button.
-3. Deck Smash puts the word into the template and opens the chosen AI app with that prompt.
+3. Deck Smash puts the word into the template and opens that template's AI app with the prompt.
 
 Example template: `Explain "{word}" in simple English and give three example sentences.`
 
@@ -18,7 +18,11 @@ Example template: `Explain "{word}" in simple English and give three example sen
 
 A link cannot send the prompt by itself. Apple's Shortcuts app might, but it needs more setup and is not planned.
 
-Proposed, not yet agreed: each template chooses its own app, from ChatGPT, Claude and Claude Code.
+**Each template is a pair: one AI app and one prompt text.** The same task can have several templates, one for each app. For example, "Explain" can have one text for Claude and another for ChatGPT. The owner decided this on 2026-12-25.
+
+**The rest is planned when this feature's milestone starts.** The owner gave one direction: Settings lists the AI apps Deck Smash can connect to, and the ones available on that device.
+
+To check then: iOS says whether an app is installed [only if our app declares that app's URL scheme](https://developer.apple.com/documentation/uikit/uiapplication/canopenurl(_:)) in advance. We have not looked up the schemes of ChatGPT and Claude.
 
 ## Opening with a link
 

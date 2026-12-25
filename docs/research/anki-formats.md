@@ -40,6 +40,7 @@ Anki also imports [text and CSV files](https://docs.ankiweb.net/manual/importing
 - **Leftover review data.** Decks exported without progress can still carry some values in `cards.data`. Ignore them when the card is new.
 - **Media names.** Accept only a plain file name with no folders, as Anki does. Names can contain Korean and spaces.
 - **Media can be missing.** Show the card anyway.
+- **Filtered decks.** A card in one keeps its home deck in `cards.odid`. Use that when it is not 0. Not tested; the owner's decks have none.
 
 ## What the database holds
 

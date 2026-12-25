@@ -76,7 +76,7 @@ We ran the same reviews through both. The gap is in memory stability, which sets
 | 08:00, then 10:00 the same day | 217% | 0% |
 | 23:30, then 00:30 | 0% | 0% |
 
-**The fix:** before calling the library, add the local UTC offset and subtract 4 hours. Reverse it on the due date. Travel between time zones and daylight saving time were not tested.
+**The fix:** before calling the library, add the local UTC offset and subtract 4 hours. Reverse it on the due date. When local time goes back, as on a flight west, use the previous review's time instead. Without that, `swift-fsrs` counted −1 days and stability came out 7% too low. Daylight saving time was not tested.
 
 **What `swift-fsrs` does not do:**
 

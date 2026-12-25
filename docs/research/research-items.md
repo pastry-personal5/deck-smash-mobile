@@ -41,6 +41,7 @@ Decided 2026-12-25.
 |---|---|
 | Goal | Build it, for better features than AnkiMobile |
 | First better feature | [AI prompt buttons](ai-prompts.md): prompt templates with a slot for the word, opened in ChatGPT or Claude Code. The user taps Send there |
+| AI prompt templates | [Each belongs to one AI app](ai-prompts.md#decision). One task can have several, one for each app |
 | Users | Only the owner at first |
 | Apple's paid program | No. Reinstall the app from Xcode every 7 days |
 | Sync | [A folder in iCloud Drive](icloud-sync.md) that the user picks |
@@ -51,13 +52,18 @@ Decided 2026-12-25.
 | New cards a day | [20 by default](study-experience.md#daily-workload), across all decks |
 | Both directions of a word | [On different days](study-experience.md#daily-workload) |
 | Existing Anki progress | Not imported. Every card starts as new |
+| Which decks are studied | Always all of them. Removing a deck is the only way to stop it |
+| Old deck files | [Deleted when a new import replaces every note](../architecture/data-and-sync.md#removing-files), or by hand. Reviews are kept |
+| Layers | [Three](../software-architecture.md#layers): Domain, Application and Infrastructure |
 | Name | [Deck Smash](publishing.md#name), `deck-smash` |
 | Stack and license | Swift and SwiftUI, Apache-2.0 |
 | Checks from P1-M4 on | `swift format`, SwiftLint and tests. Turn off SwiftLint's `trailing_comma` rule, which contradicts `swift format` |
 
 ## Still open
 
-No owner decisions are open. These checks need an iPhone and wait until coding starts:
+One topic is postponed until its milestone starts: [how Settings lists AI apps](ai-prompts.md#decision).
+
+These checks need an iPhone and wait until coding starts:
 
 1. Access to the [iCloud Drive folder](icloud-sync.md#tests-needed-on-real-devices) from an app signed with a free account.
 2. The [AI prompt links](ai-prompts.md#tests-needed-on-an-iphone).
