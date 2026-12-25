@@ -60,7 +60,7 @@ Native Swift fits because our decks use only a small part of what Anki supports.
 ## Proposed first version
 
 - Import a deck from Files or AirDrop.
-- Show due cards and play their audio.
+- Show due cards and play the front audio automatically when a card opens.
 - Rate each card Again, Hard, Good or Easy.
 - Save progress on the device.
 
