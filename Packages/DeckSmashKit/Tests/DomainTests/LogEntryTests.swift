@@ -15,6 +15,7 @@ import Testing
         .importPackage(hash: hash, file: "unit 11.apkg", renamed: ["old": "new"]),
         .importPackage(hash: hash, file: "a.apkg", renamed: [:]),
         .removePackage(hash: hash),
+        .removePackage(hash: hash, replacedBy: [String(repeating: "c", count: 64), hash]),
         .setting(.newCardsPerDay(0)),
         .setting(.newCardsPerDay(nil)),
         .setting(.otherSound(.lower)),
@@ -41,6 +42,9 @@ import Testing
                 == .importPackage(hash: Self.hash, file: "f", renamed: ["a": "b"]))
         #expect(
             event(#""kind":"remove","package":"\#(Self.hash)""#) == .removePackage(hash: Self.hash))
+        #expect(
+            event(#""kind":"remove","package":"\#(Self.hash)","replacedBy":["\#(Self.hash)"]"#)
+                == .removePackage(hash: Self.hash, replacedBy: [Self.hash]))
         #expect(
             event(#""kind":"setting","key":"newCardsPerDay","value":20"#)
                 == .setting(.newCardsPerDay(20)))
@@ -75,6 +79,7 @@ import Testing
         line(#""kind":"setting","key":"newCardsPerDay","value":-1"#),
         line(#""kind":"setting","key":"newCardsPerDay","value":"many""#),
         line(#""kind":"setting","key":"otherSound","value":"louder""#),
+        line(#""kind":"remove","package":"\#(hash)","replacedBy":["new.apkg"]"#),
         // The hash becomes a file name.
         line(#""kind":"remove","package":"../../library""#),
     ])
@@ -93,5 +98,19 @@ import Testing
     ])
     func refusesBrokenLines(text: String) {
         #expect(LogLine(text) == nil)
+    }
+
+    /// Otherwise they would be kept forever, but never applied.
+    @Test(arguments: [
+        LogEntry(moment: Moment(time: 1, offset: 0), event: .setting(.newCardsPerDay(-1))),
+        LogEntry(moment: Moment(time: 1, offset: 0), event: .removePackage(hash: "x")),
+        LogEntry(moment: Moment(time: -1, offset: 0), event: .removePackage(hash: hash)),
+        LogEntry(
+            moment: Moment(time: 253_402_300_800_000, offset: 0),
+            event: .removePackage(hash: hash)),
+        LogEntry(moment: Moment(time: 1, offset: 1_441), event: .removePackage(hash: hash)),
+    ])
+    func refusesToWriteWhatItCannotRead(entry: LogEntry) {
+        #expect(throws: EncodingError.self) { try LogLine(entry) }
     }
 }

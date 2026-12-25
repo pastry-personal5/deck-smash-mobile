@@ -141,14 +141,17 @@ struct PackageDatabase {
             if try value(row, 3) != 0 { hasGrades = true }
             return Card(deck: deck.name, noteID: noteID, number: number)
         }
-        // Notes may share a guid, but not in the same deck, where their cards would be the same.
+        // Notes may share a guid, but not in the same deck, where only one of them would be shown.
         let guids = Dictionary(notes.map { ($0.id, $0.guid) }) { first, _ in first }
-        let ids = cards.map {
-            CardID(deck: $0.deck, guid: guids[$0.noteID] ?? "", number: $0.number)
+        var owners: [[String]: Int64] = [:]
+        for card in cards {
+            let owner = owners.updateValue(
+                card.noteID, forKey: [card.deck, guids[card.noteID] ?? ""])
+            guard owner ?? card.noteID == card.noteID else { throw DeckFileError.damaged }
         }
-        guard Set(cards.map { [$0.noteID, Int64($0.number)] }).count == cards.count,
-            Set(ids).count == ids.count
-        else { throw DeckFileError.damaged }
+        guard Set(cards.map { [$0.noteID, Int64($0.number)] }).count == cards.count else {
+            throw DeckFileError.damaged
+        }
         return (cards, hasGrades)
     }
 

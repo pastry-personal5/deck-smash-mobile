@@ -29,7 +29,7 @@ The rules for combining entries are in [Data and sync](../architecture/data-and-
 - The original log line is stored unchanged. A line that cannot be applied is kept.
 - A deck file is saved before its import entry, and deleted only after its removal is saved. Startup deletes leftovers.
 - The log table changes only through migrations. A different version number rebuilds the other tables, in one transaction with the new number.
-- Removals wait for a package's cards, not its file. After a restored backup the cards are there and the files are not, and a deck must still be deletable.
+- A replaced package waits for its replacement's cards, not its file. After a restored backup the cards are there and the files are not. A deck deleted by hand waits for nothing.
 - A package hash from a log line becomes a file name, so only 64 hexadecimal digits are accepted.
 - A full disk or a locked file is not damage.
 

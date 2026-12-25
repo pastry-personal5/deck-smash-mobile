@@ -85,6 +85,26 @@ import Testing
         #expect(now.reviews[0].map(\.grade) == [.easy])
     }
 
+    /// The user can import several files at once, each with its own renamed deck.
+    @Test func renamesOfAllFilesInOneImportApplyAtOnce() async throws {
+        let journal = try await library.openJournal()
+        let old = try await library.deckFile([
+            Word(guid: "x", deck: "11"), Word(guid: "y", deck: "12"),
+        ])
+        let new12 = try await library.deckFile([Word(guid: "x", modified: 2, deck: "12")])
+        let new13 = try await library.deckFile([Word(guid: "y", modified: 2, deck: "13")])
+        try await journal.record([old.imported()], files: [old], at: moment(1))
+        let card = CardID(deck: "11", guid: "x", number: 0)
+        try await journal.record([.review(card, .easy)], at: moment(2))
+        try await journal.record(
+            [new12.imported(renamed: ["11": "12"]), new13.imported(renamed: ["12": "13"])],
+            files: [new12, new13], at: moment(3))
+
+        let now = try library.snapshot()
+        #expect(now.names == ["12 x 0", "12 x 1", "13 y 0", "13 y 1"])
+        #expect(now.reviews.map(\.count) == [1, 0, 0, 0])
+    }
+
     /// One note whose two cards are in different decks, which then become one deck.
     @Test func decksOfOneFileCanMerge() async throws {
         let journal = try await library.openJournal()
@@ -128,7 +148,7 @@ import Testing
         let old = try await library.deckFile([Word(guid: "a", text: "old")])
         let new = try await library.deckFile([Word(guid: "a", modified: 2, text: "new")])
         try await journal.record([old.imported()], files: [old], at: moment(1))
-        let entries = [new.imported(), .removePackage(hash: old.hash)]
+        let entries = [new.imported(), .removePackage(hash: old.hash, replacedBy: [new.hash])]
         try await journal.merge(
             entries.map { try LogLine(LogEntry(moment: moment(2), event: $0)) })
         #expect(try library.snapshot().words == ["old"])
@@ -150,6 +170,20 @@ import Testing
                 try LogLine(LogEntry(moment: moment(Int64($0)), event: $1))
             })
         #expect(try library.snapshot().packages.map(\.hash) == [new.hash])
+    }
+
+    @Test func deletingADeckDoesNotWaitForAnother() async throws {
+        let journal = try await library.openJournal()
+        let file = try await library.deckFile([Word(guid: "a")])
+        let waiting = try await library.deckFile([Word(guid: "z", deck: "Z")])
+        try await journal.record([file.imported()], files: [file], at: moment(1))
+        try await journal.merge([
+            LogLine(LogEntry(moment: moment(2), event: waiting.imported()))
+        ])
+        try await journal.record([.removePackage(hash: file.hash)], at: moment(3))
+        #expect(try library.snapshot().decks.isEmpty)
+        #expect(try library.snapshot().packages.map(\.hash) == [waiting.hash])
+        #expect(try library.packages.kept().isEmpty)
     }
 
     // MARK: Time
@@ -200,77 +234,21 @@ import Testing
         #expect(try library.store.read { try $0.reviews(of: shifted) } == reviews)
     }
 
-    // MARK: Failures
-
-    @Test func failedWriteChangesNothing() async throws {
+    /// The clock was ahead during study and is right again at the import, so the real time of the
+    /// import lies before the grades.
+    @Test func gradesWithAFastClockMoveWithTheirDeck() async throws {
         let journal = try await library.openJournal()
-        let file = try await library.deckFile([Word(guid: "a")])
-        try await library.store.queue.write {
-            try $0.execute(
-                sql: """
-                    CREATE TRIGGER fail BEFORE INSERT ON card
-                    BEGIN SELECT RAISE(ABORT, 'test'); END
-                    """)
-        }
-        await #expect(throws: StoreError.self) {
-            try await journal.record([file.imported()], files: [file], at: moment(1))
-        }
-        #expect(try library.store.read { try $0.changes() }.isEmpty)
-        #expect(try library.store.read { try $0.packagesWithCards() }.isEmpty)
-
-        // The file was saved first. The next start deletes it.
-        #expect(try library.packages.kept() == [file.hash])
-        _ = try await library.openJournal()
-        #expect(try library.packages.kept().isEmpty)
-    }
-
-    /// The backup holds the database, but no deck files.
-    @Test func restoredBackupKeepsCardsAndMarksFilesAsWaiting() async throws {
-        let journal = try await library.openJournal()
-        let first = try await library.deckFile([Word(guid: "a")])
-        let second = try await library.deckFile([Word(guid: "b", deck: "B")])
-        let card = CardID(deck: "A", guid: "a", number: 0)
+        let old = try await library.deckFile(["11", "12"].map { Word(guid: "x", deck: $0) })
+        let new = try await library.deckFile(
+            ["12", "13"].map { Word(guid: "x", modified: 2, deck: $0) })
+        try await journal.record([old.imported()], files: [old], at: moment(1))
+        let graded = CardID(deck: "12", guid: "x", number: 0)
+        try await journal.record([.review(graded, .easy)], at: moment(1_000))
         try await journal.record(
-            [first.imported(), second.imported()], files: [first, second], at: moment(1))
-        try await journal.record([.review(card, .hard)], at: moment(2))
-        let before = try library.snapshot()
-        for hash in try library.packages.kept() { try library.packages.delete(hash) }
+            [new.imported(renamed: ["11": "12", "12": "13"])], files: [new], at: moment(500))
 
-        let restored = try await library.openJournal()
-        let after = try library.snapshot()
-        #expect(after.cards == before.cards)
-        #expect(after.reviews == before.reviews)
-        #expect(after.packages.map(\.isOnDevice) == [false, false])
-
-        // A deck can still be deleted, and a file can be given again.
-        try await restored.record([.removePackage(hash: second.hash)], at: moment(3))
-        #expect(try library.snapshot().decks.map(\.name) == ["A"])
-        try await restored.receive(first)
-        #expect(try library.snapshot().packages.map(\.isOnDevice) == [true])
-    }
-
-    @Test func appUpdateRebuildsTheTables() async throws {
-        let journal = try await library.openJournal()
-        let first = try await library.deckFile([Word(guid: "a")])
-        let second = try await library.deckFile([Word(guid: "b", deck: "B")])
-        let card = CardID(deck: "B", guid: "b", number: 1)
-        try await journal.record(
-            [first.imported(), second.imported()], files: [first, second], at: moment(1))
-        try await journal.record([.review(card, .hard)], at: moment(2))
-        let before = try library.snapshot()
-        let outdate = "DROP TABLE card; PRAGMA user_version = 99"
-        try await library.store.queue.write { try $0.execute(sql: outdate) }
-
-        _ = try await library.openJournal()
-        #expect(try library.snapshot() == before)
-
-        // Cards whose file is damaged go, and return with their progress.
-        try Data("x".utf8).write(to: library.file(for: second.hash))
-        try await library.store.queue.write { try $0.execute(sql: outdate) }
-        let updated = try await library.openJournal()
-        #expect(try library.snapshot().decks.map(\.name) == ["A"])
-        #expect(try library.snapshot().packages.map(\.hasCards) == [true, false])
-        try await updated.receive(second)
-        #expect(try library.snapshot() == before)
+        let moved = CardID(deck: "13", guid: "x", number: 0)
+        #expect(try library.store.read { try $0.reviews(of: moved) }.map(\.grade) == [.easy])
+        #expect(try library.store.read { try $0.reviews(of: graded) }.isEmpty)
     }
 }

@@ -236,6 +236,15 @@ import Testing
         await expect(.damaged, from: try TestDecks.changed(by: sql, in: folder.url))
     }
 
+    /// Only one of the two notes would be shown, and the other's card would be gone.
+    @Test func sameGuidForDifferentCardsOfOneDeck() async throws {
+        let sql = """
+            DELETE FROM cards WHERE ord = (nid = (SELECT id FROM notes WHERE guid = 'guid-apple'));
+            UPDATE notes SET guid = 'guid-apple' WHERE guid = 'guid-pear'
+            """
+        await expect(.damaged, from: try TestDecks.changed(by: sql, in: folder.url))
+    }
+
     /// One deck whose Korean name is spelled in two ways stays one deck for SQLite too.
     @Test func splitLettersInDeckNames() async throws {
         let split = "단어".decomposedStringWithCanonicalMapping

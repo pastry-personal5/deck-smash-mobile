@@ -53,7 +53,8 @@ public struct LogEntry: Equatable, Sendable {
         case review(CardID, Grade)
         /// `renamed` maps old deck names to new ones.
         case importPackage(hash: String, file: String, renamed: [String: String])
-        case removePackage(hash: String)
+        /// `replacedBy` holds the packages imported in its place, or none if the user deleted it.
+        case removePackage(hash: String, replacedBy: [String] = [])
         case setting(Setting)
     }
 
@@ -117,16 +118,18 @@ public struct LogLine: Equatable, Sendable {
             } : nil
     }
 
+    /// Throws `EncodingError` if the entry has a value that the format does not allow.
     public init(_ entry: LogEntry) throws {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
-        let fields = Fields(entry)
         // swiftlint:disable:next optional_data_string_conversion
-        text = String(decoding: try encoder.encode(fields), as: UTF8.self)  // Always UTF-8
-        id = entry.id
-        time = entry.moment.time
-        kind = fields.kind
-        self.entry = entry
+        let text = String(decoding: try encoder.encode(Fields(entry)), as: UTF8.self)
+        // Read back, because a line that cannot be applied would still be kept forever.
+        guard let line = LogLine(text), line.entry == entry else {
+            throw EncodingError.invalidValue(
+                entry, .init(codingPath: [], debugDescription: "The log cannot hold this entry"))
+        }
+        self = line
     }
 }
 
@@ -177,6 +180,7 @@ private struct Fields: Codable {
     var ord, rating: Int?
     var package, file: String?
     var renamed: [String: String]?
+    var replacedBy: [String]?
     var key: String?
     var value: Value?
 
@@ -184,7 +188,7 @@ private struct Fields: Codable {
         case version = "v"
         case time = "at"
         case offset = "tz"
-        case id, kind, deck, guid, ord, rating, package, file, renamed, key, value
+        case id, kind, deck, guid, ord, rating, package, file, renamed, replacedBy, key, value
     }
 
     init(_ entry: LogEntry) {
@@ -198,9 +202,9 @@ private struct Fields: Codable {
         case .importPackage(let hash, let name, let names):
             kind = "import"
             (package, file, renamed) = (hash, name, names.isEmpty ? nil : names)
-        case .removePackage(let hash):
+        case .removePackage(let hash, let others):
             kind = "remove"
-            package = hash
+            (package, replacedBy) = (hash, others.isEmpty ? nil : others)
         case .setting(let setting):
             kind = "setting"
             key = setting.key
@@ -228,7 +232,9 @@ private struct Fields: Codable {
             guard let package = hash, let file else { return nil }
             return .importPackage(hash: package, file: file, renamed: renamed ?? [:])
         case "remove":
-            return hash.map { .removePackage(hash: $0) }
+            let others = replacedBy ?? []
+            guard let package = hash, others.allSatisfy(Self.isHash) else { return nil }
+            return .removePackage(hash: package, replacedBy: others)
         case "setting":
             return setting.map { .setting($0) }
         default:
@@ -237,8 +243,10 @@ private struct Fields: Codable {
     }
 
     /// It becomes a file name, so nothing else is let through.
-    private var hash: String? {
-        package.flatMap { $0.wholeMatch(of: /[0-9a-f]{64}/) == nil ? nil : $0 }
+    private var hash: String? { package.flatMap { Self.isHash($0) ? $0 : nil } }
+
+    private static func isHash(_ text: String) -> Bool {
+        text.wholeMatch(of: /[0-9a-f]{64}/) != nil
     }
 
     private var setting: Setting? {

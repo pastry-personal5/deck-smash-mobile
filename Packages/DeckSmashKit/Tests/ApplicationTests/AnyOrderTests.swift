@@ -93,7 +93,8 @@ import Testing
             (30, tie.imported()),
             (31, shifted.imported(renamed: ["11": "12", "12": "13"])),
             (32, .removePackage(hash: removed.hash)), (32, .removePackage(hash: back.hash)),
-            (33, .removePackage(hash: units.hash)), (34, back.imported()),
+            (33, .removePackage(hash: units.hash, replacedBy: [shifted.hash])),
+            (34, back.imported()),
             // From a device that did not know the new names yet, and from one that did.
             (30, review("A", "d", .good)), (40, review("B", "a", .good)),
             (41, review("12", "x", .good)), (42, review("14", "y", .good)),

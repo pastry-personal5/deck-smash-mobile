@@ -45,13 +45,13 @@ One JSON object per line. Every entry has:
 ```json
 {"v":1,"id":"…","at":1798186000000,"tz":540,"kind":"review","deck":"v-book-unit11-english-to-korean","guid":"eb02…","ord":0,"rating":3}
 {"v":1,"id":"…","at":1798176000000,"tz":540,"kind":"import","package":"<sha256>","file":"unit11.apkg","renamed":{"old deck":"new deck"}}
-{"v":1,"id":"…","at":1798176000500,"tz":540,"kind":"remove","package":"<sha256>"}
+{"v":1,"id":"…","at":1798176000500,"tz":540,"kind":"remove","package":"<sha256>","replacedBy":["<sha256>"]}
 {"v":1,"id":"…","at":1798176001000,"tz":540,"kind":"setting","key":"newCardsPerDay","value":20}
 ```
 
 A review takes about 200 bytes, so 200 reviews a day make about 15 MB a year.
 
-Times lie between 1970 and the year 9999. `package` is always 64 lowercase hexadecimal digits, because it becomes a file name.
+Times lie between 1970 and the year 9999. `package` and the values in `replacedBy` are always 64 lowercase hexadecimal digits, because they become file names.
 
 **Setting keys:** `newCardsPerDay`, `otherSound`, `promptTemplate/<uuid>` and `wordField/<note type id>`. A `null` value removes the setting.
 
@@ -85,16 +85,17 @@ The result does not depend on the order in which entries arrive.
 - **Progress inside a package is ignored.** Every card starts as new.
 - **A `.colpkg` is imported like an `.apkg`.** It never replaces the library.
 - **A wrong clock** on one device can put reviews in the wrong order. Both devices still agree.
-- **A new import, removal or setting is never dated before the latest one the device knows.** If its clock is behind, the change is dated 1 millisecond after that one. Otherwise it would do nothing. Reviews keep their real time, with [one exception](#renamed-decks).
+- **A new import, removal or setting is never dated before the latest one the device knows.** If its clock is behind, the change is dated 1 millisecond after that one. Otherwise it would do nothing. A rename can also be dated after a review, and a review after a rename: see [Renamed decks](#renamed-decks). All other reviews keep their real time.
 
 ## Renamed decks
 
 `renamed` maps old deck names to new ones. Cards and reviews of the old name belong to the new one, also if they arrive later or come from an old file imported later.
 
 - **Renames apply in time order,** so a chain of renames, or renaming back, works. They stay even if the file is removed.
-- **All renames of one import apply at once.** `11→12` with `12→13` never turns 11 into 13.
+- **All renames of one import apply at once.** `11→12` with `12→13` never turns 11 into 13. If several files are imported together, the entry of the first one holds the renames of all.
 - **A name that was given to another deck starts anew.** After `A→B` and later `C→A`, an entry made after the second rename means the new A. One made before it still means B.
 - **A grade that would go to the wrong deck gets another time.** If the clock is behind the last rename, a grade in the new deck 12 would be read as the old 12. It is dated just after that rename, and after the card's other reviews.
+- **A rename comes after the grades it must move.** If the clock was ahead during study, a grade in the old deck 12 could be dated after `11→12` with `12→13` and be read as the new 12. The import is then dated just after that grade.
 - **An import must not rename a name that its own file still uses,** unless another deck gets that name in the same import. The log could not tell the two decks apart. The [import preview](../ux-design.md#import) must not offer it.
 
 ## Removing files
@@ -106,7 +107,9 @@ A `remove` entry takes one package out of use. It is written in two cases:
 
 **Reviews are never removed.** If the deck is imported again, its progress returns.
 
-**A device waits before it removes.** It keeps a removed package, and its cards, until the cards of every package still in use have arrived. Otherwise a re-exported deck would disappear from the second device until the new file is downloaded. A removed package whose cards never arrived is not kept, and does not count as waiting.
+**A replaced package waits for its replacement.** Its `remove` entry lists the new packages in `replacedBy`. A device keeps the old package, and its cards, until the cards of all of these are there. Otherwise a re-exported deck would disappear from the second device until the new file is downloaded. If a new package was itself replaced before it arrived, the device waits for the next one. A removed package whose cards never arrived is not kept, and does not count as waiting.
+
+**A deck deleted by hand disappears at once.** Its entries have no `replacedBy`.
 
 ## Local database
 
@@ -137,7 +140,7 @@ A version number says which app made the rebuildable tables. If it differs, they
 4. **Add unpublished entries** to this install's own log files, then mark them as published. The existing lines are kept exactly, and the file is replaced in one step.
 5. **Copy in packages** that are in use and missing on this device. Check each against its hash, then save its cards.
 6. **Copy out packages** that are in use and missing from the folder.
-7. **Delete removed packages** from the folder and this device, unless a package is still waiting.
+7. **Delete removed packages** from the folder and this device, unless their replacement is still waiting.
 
 Reviews go out before the large packages, because iOS may stop the app soon after the user leaves it.
 

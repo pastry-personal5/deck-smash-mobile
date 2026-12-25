@@ -25,7 +25,7 @@ public actor Journal {
     ) throws {
         let state = try store.read { LogState(try $0.changes()) }
         var latest = state.latest ?? 0
-        let lines = try events.map { event in
+        let lines = try joiningRenames(of: events).map { event in
             var time = moment.time
             if case .review(let card, _) = event {
                 if let corrected = state.correctedTime(forReviewOf: card.deck, at: time) {
@@ -34,6 +34,10 @@ public actor Journal {
                     time = max(corrected, (last ?? 0) + 1)
                 }
             } else {
+                if case .importPackage(_, _, let names) = event, !names.isEmpty {
+                    let reviews = try store.read { try $0.reviews() }
+                    latest = max(latest, state.lastReview(before: names, in: reviews) ?? 0)
+                }
                 // The latest change wins, so one made with a slow clock would do nothing.
                 time = max(time, latest + 1)
                 latest = time
@@ -42,6 +46,19 @@ public actor Journal {
             return try LogLine(LogEntry(moment: moment, event: event))
         }
         try update(adding: lines, files: files)
+    }
+
+    /// Renames of files imported together apply at once, so the first import holds all of them.
+    private func joiningRenames(of events: [LogEntry.Event]) -> [LogEntry.Event] {
+        var names: [String: String] = [:]
+        for case .importPackage(_, _, let renamed) in events {
+            names.merge(renamed) { first, _ in first }
+        }
+        return events.map { event in
+            guard case .importPackage(let hash, let file, _) = event else { return event }
+            defer { names = [:] }
+            return .importPackage(hash: hash, file: file, renamed: names)
+        }
     }
 
     /// Adds entries from another device. Known ones change nothing.

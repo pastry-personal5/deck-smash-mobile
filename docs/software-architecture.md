@@ -144,7 +144,7 @@ These have no ports, because no inner layer needs them.
 1. `PackageLibrary` makes a temporary copy of each file, names it by its SHA-256 hash and reads it. The copy is deleted when its `PackageReader` is released, so cancelling needs no extra step.
 2. The user sees one preview for all files: the decks, card count, unsupported features, files already imported, and progress from Anki that will be ignored. If a new deck shares most of its notes with an existing one, the app asks whether it is the same deck renamed.
 3. On confirmation, `Journal` records an import entry for each file and saves the cards. Before that, nothing has changed.
-4. If the new files replace every note of an older file, `Journal` also records that the older file is [removed](architecture/data-and-sync.md#removing-files).
+4. If the new files replace every note of an older file, `Journal` also records that the older file is [replaced by them](architecture/data-and-sync.md#removing-files).
 
 **Study**
 

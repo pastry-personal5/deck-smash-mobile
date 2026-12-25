@@ -5,6 +5,7 @@ import Testing
 @Suite struct LogStateTests {
     private let hashA = String(repeating: "a", count: 64)
     private let hashB = String(repeating: "b", count: 64)
+    private let hashC = String(repeating: "c", count: 64)
 
     private func entry(_ time: Int64, _ event: LogEntry.Event, id: UUID = UUID()) -> LogEntry {
         LogEntry(id: id, moment: Moment(time: time, offset: 0), event: event)
@@ -38,14 +39,41 @@ import Testing
         #expect(inUse([entry(1, add, id: large), entry(1, remove, id: small)]))
     }
 
-    @Test func removalWaitsForTheCardsStillNeeded() {
-        let state = LogState([
-            entry(1, .importPackage(hash: hashA, file: "a", renamed: [:])),
-            entry(2, .importPackage(hash: hashB, file: "b", renamed: [:])),
-            entry(3, .removePackage(hash: hashA)),
-        ])
-        #expect(Set(state.packages(withCards: [hashA]).map(\.hash)) == [hashA, hashB])
-        #expect(state.packages(withCards: [hashA, hashB]).map(\.hash) == [hashB])
+    private func state(_ removals: [String: [String]]) -> LogState {
+        LogState(
+            [hashA, hashB, hashC].map { entry(1, .importPackage(hash: $0, file: "", renamed: [:])) }
+                + removals.map { entry(2, .removePackage(hash: $0, replacedBy: $1)) })
+    }
+
+    private func shown(_ state: LogState, withCards: Set<String>) -> Set<String> {
+        Set(state.packages(withCards: withCards).map(\.hash))
+    }
+
+    @Test func replacedPackageWaitsForItsReplacement() {
+        let state = state([hashA: [hashB]])
+        #expect(shown(state, withCards: [hashA, hashC]) == [hashA, hashB, hashC])
+        #expect(shown(state, withCards: [hashA, hashB]) == [hashB, hashC])
+    }
+
+    @Test func deletedPackageWaitsForNothing() {
+        #expect(shown(state([hashA: []]), withCards: [hashA]) == [hashB, hashC])
+        // Its replacement was deleted too.
+        #expect(shown(state([hashA: [hashB], hashB: []]), withCards: [hashA]) == [hashC])
+    }
+
+    @Test func replacementCanBeReplacedToo() {
+        let state = state([hashA: [hashB], hashB: [hashC]])
+        #expect(shown(state, withCards: [hashA]) == [hashA, hashB, hashC])
+        #expect(shown(state, withCards: [hashA, hashB]) == [hashB, hashC])
+        #expect(shown(state, withCards: [hashA, hashC]) == [hashC])
+        // A log that makes no sense must not hang the app.
+        let circle = self.state([hashA: [hashB], hashB: [hashA]])
+        #expect(shown(circle, withCards: []) == [hashC])
+    }
+
+    @Test func replacementNotImportedYet() {
+        let missing = String(repeating: "d", count: 64)
+        #expect(shown(state([hashA: [missing]]), withCards: [hashA]).contains(hashA))
     }
 
     // MARK: Renames
