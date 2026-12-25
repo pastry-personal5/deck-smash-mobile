@@ -36,11 +36,14 @@ Anki also imports [text and CSV files](https://docs.ankiweb.net/manual/importing
 
 - **Decoy database.** Newer exports also contain a `collection.anki2` with one card that says "Please update to the latest Anki version". An app that opens it first shows only that card.
 - **Missing sort rule.** The latest database uses a custom SQLite collation named `unicase`. Queries on names fail with `no such collation sequence` until the app registers it. Tested.
-- **Write access.** The latest database is in WAL mode. Copy it to a temporary file before opening it.
+- **Write access.** The latest database is in WAL mode, which SQLite may refuse to open read-only. Copy it to a temporary file, then set bytes 18 and 19 to `1` to turn WAL off.
 - **Leftover review data.** Decks exported without progress can still carry some values in `cards.data`. Ignore them when the card is new.
 - **Media names.** Accept only a plain file name with no folders, as Anki does. Names can contain Korean and spaces.
 - **Media can be missing.** Show the card anyway.
-- **Filtered decks.** A card in one keeps its home deck in `cards.odid`. Use that when it is not 0. Not tested; the owner's decks have none.
+- **Filtered decks.** A card in one keeps its home deck in `cards.odid`. Use that when it is not 0, and `cards.odue` as its position. Tested with the [test decks](../../Packages/DeckSmashKit/Tests/InfrastructureTests/Decks/README.md).
+
+- **Deck names.** Parent and child are joined with `::` in legacy databases and with `\x1f` in the latest one.
+- **Extra note types and decks.** A `.colpkg` also holds unused ones. Keep only those that have cards.
 
 ## What the database holds
 
@@ -53,7 +56,7 @@ Anki also imports [text and CSV files](https://docs.ankiweb.net/manual/importing
 | Decks | JSON in `col.decks` | Table `decks` with Protobuf settings |
 | Deck options | JSON in `col.dconf` | Table `deck_config` with Protobuf settings |
 
-Only a few Protobuf values are needed: the front and back templates (fields 1 and 2), the styling (field 3), and the deck options. A reader of about 20 lines was enough for the media list and templates, so a Protobuf library is optional.
+Only a few Protobuf values are needed: the front and back templates (fields 1 and 2), the styling (field 3), whether the note type is cloze (field 1 is 1), and the deck options. A deck's `kind` holds a message in field 1, whose field 1 is the ID of its options. Field 23 of the options is 1 when autoplay is off. A reader of about 20 lines was enough for the media list and templates, so a Protobuf library is optional.
 
 For cloze note types, `ord` is the cloze number minus one and there is only one template.
 

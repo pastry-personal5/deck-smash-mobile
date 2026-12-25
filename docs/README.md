@@ -12,6 +12,8 @@ Every doc, one line each. Read only the one you need. The rules for writing docs
 | [Phase 1](phase-1/phase-1.md) | What version 1.0.0 holds, its milestones, and what it is exempt from |
 | [P1-M5 overview](phase-1/milestone-05-iphone-tests-overview.md) | What the iPhone tests must answer, and the checklist |
 | [P1-M5 execution plan](phase-1/milestone-05-iphone-tests-execution-plan.md) | How the throwaway test app is built, used and removed |
+| [P1-M6 overview](phase-1/milestone-06-reading-deck-files-overview.md) | What reading deck files must do, the owner's decisions, and the checklist |
+| [P1-M6 execution plan](phase-1/milestone-06-reading-deck-files-execution-plan.md) | How the package reader is built |
 | [Development process](development-process.md) | Phases, milestones, plan files, and what each status means |
 | [Contribution guide](contribution-guide.md) | Setup, checks and commit messages |
 

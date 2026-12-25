@@ -11,12 +11,33 @@ let package = Package(
         .library(name: "Application", targets: ["Application"]),
         .library(name: "Infrastructure", targets: ["Infrastructure"]),
     ],
+    // Exact versions, so that both devices always run the same code.
+    dependencies: [
+        .package(url: "https://github.com/groue/GRDB.swift", exact: "7.12.1"),
+        .package(url: "https://github.com/meta/zstd", exact: "1.6.0"),
+        .package(url: "https://github.com/weichsel/ZIPFoundation", exact: "0.9.21"),
+    ],
     targets: [
         .target(name: "Domain"),
         .target(name: "Application", dependencies: ["Domain"]),
-        .target(name: "Infrastructure", dependencies: ["Application", "Domain"]),
+        .target(
+            name: "Infrastructure",
+            dependencies: [
+                "Application", "Domain", "ZIPFoundation",
+                .product(name: "GRDB", package: "GRDB.swift"),
+                .product(name: "libzstd", package: "zstd"),
+            ]
+        ),
         .testTarget(name: "DomainTests", dependencies: ["Domain"]),
         .testTarget(name: "ApplicationTests", dependencies: ["Application", "Infrastructure"]),
-        .testTarget(name: "InfrastructureTests", dependencies: ["Infrastructure"]),
+        .testTarget(
+            name: "InfrastructureTests",
+            dependencies: [
+                "Infrastructure", "Domain", "ZIPFoundation",
+                .product(name: "GRDB", package: "GRDB.swift"),
+                .product(name: "libzstd", package: "zstd"),
+            ],
+            resources: [.copy("Decks")]
+        ),
     ]
 )

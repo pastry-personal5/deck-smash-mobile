@@ -47,6 +47,7 @@ Decided 2026-12-25, except where another date is given.
 | Sync | [A folder in iCloud Drive](icloud-sync.md) that the user picks |
 | Devices | iPhone and iPad, iOS 27 or later |
 | Decks | [Level 1](cards-and-scheduling.md#support-levels): common decks, every package version |
+| Deck files | [Size limits, and one broken card refuses the file](../phase-1/milestone-06-reading-deck-files-overview.md#decided-by-the-owner). Decided 2026-12-26 |
 | Repeated words | [A separate card for each unit](study-experience.md#repeated-words), with its own progress |
 | Answer audio | [Play every clip in order](study-experience.md#audio-length) |
 | New cards a day | [20 by default](study-experience.md#daily-workload), across all decks |

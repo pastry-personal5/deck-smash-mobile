@@ -43,7 +43,7 @@ Arrows show who may import whom. Nothing points outward.
 
 ## Folders
 
-So far only an empty app and the three empty layers exist. The folders inside `App/` and `Infrastructure/` come with the first feature that needs them.
+So far only an empty app and the package reader exist. The other folders inside `App/` and `Infrastructure/` come with the first feature that needs them.
 
 ```text
 Makefile                     every command; run `make` to list them
@@ -67,6 +67,8 @@ Packages/DeckSmashKit/
 
 | Part | Job |
 |---|---|
+| `PackageContents` | The decks, note types, notes and cards of one deck file |
+| `DeckFileError` | Why a deck file is refused |
 | `CardID` | Deck name, note `guid` and card number. The same on every device, and different for a [repeated word](research/study-experience.md#repeated-words) in another unit |
 | `LogEntry` | One review, import, removal or setting change, and how it is written as a line of JSON |
 | `Moment`, `StudyDay` | A time with its UTC offset, and the study day it belongs to. A day starts at 04:00 local time. The [fix for UTC days](research/cards-and-scheduling.md#scheduling) lives here and nowhere else. A review never counts as earlier than the one before it, even after a flight west |
@@ -106,7 +108,7 @@ All changes go through one shared type, `Journal`. In a single database transact
 
 | Port | Offers | Implemented with |
 |---|---|---|
-| `PackageLibrary` | Keeps package files; reads their cards and media | ZIPFoundation, zstd, GRDB |
+| `PackageLibrary` | Keeps package files; reads their cards and media | `PackageReader`, with ZIPFoundation, zstd and GRDB |
 | `Store` | Reads, and transactions that save entries and calculated tables | GRDB |
 | `Scheduler` | Turns a card's reviews into a `Schedule` | swift-fsrs |
 | `SyncFolder` | Lists, reads, writes and deletes files in the picked folder | Foundation, with the [file coordination Apple requires](https://developer.apple.com/documentation/uikit/providing-access-to-directories) for picked folders |
@@ -137,7 +139,7 @@ These have no ports, because no inner layer needs them.
 
 **Import**
 
-1. `PackageLibrary` makes a temporary copy of each file, names it by its SHA-256 hash and reads it. Cancelling deletes the copy.
+1. `PackageLibrary` makes a temporary copy of each file, names it by its SHA-256 hash and reads it. The copy is deleted when its `PackageReader` is released, so cancelling needs no extra step.
 2. The user sees one preview for all files: the decks, card count, unsupported features, files already imported, and progress from Anki that will be ignored. If a new deck shares most of its notes with an existing one, the app asks whether it is the same deck renamed.
 3. On confirmation, `Journal` records an import entry for each file and saves the cards. Before that, nothing has changed.
 4. If the new files replace every note of an older file, `Journal` also records that the older file is [removed](architecture/data-and-sync.md#removing-files).
@@ -164,9 +166,9 @@ A deck is a file from a stranger. These limits apply to every card:
 | Card contacts the internet | A content policy at the top of every page allows only `deck:` and `data:` addresses. A WebKit content rule also blocks every web address, because the policy alone still lets a card open a connection |
 | Card opens a page | The app decides on every page load, not only on taps, and cancels automatic redirects. Web links open in Safari, only when tapped |
 | Card stores data | The web view keeps nothing |
-| Huge or malformed file | Size limits on the database and each media file, checked while unpacking |
+| Huge or malformed file | [Size limits](phase-1/milestone-06-reading-deck-files-overview.md#decided-by-the-owner) on the database, each media file, the media list and the number of files, checked while unpacking |
 | Harmful file names | Names are only looked up inside the package, never used as a path |
-| Harmful database | Opened read-only from a temporary copy, and only known tables are read |
+| Harmful database | Opened read-only from a temporary copy. Only known tables are read, after a damage check, and never views or calculated columns |
 
 ## When something fails
 
@@ -174,7 +176,7 @@ Studying continues whenever the card itself can be shown.
 
 | Failure | Result |
 |---|---|
-| Damaged or unknown package | Import is refused with a reason. Nothing is saved |
+| Damaged or unknown package, even with one broken card | Import is refused with a reason. Nothing is saved |
 | Missing media, unsupported feature | The card is shown, with a note about what is missing |
 | Sync folder unavailable | Studying continues on local data. The app asks for the folder again |
 | File not downloaded from iCloud yet | Shown as waiting, never as deleted |
