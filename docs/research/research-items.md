@@ -30,7 +30,7 @@ What we needed to find out before designing the app, and the answers so far. Res
 | R13 | How long does answer audio run? | About 15 seconds, up to a minute. All of it plays. [Audio length](study-experience.md#audio-length) | Decided |
 | R14 | How much daily study do 1,704 cards need? | About 80 reviews a day at 20 new cards. [Workload](study-experience.md#daily-workload) | Answered |
 | R15 | How should files in the sync folder be arranged? | One log file per install per month. [Sync folder](../architecture/data-and-sync.md#sync-folder) | Answered |
-| R16 | How do we live with the 7-day limit? | Warn early, and install over the old app. [Cost](publishing.md#cost) | Needs an iPhone test |
+| R16 | How do we live with the 7-day limit? | Warn early, and install over the old app. [Cost](publishing.md#cost) | Answered; the 7-day test is [exempt](../phase-1/phase-1.md#exempt) |
 | R17 | Do reminders and lock-screen audio work with a free account? | Apple's rules allow both. [Study](study-experience.md#reminders) | Answered |
 
 ## Decided by the owner
@@ -62,6 +62,8 @@ Decided 2026-12-25, except where another date is given.
 | Stack and license | Swift and SwiftUI, Apache-2.0 |
 | Libraries | [Four approved](publishing.md#licenses), each added when first needed. Decided 2026-12-26 |
 | Version 1.0.0 | [What it holds and when it is finished](../phase-1/phase-1.md#goal). Decided 2026-12-26 |
+| Milestones after P1-M4 | [Thirteen themes, in this order](../phase-1/phase-1.md#milestones). Decided 2026-12-26 |
+| Tests that need 7 real days | [Exempt in version 1.0.0](../phase-1/phase-1.md#exempt). Decided 2026-12-26 |
 | Bundle ID | `com.unidentifiedstealthstartup.DeckSmash`. Never change it: iOS would treat it as a new app with empty data. Decided 2026-12-26 |
 | Xcode project | Generated from `project.yml` with XcodeGen and not kept in git. Decided 2026-12-26 |
 | Checks from P1-M4 on | `swift format`, SwiftLint and tests, all run by one command, `make check`, by hand. No git hook or GitHub Actions runs them. Turn off SwiftLint's `trailing_comma` rule, which contradicts `swift format` |
@@ -70,11 +72,11 @@ Decided 2026-12-25, except where another date is given.
 
 One topic is postponed until its milestone starts: [how Settings lists AI apps](ai-prompts.md#decision).
 
-These checks need an iPhone and have not been done yet:
+These checks need an iPhone and have not been done yet. They are the work of [P1-M5](../phase-1/phase-1.md#milestones):
 
 1. Access to the [iCloud Drive folder](icloud-sync.md#tests-needed-on-real-devices) from an app signed with a free account.
 2. The [AI prompt links](ai-prompts.md#tests-needed-on-an-iphone).
-3. Automatic [audio](cards-and-scheduling.md#audio), and whether data survives the [weekly reinstall](publishing.md#cost).
+3. Automatic [audio](cards-and-scheduling.md#audio).
 
 ## Not researched
 

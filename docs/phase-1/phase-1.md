@@ -22,10 +22,26 @@ Version 1.0.0 of Deck Smash, on the owner's iPhone and iPad. Decided by the owne
 | P1-M2 | [Software architecture](../software-architecture.md) | Done | Exempt |
 | P1-M3 | [UX design](../ux-design.md) | Done | Exempt |
 | P1-M4 | Scaffolding | Done | Required |
+| P1-M5 | iPhone tests: a throwaway app tries an [iCloud Drive folder](../research/icloud-sync.md#tests-needed-on-real-devices) with a free account, automatic audio and the [AI links](../research/ai-prompts.md#tests-needed-on-an-iphone) | Planned | Required |
+| P1-M6 | Reading deck files: all three package versions, with limits against harmful files | Planned | Required |
+| P1-M7 | Log and database: the permanent log, and tables that can be rebuilt from it | Planned | Required |
+| P1-M8 | Home and import: deck list, side menu, import preview, renamed decks, opening files from Files or AirDrop | Planned | Required |
+| P1-M9 | Showing cards: templates, dark mode, text size, images, protection against untrusted decks | Planned | Required |
+| P1-M10 | Scheduling: FSRS-6, the study day, the daily limit, both directions on different days, the three numbers | Planned | Required |
+| P1-M11 | Studying: Ready, Study with sound and grades, the done screen | Planned | Required |
+| P1-M12 | Sync: the sync folder, its Settings screen, the "Two devices agree" test | Planned | Required |
+| P1-M13 | iPad layout: the deck list beside the card | Planned | Required |
+| P1-M14 | Managing decks: Manage Decks, Deck Details, decks deleted on another device, Today, the New Cards setting | Planned | Required |
+| P1-M15 | Ask AI, starting with the design of its settings screen | Planned | Required |
+| P1-M16 | Sound choices and reminders: other apps' sound, the daily reminder, the 7-day expiry warning, About | Planned | Required |
+| P1-M17 | Version 1.0.0: go through the UX design on both devices and fix what is wrong. No new features | Planned | Required |
 
 **P1-M4 is done when** an empty app runs on the iPhone, the [three layers](../software-architecture.md#layers) exist, and one command runs the tests, lint and format checks. It includes no feature, no library and no iCloud test. All of it is met: the layers exist, `make check` passes, and the owner confirmed on 2026-12-26 that the app opened on the iPhone.
 
-**After P1-M4**, the features above get their own milestones. Their order is not decided yet, so no milestone is active. Whether an app signed with a free account can keep using an iCloud Drive folder is [still untested](../research/icloud-sync.md#tests-needed-on-real-devices), and sync depends on it.
+**P1-M5 to P1-M17** were ordered by the owner on 2026-12-26. They are themes only: each gets its [overview and execution plan](../development-process.md#plan-files) before it starts. P1-M5 is next.
+
+- **The first real study is possible after P1-M11.** Sync comes right after it, because until then progress is only on the iPhone and in its backup.
+- **If the iCloud test in P1-M5 fails,** only P1-M12 changes, to one of the [fallbacks](../research/icloud-sync.md#tests-needed-on-real-devices).
 
 ## Exempt
 
@@ -33,3 +49,4 @@ Version 1.0.0, the result of Phase 1, does not need:
 
 - **VoiceOver or Reduce Motion support.** Other [accessibility rules](../ux-design.md#accessibility) apply.
 - **Test runs on two real devices**, decided by the owner on 2026-12-26. These are tests 3 and 4 of the [iCloud research](../research/icloud-sync.md#tests-needed-on-real-devices). Sync itself stays in version 1.0.0. The automated test ["Two devices agree"](../software-architecture.md#testing), which needs no device, still applies.
+- **Any test that needs 7 real days**, such as a reinstall after the app expires, decided by the owner on 2026-12-26. This is test 2 of the [iCloud research](../research/icloud-sync.md#tests-needed-on-real-devices). Automated tests with made-up dates cover the expiry warning.

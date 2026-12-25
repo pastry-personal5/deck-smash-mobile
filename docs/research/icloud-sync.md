@@ -44,7 +44,7 @@ Anki does it differently: it merges review history but [keeps the most recently 
 3. Study on both devices offline, reconnect, and compare due dates.
 4. Copy a 30 MB deck to the second device and time it.
 
-Tests 3 and 4 need two real devices and are [exempt in version 1.0.0](../phase-1/phase-1.md#exempt).
+Test 2 needs 7 real days, and tests 3 and 4 need two real devices. All three are [exempt in version 1.0.0](../phase-1/phase-1.md#exempt).
 
 If test 1 fails, the fallbacks are syncing over the same Wi-Fi or saving and restoring a backup file.
 

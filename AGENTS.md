@@ -42,7 +42,6 @@ Ask before changing these, or anything else the [owner decided](docs/research/re
 
 Ask before building on these. Once one is settled, remove it here and [record the decision](docs/development-process.md#decisions).
 
-- The order of the milestones [after P1-M4](docs/phase-1/phase-1.md#milestones).
 - Whether an app signed with a free account can keep using an iCloud Drive folder. It is [still untested](docs/research/icloud-sync.md#tests-needed-on-real-devices).
 
 ## Documentation
