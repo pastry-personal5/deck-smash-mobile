@@ -44,10 +44,13 @@ Arrows show who may import whom. Nothing points outward.
 ## Folders
 
 ```text
+Makefile                     every command; run `make` to list them
+project.yml                  app settings; `make generate` turns it into DeckSmash.xcodeproj
 App/                         iPhone and iPad app
   DeckSmashApp.swift         startup: creates everything and connects it
   Library/ Study/ Settings/  one folder per area: views and view models
   Device/                    audio, card web view, reminders, expiry warning
+AppTests/                    tests that need the simulator
 Packages/DeckSmashKit/
   Sources/
     Domain/
@@ -180,7 +183,7 @@ Swift 6 language mode. Domain types are `Sendable` values. Screens run on the ma
 
 ## Testing
 
-Domain, Application and Infrastructure tests run on a Mac with `swift test`, without a simulator.
+Domain, Application and Infrastructure tests run on a Mac with `make test-kit`, without a simulator. `make check` runs these, the app tests, lint and the format check.
 
 | Layer | How |
 |---|---|
@@ -223,6 +226,7 @@ Run on a Mac on 2026-12-25 with throwaway code, against the owner's 20 decks whe
 | Card with `<link rel="preconnect">` | The content policy alone let it open a connection. The content rule stopped it |
 | Reviews in Seoul, then Los Angeles 3 hours later | Local time went back a day and stability came out 7% too low. Never counting backwards fixed it |
 | Domain importing a library it did not declare | Build fails |
+| Application importing Infrastructure, checked on 2026-12-26 | Build fails, both from scratch and after an earlier good build |
 
 The redirect and connection checks used `WKWebView`. SwiftUI's `WebPage` offers the same two controls in the iOS 27.3 SDK, but was not run.
 

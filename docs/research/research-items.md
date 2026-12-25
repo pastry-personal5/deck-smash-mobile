@@ -62,7 +62,9 @@ Decided 2026-12-25, except where another date is given.
 | Stack and license | Swift and SwiftUI, Apache-2.0 |
 | Libraries | [Four approved](publishing.md#licenses), each added when first needed. Decided 2026-12-26 |
 | Version 1.0.0 | [What it holds and when it is finished](../phase-1/phase-1.md#goal). Decided 2026-12-26 |
-| Checks from P1-M4 on | `swift format`, SwiftLint and tests, all run by one command, by hand. No git hook and no GitHub. Turn off SwiftLint's `trailing_comma` rule, which contradicts `swift format` |
+| Bundle ID | `com.unidentifiedstealthstartup.DeckSmash`. Never change it: iOS would treat it as a new app with empty data. Decided 2026-12-26 |
+| Xcode project | Generated from `project.yml` with XcodeGen and not kept in git. Decided 2026-12-26 |
+| Checks from P1-M4 on | `swift format`, SwiftLint and tests, all run by one command, `make check`, by hand. No git hook and no GitHub. Turn off SwiftLint's `trailing_comma` rule, which contradicts `swift format` |
 
 ## Still open
 

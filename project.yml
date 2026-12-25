@@ -1,0 +1,58 @@
+# `make generate` turns this into DeckSmash.xcodeproj, which is not in git.
+# Change settings here. Changes made in Xcode are lost.
+name: DeckSmash
+options:
+  deploymentTarget:
+    iOS: "27.0"
+packages:
+  DeckSmashKit:
+    path: Packages/DeckSmashKit
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    DEVELOPMENT_TEAM: ${DEVELOPMENT_TEAM}
+targets:
+  DeckSmash:
+    type: application
+    platform: iOS
+    sources: [App]
+    dependencies:
+      - package: DeckSmashKit
+        products: [Domain, Application, Infrastructure]
+    info:
+      path: build/generated/Info.plist
+      properties:
+        CFBundleDisplayName: Deck Smash
+        CFBundleShortVersionString: 0.1.0
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    settings:
+      base:
+        # Never change this: iOS would treat it as a new app with empty data.
+        PRODUCT_BUNDLE_IDENTIFIER: com.unidentifiedstealthstartup.DeckSmash
+        TARGETED_DEVICE_FAMILY: "1,2"
+  DeckSmashTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [AppTests]
+    dependencies:
+      - target: DeckSmash
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.unidentifiedstealthstartup.DeckSmash.Tests
+schemes:
+  DeckSmash:
+    build:
+      targets:
+        DeckSmash: all
+        DeckSmashTests: [test]
+    test:
+      targets: [DeckSmashTests]

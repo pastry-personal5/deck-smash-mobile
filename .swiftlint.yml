@@ -1,0 +1,9 @@
+included:
+  - App
+  - AppTests
+  - Packages/DeckSmashKit
+excluded:
+  - Packages/DeckSmashKit/.build
+disabled_rules:
+  - trailing_comma # contradicts swift format
+line_length: 100

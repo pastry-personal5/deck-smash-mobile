@@ -21,7 +21,7 @@ Version 1.0.0 of Deck Smash, on the owner's iPhone and iPad. Decided by the owne
 | P1-M1 | [Research](../research/research-items.md) | Done | Exempt |
 | P1-M2 | [Software architecture](../software-architecture.md) | Done | Exempt |
 | P1-M3 | [UX design](../ux-design.md) | Done | Exempt |
-| P1-M4 | Scaffolding | Planned | Required |
+| P1-M4 | Scaffolding | Active | Required |
 
 **P1-M4 is done when** an empty app runs on the iPhone, the [three layers](../software-architecture.md#layers) exist, and one command runs the tests, lint and format checks. It includes no feature, no library and no iCloud test.
 
