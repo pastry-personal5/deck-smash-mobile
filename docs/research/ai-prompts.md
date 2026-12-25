@@ -65,3 +65,14 @@ Tested on the owner's iPhone on 2026-12-26 with a throwaway app, with both AI ap
 - **Coming back showed the same card and side.** iOS had not closed the app in between.
 
 Not tested: the Claude Code link, long prompts, and a phone without the AI app.
+
+## Claude Code's warning on filled-in prompts
+
+Reported by the owner on 2026-12-26. Claude Code shows this with a prompt that was filled in for the user:
+
+> Use caution before sending. Malicious content could trick Claude into harmful actions or sharing your data.
+
+- **Likely cause, not confirmed:** the prompt came from a link, so Claude cannot know who wrote it.
+- **Deck Smash cannot hide it,** because it is on Claude's own screen. Anthropic's [page about these links](https://code.claude.com/docs/en/mobile.md), checked the same day, mentions neither the warning nor a way to turn it off.
+- **It fits our case.** Text from a stranger's deck ends up in the prompt, so read it before tapping Send.
+- **Not known:** which link and device showed it, and whether the normal Claude link shows it too. Our own test did not record a warning there. Pasting a copied prompt might avoid it, but that is untested.
