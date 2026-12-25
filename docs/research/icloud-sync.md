@@ -1,69 +1,69 @@
 # iCloud sync
 
-Status: Active
+Status: Done
 
-How decks, audio and progress can sync between a person's devices through iCloud, without AnkiWeb. Researched 2026-12-25. Nothing here has run against iCloud yet.
+How decks, audio and progress move between an iPhone and an iPad without AnkiWeb and without Apple's paid developer program. Researched and decided 2026-12-25. Nothing here has run on a device yet.
 
-## Conclusion
+## Decision
 
-**Sync each imported deck as one file, and each review as one small record.** Work out due dates on each device from the reviews.
+**Sync through a folder in iCloud Drive that the user picks.** The app keeps decks and reviews there as files, and iOS copies them between devices.
 
-This keeps two devices from overwriting each other, and it keeps the number of iCloud records small. It needs the paid [Apple Developer Program](publishing.md#cost).
+Normal iCloud sync for apps (CloudKit) is ruled out: it needs the [paid program](publishing.md#cost), which the owner declined.
 
-## Why this shape
+The owner confirmed on 2026-12-25 that iCloud Drive works with their accounts. Apple documents that an app can [keep access to a picked folder](https://developer.apple.com/documentation/uikit/providing-access-to-directories). Access from an app signed with a free account is still untested, so check it first when coding starts.
 
-**Reviews are only ever added.** If a phone and an iPad both study offline, the merged list simply holds both sets of reviews. Each device sorts them by time and runs FSRS again.
+## How it works
+
+| Data | In the folder | When two devices disagree |
+|---|---|---|
+| Deck with audio | The imported package, unchanged | Later import wins, using [Anki's note rules](anki-formats.md#importing-the-same-deck-again) |
+| Reviews | One set of files per device, only ever added to | No conflict; keep both |
+| Undo | An added entry that cancels a review | No conflict |
+| Deck settings | One file per device | Latest change wins |
+| Due dates | Not stored | Recalculated on each device |
+
+- **Each device writes only its own files.** Two devices never change the same file, so iCloud has no conflicts to resolve.
+- **Each review entry** holds the card, time, button and time zone offset. Identify a card by its deck name, note `guid` and card number, so that [repeated words](study-experience.md#repeated-words) keep separate progress in each unit.
+- **Start a new review file each month.** One entry is about 130 bytes, so 200 reviews a day make about 10 MB a year. Small files avoid uploading old reviews again. Others use the same [one file per device, split into chunks](https://tonsky.me/blog/crdt-filesync/) design.
+- **Give each install its own random ID** in the file name. A reinstalled or restored app must never write to a file another install uses.
+- **Skip a broken last line.** A file may arrive while it is half written.
+- **The app's database stays on the device.** Never put a SQLite file in the shared folder.
+- **The folder is also the backup.** It is outside the app, so it survives the app being deleted.
+
+## Why reviews can be merged
+
+Each device puts all reviews in time order and runs FSRS again.
 
 - Tested: both merge orders gave the same result.
 - Tested: 10,000 cards with 10 reviews each took 2.4 seconds on a Mac. Normally only changed cards need this.
 
 Anki does it differently: it merges review history but [keeps the most recently answered card state](https://docs.ankiweb.net/manual/syncing.md#conflicts). The state can then ignore a review made on the other device.
 
-**Decks rarely change.** The app has no card editing, so the deck file can stay as imported. A 1,000-card deck with 3,000 clips is one record this way. Stored separately, its notes, cards and clips would be about 5,000 records.
+## What to handle
 
-## What to sync
+- **Pick the folder once on each device.** Access [does not carry over](https://developer.apple.com/forums/thread/127729) from one device to another.
+- **Access can be lost.** An Apple engineer advises planning for [when, not if](https://developer.apple.com/forums/thread/849439), saved folder access fails. Ask for the folder again, and keep studying from local data meanwhile.
+- **Files may not be downloaded yet.** [Request the download](https://developer.apple.com/documentation/foundation/filemanager/startdownloadingubiquitousitem(at:)) and show that the app is waiting. Do not treat a missing file as deleted.
+- **No background sync is planned.** Sync when the app opens, after a study session, and on request. Show the last sync time.
+- **iCloud Drive decides when files arrive.** Studying on the second device right away may show old due dates until the files arrive.
 
-| Data | Form | When two devices disagree |
-|---|---|---|
-| Deck package with audio | One file per import | Later import wins, using [Anki's note rules](anki-formats.md#importing-the-same-deck-again) |
-| Review | One record: card, time, button, time zone offset | No conflict; keep both |
-| Undo | A new record that cancels a review | No conflict |
-| Deck settings | One record per deck | Latest change wins |
-| Due dates | Not synced | Recalculated |
+## Tests needed on real devices
 
-Identify a card by its note `guid` and card number. These stay the same on every device and after re-import.
+1. With a free account, pick an iCloud Drive folder, restart the app, and read and write there again.
+2. Reinstall the app after 7 days. Check that its data and folder access remain.
+3. Study on both devices offline, reconnect, and compare due dates.
+4. Copy a 30 MB deck to the second device and time it.
 
-Avoid deleting records. Developers report that CloudKit [replays old deletions](https://mjtsai.com/blog/2026/04/01/cksyncengine/) to new devices, which made first syncs take hours for one app.
+If test 1 fails, the fallbacks are syncing over the same Wi-Fi or saving and restoring a backup file.
 
-## Options
+## If the owner joins the paid program later
 
-| | Fit | Main drawbacks |
-|---|---|---|
-| **[CKSyncEngine](https://developer.apple.com/documentation/cloudkit/cksyncengine-5sie5)** (Apple, iOS 17+) | Best: few record types, full control | We write storage and conflict code |
-| [SQLiteData](https://github.com/pointfreeco/sqlite-data) (MIT, built on CKSyncEngine) | Good: syncs SQLite tables for us | Many added packages; unique columns not allowed; "last edit wins" is the only merge rule |
-| [SwiftData with iCloud](https://developer.apple.com/documentation/swiftdata/syncing-model-data-across-a-persons-devices) | Weak | No unique values, all relationships optional, little control; developers report [slow or stalled first syncs](https://developer.apple.com/forums/thread/817386) |
-| Files in iCloud Drive | Possible for deck files | Not researched in depth; also needs the paid program |
+The same files map directly to CloudKit records, so the change stays small.
 
-Recommendation: CKSyncEngine. Our data needs only three or four record types, so the extra library saves little. P1-M2 makes the final choice.
+| Option | Fit |
+|---|---|
+| [CKSyncEngine](https://developer.apple.com/documentation/cloudkit/cksyncengine-5sie5) | Best: few record types, full control. Up to 250 records per batch and [1 MB per record](https://developer.apple.com/documentation/cloudkit/ckrecord), not counting files |
+| [SQLiteData](https://github.com/pointfreeco/sqlite-data) | Good, but adds many packages, and "last edit wins" is its only merge rule |
+| [SwiftData with iCloud](https://developer.apple.com/documentation/swiftdata/syncing-model-data-across-a-persons-devices) | Weak: little control, and developers report [stalled first syncs](https://developer.apple.com/forums/thread/817386) |
 
-## Limits
-
-| Limit | Value | Source |
-|---|---|---|
-| Records per batch | 250 | [CKSyncEngine](https://developer.apple.com/documentation/cloudkit/cksyncengine-5sie5) |
-| Record size, not counting files | 1 MB | [CKRecord](https://developer.apple.com/documentation/cloudkit/ckrecord) |
-| File size | **Unclear** | Apple's [archived web page](https://developer.apple.com/library/archive/documentation/DataManagement/Conceptual/CloudKitWebServicesReference/PropertyMetrics.html) says 50 MB for web requests; none found for apps |
-| Storage | The user's own iCloud space; 5 GB is free | [Apple](https://support.apple.com/en-us/108047) |
-
-Our 1,000-card test deck is 30.6 MB, so a larger one may pass 50 MB. If apps have the same limit, split the file into parts.
-
-Sync timing is [up to iOS](https://developer.apple.com/documentation/cloudkit/cksyncengine-5sie5) and can be delayed on low battery or a poor connection. Also request a sync when the app opens, and show the last sync time.
-
-## Tests still needed
-
-These need the paid program and two devices:
-
-1. Sync a file larger than 50 MB.
-2. Study on both devices offline, reconnect, and compare due dates.
-3. Set up a new device and time the first sync.
-4. Fill iCloud storage and check that no reviews are lost.
+Two things to check then: the file size limit, which an [archived Apple page](https://developer.apple.com/library/archive/documentation/DataManagement/Conceptual/CloudKitWebServicesReference/PropertyMetrics.html) gives as 50 MB for web requests only, and [slow first syncs caused by old deletions](https://mjtsai.com/blog/2026/04/01/cksyncengine/).

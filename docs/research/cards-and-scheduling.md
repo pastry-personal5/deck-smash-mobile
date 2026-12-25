@@ -1,6 +1,6 @@
 # Cards, audio and scheduling
 
-Status: Active
+Status: Done
 
 What the app must do to show a card, play its audio and choose the next review date. Researched 2026-12-25.
 
@@ -33,11 +33,11 @@ What [Anki's templates](https://docs.ankiweb.net/manual/templates/fields.md) can
 
 ai-anki-deck-creator decks use only `{{Front}}`, `{{Back}}`, CSS and `[sound:…]`.
 
-**Web view:** SwiftUI's own [`WebPage`](https://developer.apple.com/documentation/webkit/webpage) needs iOS 26. It can load images from inside the app through a custom address such as `deck://`. Older iOS versions need `WKWebView`.
+**Web view:** SwiftUI's own [`WebPage`](https://developer.apple.com/documentation/webkit/webpage) works on iOS 26 and later, and our minimum is iOS 27. It can load images from inside the app through a custom address such as `deck://`.
 
-## Proposed support levels
+## Support levels
 
-A proposal for the owner to change:
+The owner chose level 1 for the first version. The later levels are a proposal.
 
 1. **First version:** all package versions, fields, conditions, `text:`, `hint:`, cloze, images, CSS and `[sound:…]`.
 2. **Next:** typed answers, spoken text, furigana, MathJax, ready-made LaTeX images, image occlusion.

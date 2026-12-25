@@ -1,14 +1,14 @@
 # Research items (P1-M1)
 
-Status: Active
+Status: Done
 
 What we needed to find out before designing the app, and the answers so far. Researched 2026-12-25. Each answer links to its evidence.
 
 ## Main results
 
 1. **We can read every Anki package format in Swift.** Tested, including decks from the real ai-anki-deck-creator exporter.
-2. **iCloud sync needs Apple's paid developer program, $99 a year.** A free Apple account cannot use iCloud in its apps.
-3. **"Anki" cannot be in the app's name on the App Store** without the owner's permission.
+2. **Normal iCloud sync needs Apple's paid developer program, $99 a year.** The owner declined it, so we plan to sync through a folder in iCloud Drive instead. This still needs a test.
+3. **"Anki" cannot be in the app's name on the App Store** without its owner's permission. Our product name is [Deck Crush](publishing.md#name).
 4. **The Swift scheduling library counts days in UTC.** In Korea its day changes at 09:00, which gives wrong intervals for morning study. Tested, with a simple fix.
 
 ## Items
@@ -19,20 +19,49 @@ What we needed to find out before designing the app, and the answers so far. Res
 | R2 | How do cards turn into something to show? | HTML templates in a web view, with a template engine we write. [Cards](cards-and-scheduling.md#showing-cards) | Answered |
 | R3 | Can audio play by itself on the front? | Yes, with the iPhone's own audio player instead of the web view. [Audio](cards-and-scheduling.md#audio) | Needs an iPhone test |
 | R4 | How do we schedule reviews? | FSRS-6 through `swift-fsrs`, with a corrected day boundary. [Scheduling](cards-and-scheduling.md#scheduling) | Answered |
-| R5 | How do we sync through iCloud? | Sync each deck as one file and each review as one small record. [Sync](icloud-sync.md) | Needs a two-device test |
+| R5 | How do we sync through iCloud? | Keep deck and review files in an iCloud Drive folder. [Sync](icloud-sync.md) | Needs a test on real devices |
 | R6 | What can we use and publish legally? | Our own code only; avoid Anki's code and name. [Publishing](publishing.md) | Answered, not legal advice |
-| R7 | What does it cost to run and publish? | $99 a year. [Publishing](publishing.md#cost) | Answered |
-| R8 | Can existing Anki progress come along? | The data is in the package. Converting older, non-FSRS progress is not worked out. [Progress](anki-formats.md#study-progress) | Partly answered |
+| R7 | What does it cost to run and publish? | Nothing for own use, with a reinstall every 7 days; $99 a year to publish. [Publishing](publishing.md#cost) | Answered |
+| R8 | Can existing Anki progress come along? | Possible, but not wanted. [Progress](anki-formats.md#study-progress) | Closed |
 | R9 | Are decks from strangers safe to open? | Treat them as untrusted web pages. [Safety](cards-and-scheduling.md#safety) | Rules proposed |
-| R10 | How common are the harder card features in real decks? | Unknown. We need sample decks. | Open |
+| R10 | Which card features do the owner's decks use? | Only text, CSS and MP3. [Decks](study-experience.md#the-decks) | Answered |
+| R11 | Can a card open ChatGPT or Claude with a ready-made prompt? | Yes, but the user taps Send. [AI prompts](ai-prompts.md) | Needs an iPhone test |
+| R12 | What happens when a word appears in two units? | Each unit keeps its own card. [Repeated words](study-experience.md#repeated-words) | Decided |
+| R13 | How long does answer audio run? | About 15 seconds, up to a minute. All of it plays. [Audio length](study-experience.md#audio-length) | Decided |
+| R14 | How much daily study do 1,704 cards need? | About 80 reviews a day at 20 new cards. [Workload](study-experience.md#daily-workload) | Answered |
+| R15 | How should files in the sync folder be arranged? | One review file per install per month. [Sync](icloud-sync.md#how-it-works) | Proposed |
+| R16 | How do we live with the 7-day limit? | Warn early, and install over the old app. [Cost](publishing.md#cost) | Needs an iPhone test |
+| R17 | Do reminders and lock-screen audio work with a free account? | Apple's rules allow both. [Study](study-experience.md#reminders) | Answered |
 
-## Decisions for the owner
+## Decided by the owner
 
-1. **Pay $99 a year?** Without it there is no iCloud sync, and an installed app stops working after 7 days until it is reinstalled.
-2. **Personal use or App Store?** This decides the name, the review rules and how polished "any deck" must be.
-3. **What does "any Anki deck" mean for the first version?** See the [proposed levels](cards-and-scheduling.md#proposed-support-levels).
-4. **Import existing Anki progress, or start fresh?**
-5. **Which devices and iOS versions?** iOS 26 or later allows SwiftUI's own web view.
+Decided 2026-12-25.
+
+| Topic | Decision |
+|---|---|
+| Goal | Build it, for better features than AnkiMobile |
+| First better feature | [AI prompt buttons](ai-prompts.md): prompt templates with a slot for the word, opened in ChatGPT or Claude Code. The user taps Send there |
+| Users | Only the owner at first |
+| Apple's paid program | No. Reinstall the app from Xcode every 7 days |
+| Sync | [A folder in iCloud Drive](icloud-sync.md) that the user picks |
+| Devices | iPhone and iPad, iOS 27 or later |
+| Decks | [Level 1](cards-and-scheduling.md#support-levels): common decks, every package version |
+| Repeated words | [A separate card for each unit](study-experience.md#repeated-words), with its own progress |
+| Answer audio | [Play every clip in order](study-experience.md#audio-length) |
+| New cards a day | [20 by default](study-experience.md#daily-workload), across all decks |
+| Both directions of a word | [On different days](study-experience.md#daily-workload) |
+| Existing Anki progress | Not imported. Every card starts as new |
+| Name | [Deck Crush](publishing.md#name), `deck-crush` |
+| Stack and license | Swift and SwiftUI, Apache-2.0 |
+| Checks from P1-M4 on | `swift format`, SwiftLint and tests. Turn off SwiftLint's `trailing_comma` rule, which contradicts `swift format` |
+
+## Still open
+
+No owner decisions are open. These checks need an iPhone and wait until coding starts:
+
+1. Access to the [iCloud Drive folder](icloud-sync.md#tests-needed-on-real-devices) from an app signed with a free account.
+2. The [AI prompt links](ai-prompts.md#tests-needed-on-an-iphone).
+3. Automatic [audio](cards-and-scheduling.md#audio), and whether data survives the [weekly reinstall](publishing.md#cost).
 
 ## Changes to earlier research
 
@@ -41,11 +70,10 @@ What we needed to find out before designing the app, and the answers so far. Res
 - It says newer formats can be ignored. "Any Anki deck" needs them.
 - It leaves out arbitrary decks and Anki's template engine. Both are now in scope.
 - It calls the sync method unresearched. See [icloud-sync.md](icloud-sync.md).
-
-Its cost comparison should also include the $99 a year. AnkiMobile costs $24.99 once.
+- It recommends not building the app now. The owner has decided to build it.
 
 ## Not researched
 
 - Accessibility, iPad layout, widgets, Apple Watch and Mac versions.
-- AI features. The project name suggests them, but none are in scope.
+- AI features inside the app itself. [AI prompt buttons](ai-prompts.md) only open other apps.
 - Speed and battery use on a real iPhone.

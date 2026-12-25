@@ -1,0 +1,58 @@
+# AI prompt buttons
+
+Status: Done
+
+A button on a card that opens an AI app on the phone with a prompt about that card's word. Requested by the owner and researched 2026-12-25. Nothing here has been tried on an iPhone yet.
+
+## The feature
+
+1. The user keeps a list of prompt templates, each with a placeholder for the word or expression.
+2. On a card, the user taps a template's button.
+3. Deck Crush puts the word into the template and opens the chosen AI app with that prompt.
+
+Example template: `Explain "{word}" in simple English and give three example sentences.`
+
+## Decision
+
+**Open the AI app through a link with the prompt filled in. The user taps Send there.** The owner chose this on 2026-12-25.
+
+A link cannot send the prompt by itself. Apple's Shortcuts app might, but it needs more setup and is not planned.
+
+Proposed, not yet agreed: each template chooses its own app, from ChatGPT, Claude and Claude Code.
+
+## Opening with a link
+
+| App | Link | Evidence | Sends by itself? |
+|---|---|---|---|
+| ChatGPT | `https://chatgpt.com/?q=…` | Not documented by OpenAI. [Reported working](https://dev.to/davidgomezdev/how-to-open-chatgpt-claude-gemini-perplexity-and-mistral-with-a-prompt-from-a-link-tested-5db) on iOS in November 2026 | No, when signed in |
+| Claude | `https://claude.ai/new?q=…` | Not documented for phones. Reported working in the same test | No |
+| Claude Code | `https://claude.ai/code/new?q=…` | [Documented](https://code.claude.com/docs/en/mobile.md) by Anthropic | No: "ready to review and send" |
+
+- Both companies list these addresses as ones their iPhone apps open. We checked their published link files.
+- If the app is not installed, the link opens in the browser.
+- **Claude Code is made for coding work.** It needs a plan that includes it. For questions about a word, the normal Claude chat fits better.
+
+## Not chosen: sending automatically with Shortcuts
+
+Deck Crush can [run a shortcut by name](https://support.apple.com/guide/shortcuts/run-a-shortcut-from-a-url-apd624386f42/ios) and pass it the prompt. The shortcut then uses the AI app's own action.
+
+- **Claude** has an [Ask Claude action](https://support.claude.com/en/articles/10263469-use-claude-app-intents-shortcuts-and-widgets-on-ios), which can answer without opening the Claude app.
+- **ChatGPT** has an [Ask ChatGPT action](https://9to5mac.com/2024/05/23/apple-shortcuts-and-chatgpt-for-mac/). We found no current OpenAI page describing it.
+- **Claude Code:** we found no such action.
+
+Drawbacks: the user must create each shortcut by hand, the Shortcuts app appears in between, and the answer may not open as a chat for follow-up questions.
+
+## Design notes
+
+- **Which field is the word?** ai-anki-deck-creator decks have a `Headword` field. For other decks, use the first field and let the user change it once per note type.
+- **Clean the word.** Remove HTML and `[sound:…]` tags, and use the answer text of cloze deletions.
+- **Limit the length.** The November test advises staying under about 2,000 characters after encoding.
+- **Decks are untrusted.** Text from a stranger's deck ends up in the prompt. Reviewing it before sending protects the user.
+- **Offer "Copy prompt"** in case a link stops working. The ChatGPT link can change without notice.
+- **Privacy.** The word leaves the phone only when the user taps the button.
+- **Sync.** Templates belong in the [iCloud Drive folder](icloud-sync.md) with the other settings.
+
+## Tests needed on an iPhone
+
+1. Open each link with the app installed and signed in, using Korean text, quotes and line breaks.
+2. Return to Deck Crush and check that the same card is still showing.

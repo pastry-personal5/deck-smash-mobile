@@ -1,6 +1,6 @@
 # Cost, name and licenses
 
-Status: Active
+Status: Done
 
 What it takes to run the app on our own devices or publish it, and what we may use. Researched 2026-12-25. This is not legal advice.
 
@@ -13,11 +13,21 @@ What it takes to run the app on our own devices or publish it, and what we may u
 | Installed app keeps working | [7 days](https://developer.apple.com/help/account/basics/about-your-developer-account), then reinstall from Xcode | Longer; exact period not checked |
 | TestFlight and App Store | No | Yes |
 
-For comparison, [AnkiMobile](competitors.md) costs $24.99 once and already syncs.
+**The owner chose the free account.** The app is for the owner's own devices, so TestFlight and the App Store are not needed. Reinstall from Xcode every 7 days.
+
+A free account also allows only 3 devices and 3 apps per device.
+
+**Warn before the app expires.** The installed app contains its signing profile, which has an [expiration date](https://developer.apple.com/documentation/technotes/tn3125-inside-code-signing-provisioning-profiles). The app can read it and show a reminder two days before.
+
+**Reinstall over the old app; do not delete it first.** Installing over it normally keeps the app's data, but we found no Apple statement for free accounts. The [iCloud Drive folder](icloud-sync.md) holds a copy of the reviews either way.
 
 ## Name
 
-**`ai-anki-mobile` is fine as a repository name, but not as an App Store name.**
+**The product name is Deck Crush.** The owner chose it on 2026-12-25. The project name in kebab case is `deck-crush`. The repository folder is still `ai-anki-mobile`.
+
+We have not checked whether the name is free on the App Store or as a trademark.
+
+It avoids "Anki", which an App Store name cannot use:
 
 - [App Review rule 4.1(c)](https://developer.apple.com/app-store/review/guidelines/#copycats) bars using another developer's product name in an app's name or icon without approval.
 - [AnkiMobile's manual](https://docs.ankiweb.net/ankimobile/intro) says "Anki and designs are trademarks of Anki Software, LLC".

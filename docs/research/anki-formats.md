@@ -1,6 +1,6 @@
 # Anki deck formats
 
-Status: Active
+Status: Done
 
 What is inside Anki's deck files and how to read them. Based on the source code of Anki 26.11 and on files exported by its official Python library, researched 2026-12-25.
 
@@ -68,9 +68,9 @@ FSRS can rebuild a card's state from its review history. If the history is incom
 
 ## Importing the same deck again
 
-Follow Anki's rules so that progress survives:
+Follow Anki's rules so that progress survives, except across different decks, where they [lose content](study-experience.md#repeated-words):
 
-- Match notes by `guid`, not by `id`. Match cards by note and `ord`.
+- Match notes by `guid` within the same deck name, not by `id`. Match cards by note and `ord`.
 - Update a note only if the incoming one is newer.
 - Keep existing cards and their progress. Do not delete notes that are missing from the new file.
 
