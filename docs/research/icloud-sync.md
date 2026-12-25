@@ -18,7 +18,6 @@ The owner confirmed on 2026-12-25 that iCloud Drive works with their accounts. A
 |---|---|---|
 | Deck with audio | The imported package, unchanged | Later import wins, using [Anki's note rules](anki-formats.md#importing-the-same-deck-again) |
 | Reviews | One set of files per device, only ever added to | No conflict; keep both |
-| Undo | An added entry that cancels a review | No conflict |
 | Deck settings | One file per device | Latest change wins |
 | Due dates | Not stored | Recalculated on each device |
 
@@ -44,7 +43,7 @@ Anki does it differently: it merges review history but [keeps the most recently 
 - **Pick the folder once on each device.** Access [does not carry over](https://developer.apple.com/forums/thread/127729) from one device to another.
 - **Access can be lost.** An Apple engineer advises planning for [when, not if](https://developer.apple.com/forums/thread/849439), saved folder access fails. Ask for the folder again, and keep studying from local data meanwhile.
 - **Files may not be downloaded yet.** [Request the download](https://developer.apple.com/documentation/foundation/filemanager/startdownloadingubiquitousitem(at:)) and show that the app is waiting. Do not treat a missing file as deleted.
-- **No background sync is planned.** Sync when the app opens, after a study session, and on request. Show the last sync time.
+- **No background sync is planned.** Sync [when the app opens, after studying a deck, when the user leaves the app](../software-architecture.md#main-flows), and on request. Show the last sync time.
 - **iCloud Drive decides when files arrive.** Studying on the second device right away may show old due dates until the files arrive.
 
 ## Tests needed on real devices
@@ -53,6 +52,8 @@ Anki does it differently: it merges review history but [keeps the most recently 
 2. Reinstall the app after 7 days. Check that its data and folder access remain.
 3. Study on both devices offline, reconnect, and compare due dates.
 4. Copy a 30 MB deck to the second device and time it.
+
+Tests 3 and 4 need two real devices and are [exempt in version 1.0.0](../phase-1/phase-1.md#exempt).
 
 If test 1 fails, the fallbacks are syncing over the same Wi-Fi or saving and restoring a backup file.
 

@@ -1,60 +1,152 @@
 # UX design
 
-Status: In review
+Status: Done
 
-What each screen of Deck Smash shows and does, on iPhone and iPad. Written 2026-12-25. The exact wording of every message is on its own page: [Messages](ux/messages.md). How the app is built is in the [software architecture](software-architecture.md).
+What each screen of Deck Smash shows and does, on iPhone and iPad. Written 2026-12-25. The exact wording of every message is on its own page: [Messages](ux/messages.md). The words used here and in the app are defined in [UX terms](ux-terms.md). How the app is built is in the [software architecture](software-architecture.md).
 
 ## Overview
 
-- **Made for studying on the move with one hand.** Every button used during study sits at the bottom of the screen.
-- **Two main screens: Home and Study.** Import, deck details and Settings open on top of them and close again.
+- **Home is the list of decks.** Tapping a deck opens its Ready screen, where Study Now starts it.
+- **A side menu leads everywhere else:** Today, Manage Decks, Import and Settings.
+- **Made for studying on the move with one hand.** Study Now, Show Answer and the grades are large and sit at the bottom of the screen.
 - **One design for both devices.** On iPad, Home is a list beside the card.
-- **Standard iOS look.** System fonts, colours and controls, with one accent colour. The app is in English only.
+- **Standard iOS look**, with one picture of our own, on the Menu button. The app is in English only.
 
 ## Screens and flow
 
 ```mermaid
 flowchart LR
-    Home -->|Study| Card["Study"]
-    Card -->|Back, or nothing left| Home
-    Home -->|"+"| Import["Import preview"]
-    Files["Files or AirDrop"] -->|open a deck file| Import
-    Home -->|tap a deck| Details["Deck details"]
-    Home -->|gear| Settings
+    Home -->|tap a deck| Ready
+    Ready -->|Study Now| Study
+    Study -->|Go Back Home| Home
+    Home -->|Menu button| Menu["Side menu"]
+    Ready -->|Back| Home
+    Study -->|Menu button| Menu
+    Menu --> Home
+    Menu --> Today
+    Menu --> Decks["Manage Decks"]
+    Menu --> Import
+    Menu --> Settings
+    Menu -->|while a card is open| Study
+    Decks -->|tap a deck| Details["Deck Details"]
+    Settings --> Sub["New Cards, Sound, Reminder, Sync, About"]
+    Import -->|Choose Files| Preview["Import preview"]
+    Files["Files or AirDrop"] -->|open a deck file| Preview
+    Preview -->|decks imported| Home
 ```
 
-Import preview, Deck details and Settings are sheets. Opening one stops the audio. Closing it returns to the same place, even in the middle of a card.
+**What is at the top left:**
+
+| Button | Where |
+|---|---|
+| **Menu button** | Home, Study, Today, Manage Decks, Import and Settings. Home is two taps away from each |
+| **Back** | Ready, Deck Details and the five Settings screens |
+| **Cancel** | The import preview, and Manage Decks while decks are being selected |
 
 ## Home
 
 ```text
 +--------------------------------------+
-| Deck Smash                [+] [gear] |
+| [menu]  Deck Smash                   |
 |                                      |
 | (a notice, only when needed)         |
 |                                      |
-| 65 cards left today                  |
-| 45 review, 20 new                    |
-| Synced at 19:42                      |
-|                                      |
-| Decks                                |
-| book-unit11-english-to-korean        |
-|   40 of 71 started                   |
-| book-unit11-korean-to-english        |
-|   38 of 71 started                   |
-| book-unit12-english-to-korean        |
-|   0 of 88 started                    |
-|                                      |
-| [              Study               ] |
+| Deck               New Learning  Due |
+| ------------------------------------ |
+| book-unit11-        20     0      33 |
+| english-to-korean                    |
+| book-unit11-        20     0      12 |
+| korean-to-english                    |
+| book-unit12-        20     0       0 |
+| english-to-korean                    |
+| book-unit12-        20     0       0 |
+| korean-to-english                    |
 +--------------------------------------+
 ```
 
-- **Study** stays at the bottom while the list scrolls. It is dimmed when nothing is left today.
-- **Cards left** is the number of cards the [queue](software-architecture.md#domain) would still show today. Cards being learned appear as a third number when there are any.
-- **Decks** are in study order, by the numbers in their names. Names are shown in full, on two lines if needed, because the owner's names differ only in the middle and at the end.
-- **Tapping a deck opens its details.** It does not study that deck alone, because every deck is always studied.
-- **Pulling the list down syncs.** So does a button in Settings.
-- **Files still on their way** from iCloud are listed under the decks.
+- **Tapping a deck opens its [Ready screen](#ready).** There is no Study button on Home.
+- **One entry for each deck:** the name, then its three numbers in one row under the headings New, Learning and Due.
+- **The numbers are centred vertically** in the entry, so they sit level with the middle of a two-line name. The text sketches cannot show this.
+- **The headings stay in place** while the list scrolls.
+- **Deck names are shown in full, on up to two lines**, in normal 17-point text. By measurement on a Mac, two lines have room for about 50 characters on a screen 375 points wide. The owner's longest name has 32. Anything longer than two lines is shortened in the middle, and Ready shows it in full.
+- **Order:** by the numbers in the names, so `unit11` comes before `unit-31`.
+
+### The numbers
+
+The same three numbers appear on Home, Ready, Study and Today, always with these names, colours and this order.
+
+| Name | Colour | Counts | Light mode | Dark mode |
+|---|---|---|---|---|
+| **New** | Blue | Cards never graded, up to what is left of the daily limit | `#0062CC` | `#4DA3FF` |
+| **Learning** | Red | Cards in short steps of minutes, after a first grade other than Easy, or after Again | `#C9211E` | `#FF6961` |
+| **Due** | Green | Learned cards whose due date is today or earlier | `#1A7F37` | `#30D158` |
+| Any of them | Grey | Zero | `#6C6C70` | `#98989D` |
+
+- **They say what the deck would give you today.** Cards held back because of the other direction are not counted. During study, the card on screen is still counted until it is graded.
+- **Size on Home and Study:** 11 points, the smallest iOS text style. They grow with the iOS text size.
+- **These are not iOS's standard colours.** On white, the standard green has a contrast of only 2.2 to 1, too pale for such small text. All colours above reach at least 4.5 to 1 on white and on black.
+- **A highlighted row must not break that.** Its background is no darker than `#F2F2F7` in light mode and no lighter than `#2C2C2E` in dark mode. On the usual iOS grey, `#D1D1D6`, the numbers drop to between 3.3 and 3.8 to 1.
+- **New can drop in every deck at once.** The daily limit of 20 new cards is shared by all decks. Once it is used up, New becomes a grey 0 everywhere.
+- **Studying one direction can lower the numbers of the other.** Both directions of a word stay on [different days](research/study-experience.md#daily-workload).
+
+## Side menu
+
+```text
++--------------------------------------+
+| [close]  Deck Smash                  |
+|                                      |
+| Home                                 |
+| Today                                |
+| Manage Decks                         |
+| Import                               |
+| Study                                |
+|                                      |
+|                                      |
+|                             +------+ |
+|                             |[gear]| |
+|                             +------+ |
++--------------------------------------+
+```
+
+| Part | What it is |
+|---|---|
+| **Menu button** | At the top left of the screen. A small picture of a stack of cards, with the top one knocked loose. Drawn at 32 by 32 points, for light and dark mode, and easy to hit at 44 by 44 |
+| **Side menu** | Slides in from the left and lies over the whole screen, at full width and height. The screen behind stays where it is |
+| **Close button** | An X in the place of the Menu button, so one spot opens and closes the menu |
+| **Background** | The system background colour at 80%, so 20% of the screen behind shows through, blurred. In the worst case, a black area behind it in light mode or a white one in dark mode, the text still has a contrast of 12 to 1. Solid when iOS's Reduce Transparency is on |
+| **Settings button** | A gear floating over the menu at its bottom right, within thumb reach |
+
+- **Each item has the name of the screen it opens.** The current screen is highlighted. On iPad, Ready counts as Home.
+- **Study appears only while a card is open.** It returns to the same card on the same side, silently, for example after a look at Today. It is the last item, so the others never move.
+- **On iPhone, going Home closes the card**, and the Study item goes with it. Every grade is already saved. [On iPad](#ipad), Home shows the card.
+- **To close the menu without choosing**, tap the Close button or swipe left anywhere. The swipe needs no reach to the top.
+- **Opening the menu during study stops the sound.** Closing it returns to the same card, silently.
+- **Swiping in from the left edge also opens it**, because the top left corner is hard to reach with one hand. On a screen with a Back button, that swipe goes back instead, as everywhere in iOS. On a screen with Cancel, it does nothing.
+
+## Ready
+
+The step between choosing a deck and studying it.
+
+```text
++--------------------------------------+
+| <                                    |
+|                                      |
+| book-unit11-english-to-korean        |
+|                                      |
+| New:           20                    |
+| Learning:       0                    |
+| Due:           33                    |
+|                                      |
+|                                      |
+|                                      |
+| [            Study Now             ] |
++--------------------------------------+
+```
+
+- **Back goes Home.** So does swiping in from the left edge.
+- **The deck name is large**, at the top, and shown in full on as many lines as it needs.
+- **Study Now** is a large button across the bottom. It opens the first card, and only then does sound start.
+- **When all three numbers are 0**, Study Now is dimmed, and a line above it says [when the next cards come](ux/messages.md#next-cards).
 
 ## Study
 
@@ -63,7 +155,7 @@ The sample card is made up. It is not from the owner's decks.
 ```text
 Question                                 Answer
 +-----------------------------------+    +-----------------------------------+
-| <                         60 left |    | <                         60 left |
+| [menu]                            |    | [menu]                   [Ask AI] |
 |                                   |    |                                   |
 |              lantern              |    | n.                                |
 |            /ˈlæntərn/             |    | (Korean meaning) (>)              |
@@ -75,136 +167,164 @@ Question                                 Answer
 |                                   |    |                                   |
 |                                   |    | lantern · /ˈlæntərn/              |
 |                                   |    |                                   |
-| Undo         Stop                 |    | Undo      Stop 2 of 3      Ask AI |
+|            20 + 0 + 33            |    |                                   |
 | [          Show Answer          ] |    | [ Again][ Hard ][ Good ][ Easy  ] |
-|                                   |    |   1 min   6 min  10 min   8 days  |
 +-----------------------------------+    +-----------------------------------+
 ```
 
 ### Showing and grading
 
+- **The small numbers above Show Answer** are New, Learning and Due for this deck, in their colours. They appear only with the question.
 - **Show Answer** covers the full width. The four grades then take its place.
-- **All four grades look the same.** Each shows when the card would come back.
+- **All four grades look the same** and show only their names.
+- **A grade cannot be taken back.** The grades therefore react only from 0.3 seconds after they appear, so that a double tap on Show Answer does not grade the card.
+- **Show Answer waits 0.3 seconds too.** It sits where Study Now and the grades were, so a double tap on those would otherwise reveal the next answer.
 - **Tapping the card itself does nothing**, except on its play buttons, links and hints. A stray touch while scrolling cannot reveal or grade anything.
 - **After a grade, the next card appears at once.** Nothing slides or flips.
 - **A long answer scrolls behind the buttons**, and its last line can always be scrolled clear of them. The longest answers in the owner's decks have 637 characters, or 10 clips. A typical one has about 260 characters and 3 or 4 clips.
 - **A card opens at the top.** If a deck marks where its answer starts with `id=answer`, the card opens there, [as in Anki](https://docs.ankiweb.net/manual/templates/styling.md).
 
-### The row above the buttons
+### Ask AI
 
-| Button | Does |
-|---|---|
-| **Undo** | Takes back the last grade and shows that card again with its answer, silently, ready for a new grade. Tapping again goes back further, within this session |
-| **Replay / Stop** | Plays all sounds on this side again, in order. While sound plays, it stops it and shows which clip is playing |
-| **Ask AI** | Opens a menu of the user's [prompt templates](research/ai-prompts.md). Only with the answer, because a prompt would reveal the word on Korean to English cards. Hidden until there is a template |
+A button at the top right that opens a menu of the user's [prompt templates](research/ai-prompts.md). It appears only with the answer, because a prompt would reveal the word on Korean to English cards. It is hidden until there is a template.
 
-A button that is missing leaves its place empty, so the others never move.
-
-### Audio
+### Sound
 
 - Sound starts by itself when the question appears and again when the answer appears, unless the deck turns autoplay off.
 - It plays **even when the iPhone is on silent**, also through the speaker.
-- The next step always stops it: showing the answer, grading, undo, or leaving the card.
-- A play button inside the card plays only that clip.
+- The next step always stops it: showing the answer, grading, opening the side menu, or leaving the card.
+- **The play buttons inside the card are the only sound controls.** Each plays its own clip, and stops any other clip of the card.
 - **Unplugging headphones stops it**, [as Apple asks](https://developer.apple.com/documentation/avfaudio/responding-to-audio-route-changes). The next card plays through the speaker.
 - A phone call or leaving the app stops it. It does not start again by itself.
-- Music or a podcast in another app pauses when the first clip plays, and can continue after study. Apple advises [lowering other sound only for a few seconds](https://developer.apple.com/documentation/avfaudio/avaudiosession/categoryoptions-swift.struct/duckothers), and answers run about 15.
+
+**Sound from other apps** follows the choice in [Settings, Sound](#settings):
+
+| Choice | Music | Podcasts and audiobooks |
+|---|---|---|
+| **Pause everything** | Pauses | Pause |
+| **Lower music, pause talk** (default) | Quieter | Pause |
+| **Lower everything** | Quieter | Quieter |
+| **Leave alone** | Plays on | Play on |
+
+- **It lasts for all of study:** from Study Now until the deck is done, the user leaves the Study screen, or the user leaves the app. Coming back to the card applies it again. Opening the side menu changes nothing.
+- **Afterwards, other sound returns** to its volume, and paused sound can continue. Not every app does that.
+- **iOS decides how much quieter.** We found no way for an app to set the amount.
+- **Lowering goes against Apple's advice**, which is to do it [for a few seconds only](https://developer.apple.com/documentation/avfaudio/avaudiosession/categoryoptions-swift.struct/duckothers). In return, music does not jump up and down between cards.
+- **Pausing talk works only if the other app tells iOS that it plays speech.** Otherwise it gets quieter, like music.
+- **iOS's own [Background Sounds](https://support.apple.com/en-my/guide/iphone/iphb2cfa052c/ios)**, such as rain, follow their own iOS settings, not this one.
 
 ### Leaving and finishing
 
-- **Stop at any time.** Every grade is saved when it is given. There is no fixed session length.
+- **Stop at any time.** Every grade is saved when it is given. There is no fixed length.
+- **Study never waits.** When only Learning cards are left, they come at once, even if their minutes are not over. The last card can therefore appear twice in a row.
+- **Study stays in the chosen deck.** To leave it, open the side menu and choose Home, where the numbers are up to date.
+- **Other screens do not end study.** After Today, Manage Decks, Import or Settings, the Study item in the side menu leads back to the card.
 - **Coming back to the app shows the same card** on the same side. If iOS closed the app in the meantime, it opens on Home.
-- **Sync never changes the card on screen.** New information counts from the next card.
+- **Sync never changes the card on screen.** New information counts from the next card. If the deck was deleted on another device, the [deleted screen](#deleted-on-another-device) follows this card.
 
-When nothing is left:
+When the deck has nothing left, the done screen appears:
 
 ```text
 +--------------------------------------+
-| <                                    |
+| [menu]                               |
 |                                      |
-|            Done for today            |
+|     This deck is done for today      |
 |           62 cards studied           |
 |                                      |
-|   Tomorrow: 58 reviews and up to     |
-|             20 new cards             |
+|   Tomorrow: 8 due and up to 20 new   |
 |                                      |
-| Undo                                 |
-| [               Done               ] |
+| [           Go Back Home           ] |
 +--------------------------------------+
 ```
 
-Undo stays here, because the last grade can be wrong too. A new day starts at 04:00.
+- **Cards studied** counts every card of this deck graded today, once each.
+- **If nothing comes tomorrow**, the screen names the next due date instead: "Next cards: Fri 1 Jan".
+- **A new study day starts at 04:00**, also while the app is open.
+
+### Deleted on another device
+
+If the deck being studied was deleted on another device, this screen appears in place of the next card:
+
+```text
++--------------------------------------+
+| [menu]                               |
+|                                      |
+|        This deck was deleted         |
+|                                      |
+|   It was deleted on another device.  |
+|   Your progress is kept, and         |
+|   importing the deck again brings    |
+|   it back.                           |
+|                                      |
+| [           Go Back Home           ] |
++--------------------------------------+
+```
+
+- **The card on screen stays until it is graded**, and that grade is saved.
+- **On iPad, beside the list, there is no button**, as on the done screen.
 
 ## iPad
 
 ```text
-+------------------------+-----------------------------------------------+
-| Deck Smash  [+] [gear] | [hide list]                           60 left |
-|                        |                                               |
-| 60 cards left today    |                    lantern                    |
-| 42 review, 18 new      |                  /ˈlæntərn/                   |
-| Synced at 19:42        |                      (>)                      |
-|                        |                                               |
-| Decks                  |                                               |
-| book-unit11-english-   |                                               |
-| to-korean              |                                               |
-|   40 of 71 started     |                                               |
-| book-unit11-korean-    |                                               |
-| to-english             |                                               |
-|   38 of 71 started     |     Undo           Stop                       |
-|                        |     [            Show Answer            ]     |
-| [       Study        ] |                                               |
-+------------------------+-----------------------------------------------+
++-----------------------------------+-----------------------------------------+
+| [menu]  Deck Smash                | [hide list]                             |
+|                                   |                                         |
+| Deck            New Learning  Due |                 lantern                 |
+| --------------------------------- |               /ˈlæntərn/                |
+| book-unit11-     20     0      33 |                   (>)                   |
+| english-to-korean                 |                                         |
+| book-unit11-     20     0      12 |                                         |
+| korean-to-english                 |                                         |
+| book-unit12-     20     0       0 |                                         |
+| english-to-korean                 |               20 + 0 + 33               |
+|                                   |    [          Show Answer          ]    |
++-----------------------------------+-----------------------------------------+
 ```
 
-- **The list is the Home screen**, and can be hidden to give the card the full width. It stays beside the card in both orientations.
-- **Study starts only with the Study button**, so opening the app is silent. Until then, the right side says how many cards are left. During study the button is dimmed.
+- **The list is the Home screen**, and can be hidden to give the card the full width. The same button brings it back. It stays beside the card in both orientations.
+- **Tapping a deck shows its Ready screen on the right**, and Study Now replaces that with the card. The deck's row stays highlighted.
+- **Tapping a deck during study**, the same one or another, leaves the current card and shows that deck's Ready screen. Grades already given are saved.
+- **Until a deck is tapped**, the right side asks to choose one.
+- **The Menu button is above the list.** When the list is hidden, it moves to the top left of the card.
+- **Ready has no Back button** beside the list. In a narrow window it does.
+- **The side menu** covers the whole window, as on the iPhone. Today, Manage Decks, Import and Settings fill the window and stop the sound. Going Home shows the same card again, so there is no Study item.
 - **The card and its buttons keep a readable width** in the middle. The owner's decks already limit their own text width.
-- **A narrow window** shows one screen at a time, exactly like the iPhone.
-- **There is no Back button**, because Home is already visible.
+- **The done screen has no Go Back Home button**, because the list is already there. If the list is hidden, the screen shows it again.
+- **A narrow window** shows one screen at a time, exactly like the iPhone, with the Study item.
 
 The iPhone app stays upright and does not turn sideways.
 
-## Import preview
-
-Opened with **+**, which allows several files at once, or by opening a deck file from Files or AirDrop. While files are read it shows "Reading 3 of 20" and Cancel.
+## Manage Decks
 
 ```text
-+--------------------------------------+
-| Cancel       Import Decks     Import |
-|                                      |
-| 20 decks, 1,704 cards                |
-|                                      |
-| Needs an answer                      |
-| book-unit-11-english-to-korean       |
-|   Shares 68 of 71 notes with         |
-|   book-unit11-english-to-korean.     |
-|   Is it the same deck, renamed?      |
-|   [ Same Deck ]   [ Different Deck ] |
-|                                      |
-| Can't be imported                    |
-| unit13.apkg                          |
-|   This file is damaged.              |
-|                                      |
-| Decks                                |
-| book-unit12-english-to-korean        |
-|   88 cards, new                      |
-| book-unit21-english-to-korean        |
-|   91 cards, updates your deck        |
-+--------------------------------------+
+Manage Decks                             After tapping Select
++-----------------------------------+    +-----------------------------------+
+| [menu]  Manage Decks       Select |    | Cancel      2 selected            |
+|                                   |    |                                   |
+| book-unit11-english-to-korean   > |    | (x) book-unit11-english-to-korean |
+|   71 cards                        |    |     71 cards                      |
+| book-unit11-korean-to-english   > |    | (x) book-unit11-korean-to-english |
+|   71 cards                        |    |     71 cards                      |
+| book-unit12-english-to-korean   > |    | ( ) book-unit12-english-to-korean |
+|   88 cards                        |    |     88 cards                      |
+|                                   |    |                                   |
+| Files not ready                   |    |                                   |
+| unit21.apkg: waiting for iCloud   |    | [        Delete 2 Decks         ] |
++-----------------------------------+    +-----------------------------------+
 ```
 
-- **Nothing is saved until Import.** Cancel leaves everything as it was.
-- **Import is dimmed until every rename question has an answer.** A rename is recorded for good, so the app does not guess.
-- **Problems come first**, above the ordinary decks. Good files can be imported even if others are refused.
-- **Each deck says what is unusual about it**: new or updating, unsupported features, or progress from Anki that will not be used.
-- After Import the sheet closes and the decks are on Home. There is no success message.
+- **Tapping a deck opens Deck Details.**
+- **Select** lets the user select several decks, then delete them together. The app asks once, and either all of them are deleted or none. Without decks there is no Select.
+- **Decks that share a file are selected together**, directly or through another deck, because deleting one deletes the file. The user therefore sees every deck that will go.
+- **Progress is always kept.** Importing a deck again brings it back.
+- **Files that are not ready**, because iCloud has not delivered them or they are damaged, are listed below the decks.
 
-## Deck details
+### Deck Details
 
 ```text
 +--------------------------------------+
-|                                Close |
+| <        Deck Details                |
+|                                      |
 | book-unit11-english-to-korean        |
 |                                      |
 | Cards           71                   |
@@ -213,51 +333,139 @@ Opened with **+**, which allows several files at once, or by opening a deck file
 | File            unit11.apkg          |
 |                                      |
 | Also in this file                    |
-|   (other decks removed with it)      |
+|   (other decks deleted with it)      |
 |                                      |
-| Remove Deck                          |
+| Delete Deck                          |
 +--------------------------------------+
 ```
 
-- **Also in this file** appears only if removing this deck removes others too. It names all of them.
-- **Remove Deck** asks once more. Progress is always kept, and importing the deck again brings it back.
-- If the removed deck owns the card on screen, the next card takes its place.
+- **Also in this file** appears only if there are other decks in it. It names all of them.
+- **Deleting the deck being studied closes its card.** The Study item disappears, and on iPad the right side asks to choose a deck again.
 
-## Settings
+## Import
+
+```text
+Import                                   Import preview
++-----------------------------------+    +-----------------------------------+
+| [menu]  Import                    |    | Cancel         Import      Import |
+|                                   |    |                                   |
+| Choose one or more Anki deck      |    | 20 decks, 1,704 cards             |
+| files (.apkg or .colpkg).         |    |                                   |
+|                                   |    | Needs an answer                   |
+|                                   |    | book-unit-11-english-to-korean    |
+|                                   |    |   Shares 68 of 71 notes with      |
+|                                   |    |   book-unit11-english-to-korean.  |
+|                                   |    |   Is it the same deck, renamed?   |
+|                                   |    |   [ Same Deck ][ Different Deck ] |
+|                                   |    |                                   |
+|                                   |    | Can't be imported                 |
+|                                   |    | unit13.apkg                       |
+|                                   |    |   This file is damaged.           |
+|                                   |    |                                   |
+|                                   |    | Decks                             |
+|                                   |    | book-unit12-english-to-korean     |
+| [          Choose Files         ] |    |   88 cards, new                   |
++-----------------------------------+    +-----------------------------------+
+```
+
+- **Choose Files** opens the iOS file picker, which allows several files at once. While files are read, the screen shows "Reading 3 of 20" and Cancel.
+- **Opening a deck file from Files or AirDrop** goes straight to the import preview.
+- **Nothing is saved until Import.** Cancel leaves everything as it was. It returns to the first step or, for a file opened from Files or AirDrop, to the screen that was open before. A card that was open is still there.
+- **While the decks are saved**, both buttons are dimmed.
+- **If there is nothing to import**, because every file is refused or already imported, the only button is Cancel.
+- **Import is dimmed until every rename question has an answer.** A rename is recorded for good, so the app does not guess.
+- **Problems come first**, above the ordinary decks. Good files can be imported even if others are refused.
+- **Each deck says what is unusual about it**: new or updating, unsupported features, or progress from Anki that will not be used.
+- **After Import the app goes Home**, where the decks are listed. There is no success message.
+
+## Today
 
 ```text
 +--------------------------------------+
-| Settings                       Close |
+| [menu]  Today                        |
 |                                      |
-| Study                                |
-| New cards a day                   20 |
-|   Across all decks                   |
-| Daily reminder                  [on] |
-| Time                           08:00 |
-|   Only on this iPhone                |
+| 65 cards left today                  |
 |                                      |
-| Sync                                 |
-| Folder                    Deck Smash |
-| Last sync                      19:42 |
-| Sync Now                             |
-| Change Folder                        |
+| New:           20                    |
+| Learning:       0                    |
+| Due:           45                    |
 |                                      |
-| About                                |
-| Version                          1.0 |
-| Works until              1 Jan 2027  |
+| Synced at 19:42                      |
 +--------------------------------------+
 ```
 
-- **New cards a day** takes a whole number from 0 to 999 and applies at once. 0 stops new cards.
-- **Daily reminder** is off at first. Turning it on asks for permission to send notifications. It is skipped on a day when this device has nothing left to study.
-- **Works until** is the date when the [weekly install](research/publishing.md#cost) ends.
-- **AI apps, templates and the word field** get a section here when that feature is planned.
+- **All decks together.** This is not the sum of the numbers on Home, because the daily limit is shared and both directions of a word stay on different days.
+- **Same names, colours and order as on Ready.**
+- **The last line** also says when sync is working, waiting or stopped.
+
+## Settings
+
+Settings is a short list. Each row shows its current value and opens a screen of its own.
+
+```text
+Settings                                 Sync
++-----------------------------------+    +-----------------------------------+
+| [menu]  Settings                  |    | <  Sync                           |
+|                                   |    |                                   |
+| New Cards                   20  > |    | Sync folder            Deck Smash |
+| Sound  Lower music, pause talk  > |    | Last sync                   19:42 |
+| Reminder                 08:00  > |    |                                   |
+| Sync                     19:42  > |    | Sync Now                          |
+| About                      1.0  > |    | Change Sync Folder                |
+|                                   |    |                                   |
+|                                   |    | iCloud Drive copies the files to  |
+|                                   |    | your other devices. This can take |
+|                                   |    | a few minutes.                    |
++-----------------------------------+    +-----------------------------------+
+```
+
+```text
+New Cards                                Reminder
++-----------------------------------+    +-----------------------------------+
+| <  New Cards                      |    | <  Reminder                       |
+|                                   |    |                                   |
+| New cards a day                20 |    | Daily reminder               [on] |
+|                                   |    | Time                        08:00 |
+| Shared by all decks.              |    |                                   |
+|                                   |    | Only on this iPhone.              |
++-----------------------------------+    +-----------------------------------+
+```
+
+```text
+Sound
++-----------------------------------+
+| <  Sound                          |
+|                                   |
+| Other apps during study           |
+|   Pause everything                |
+|   Lower music, pause talk     (x) |
+|   Lower everything                |
+|   Leave alone                     |
+|                                   |
+| Music gets quieter. Podcasts and  |
+| audiobooks pause. Both return     |
+| when you leave study.             |
++-----------------------------------+
+```
+
+| Screen | Holds |
+|---|---|
+| **New Cards** | New cards a day: a whole number from 0 to 999, applied at once. 0 stops new cards |
+| **Sound** | What happens to [sound from other apps](#sound) during study: one of four choices, "Lower music, pause talk" at first. The text below explains the current choice. Shared by the user's devices |
+| **Reminder** | On or off, and the time. Off at first. Turning it on asks for permission to send notifications. It is skipped on a day when this device has nothing left to study, as far as the app knew when it was last open |
+| **Sync** | The sync folder, the last sync, Sync Now and Change Sync Folder. Before a folder is picked, only Choose Sync Folder |
+| **About** | The version, and "Works until": the date when the [weekly install](research/publishing.md#cost) ends |
+
+- **Each of these screens has a Back button** to Settings instead of the Menu button.
+- **Changes apply at once.** There is no Save button.
+- **A row without a value says why:** Reminder shows "Off", and Sync shows "Stopped" or "Not set up".
+- **AI apps, templates and the word field** get a screen of their own here when that feature is planned.
 
 ## First use
 
-1. **Home is empty** and offers two buttons: Import Decks and Choose Sync Folder. The second is for a device that joins later, because the folder brings all decks and progress.
+1. **Home is empty** and offers two buttons: Import Decks, which opens Import, and Choose Sync Folder. The second is for a device that joins later, because the folder brings all decks and progress.
 2. **After the first import**, a notice on Home says that progress is only on this device, until a sync folder is picked.
-3. **Choosing a folder** first explains what to pick, then opens the iOS folder picker.
+3. **Choosing a sync folder** first shows a small sheet that explains what to pick, then opens the iOS folder picker.
 
 Nothing else is asked at the start.
 
@@ -272,43 +480,57 @@ The owner's 20 decks set no colours at all and a fixed text size of 20 pixels. T
 | **Text size** | The deck's sizes at the normal iOS setting. They grow with the user's setting, up to double |
 | **Play buttons** | Replace each `[sound:…]` tag. They use Anki's class name `replay-button`, which the owner's decks already style |
 | **Images** | Never wider than the screen |
-| **Something missing** | One line above the card says what. Tapping it shows the names |
+| **Something missing** | A card warning, one line above the card, says what. Tapping it shows the names |
 
 **One thing the app cannot fix:** answers in the English to Korean decks do not repeat the question at the top. The word is named only in the last line, which is off the screen at first on a long answer. Changing that belongs in ai-anki-deck-creator.
 
 ## Accessibility
 
+**Exempt in version 1.0.0 (Phase 1):** VoiceOver and Reduce Motion. The app is not designed or tested for them yet. The rules below still apply.
+
 - **Touch size:** buttons are at least 44 by 44 points, [Apple's standard size](https://developer.apple.com/design/human-interface-guidelines/accessibility). Play buttons inside a card are at least 28 by 28, Apple's minimum, because lines of text are close together.
-- **Large text:** the app's own text grows with the iOS setting, and cards grow up to double. At the largest sizes the grades become two rows of two, and the row above them shows only icons.
-- **VoiceOver:** sounds do not start by themselves, because the voice and the clip would talk over each other. Replay plays them. After Show Answer, reading starts at the answer.
-- **Spoken names say everything:** "Good, back in 10 minutes", "Play sound 2 of 3".
-- **Never colour alone:** every state also has words or an icon.
-- **Motion:** there is no animation to turn off in Study.
+- **Large text:** the app's own text grows with the iOS setting, and cards grow up to double. At the largest sizes the grades become two rows of two. On Home, the headings disappear and each deck shows its numbers below the name, each with its own label.
+- **Never colour alone:** the numbers have headings on Home and labels on Ready and Today. Above Show Answer they are always in the same order, and zero is shown rather than left out.
 
 ## Decisions
 
 | Choice | Instead of | Cost | Who |
 |---|---|---|---|
-| One home screen | Opening straight into a card, or tabs | One tap to start | Owner |
+| **Study one deck at a time** | All decks together, as decided earlier on 2026-12-25 | When many decks have cards due, each needs its own tap | Owner |
+| A Ready screen before study, with Study Now | Starting as soon as a deck is tapped | One more tap, but sound never starts by surprise | Owner |
+| Back on Ready | The Menu button | The side menu is one step further away | Owner |
+| The Menu button on Study | A Back button | Leaving a deck takes two taps instead of one | Owner |
+| No Study button on Home | A button that studies everything | None beyond the first row | Owner |
+| Home is only the deck list, with a side menu for the rest | Today's counts on Home, and tabs or icons for the rest | iOS has no ready-made side menu for iPhone, so we build it. The total for today is two taps away | Owner |
+| Today as an item in the side menu, and only Settings in its corner | An Info icon beside the gear | None found | Owner |
+| A Study item in the side menu while a card is open | Going back through Home, the deck and Study Now | The menu gains an item that comes and goes | Owner |
+| A table on Home, with New, Learning and Due in colour | Numbers in two rows without headings | None found | Owner |
+| The same three names on every screen | Anki's pairs: Learn and Learning, Due and To Review | A slightly wider column on Home | Owner |
+| Manage Decks as the name in the menu too | "Decks" in the menu | None found | Owner |
+| Deck names in full, on up to two lines | One line, shortened | Fewer decks fit on the screen at once | Owner |
+| A separate screen for each group of settings | One long Settings screen | One more tap to change something | Owner |
+| Delete several decks at once | One at a time | None found | Owner |
 | Four grade buttons, no swipes | Two buttons, or swiping to grade | None for one hand; the buttons are within reach | Owner |
-| One Ask AI menu | A button for each template | Two taps instead of one | Owner |
+| No Undo | Taking back the last grade | A wrong tap stays, and changes when the card comes back | Owner |
+| No Replay or Stop button | A row of buttons above the grades | Clips are replayed one by one. A long answer is silenced only by moving on | Owner |
+| Grades without times | Showing when the card would come back | The effect of a grade is not visible | Owner |
+| One Ask AI menu, at the top right | A button for each template | Two taps instead of one, and out of the thumb's reach | Owner |
 | Sound plays on silent | Following silent mode | The iPhone can speak out loud on a bus | Owner |
+| VoiceOver and Reduce Motion exempt in version 1.0.0 | Supporting them from the start | The app may be hard or impossible to use with VoiceOver | Owner |
 | English only | Korean, or both | None found | Owner |
-| Deck list beside the card on iPad | One centred column | The list has little use during study, so it can be hidden | Owner |
+| Deck list beside the card on iPad | One centred column | The card gets less width, so the list can be hidden | Owner |
 | No prototype in this milestone | Trying three screens in the simulator | Problems with how cards look appear during coding | Owner |
-| **Study button at the bottom of Home** | Under the counts at the top, as first described | Covers a little of the deck list | Proposed |
-| Undo shows the answer again | Going back to the question | The user cannot test themselves again, but a wrong tap is fixed faster | Proposed |
-| Undo works several times | Only once | None found; each undo is its own log entry | Proposed |
-| Other apps' sound pauses | Playing on quietly underneath | Music stops while studying | Proposed |
-| iPhone stays upright | Turning sideways | No wide view of long answers | Proposed |
-
-## What this changes in the architecture
-
-To be added there once this page is approved:
-
-- `CardRenderer` adds the page defaults from [How cards look](#how-cards-look).
-- `StudySession` also gives the number of cards left and tomorrow's counts.
-- The `ImportDeck` preview also reports files already imported, and progress that will be ignored.
+| Side menu over the whole screen, with a semi-transparent background | Most of the width, beside the current screen | Nothing outside to tap, so it needs a Close button | Owner |
+| Side menu also opens with a swipe | Only with the Menu button | None found | Owner |
+| Decks that share a file are selected together | Naming them only in the question | Selecting one deck can select many | Owner |
+| Grades and Show Answer wait 0.3 seconds | Reacting at once | None you would notice; without Undo, a double tap would otherwise grade the card | Owner |
+| Four choices for other apps' sound, with "Lower music, pause talk" as the default | One fixed rule | One more setting | Owner |
+| Other apps' sound changes for all of study | Only while a clip plays | Goes against Apple's advice on lowering | Owner |
+| iPhone stays upright | Turning sideways | No wide view of long answers | Owner |
+| The done screen names the next due date | Saying only that tomorrow is free | One more date to look up | Owner |
+| Going Home closes the card on iPhone | Keeping it open behind the deck list | Study starts again with the next card, not always the same one | Owner |
+| No Go Back Home button on the iPad's done screen | The same screen as on iPhone | None found | Owner |
+| A screen that says the deck was deleted on another device | Going Home without a message | None found | Owner |
 
 ## To check once coding starts
 
@@ -319,9 +541,11 @@ Nothing on this page has been tried on a device or in the simulator. Check first
 3. Opening a card at `id=answer` with JavaScript off.
 4. Whether play buttons in neighbouring lines are easy to hit.
 5. Whether the app can tell that a picked folder is really in iCloud Drive. Until then, only the [explanation](ux/messages.md#sync-and-settings) guides the user.
+6. The side menu over a long deck list, in light and dark mode: is its text easy to read?
+7. Each of the four Sound choices with music, a podcast, a video and Background Sounds: is a clip easy to understand, and does the other sound return after study?
 
 These come on top of the [checks that need an iPhone](research/research-items.md#still-open).
 
 ## Left out
 
-App icon, custom branding, statistics, card editing, widgets, keyboard shortcuts, and a layout made for iPhone Duo.
+VoiceOver and Reduce Motion support, the app icon, a button that studies all decks together, undo, statistics, card editing, widgets, keyboard shortcuts, and a layout made for iPhone Duo. The picture for the Menu button is described here but not drawn yet.

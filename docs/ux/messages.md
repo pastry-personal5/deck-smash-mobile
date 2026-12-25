@@ -1,16 +1,17 @@
 # Messages
 
-Status: In review
+Status: Done
 
-Every empty screen, notice, question and error in Deck Smash, with its exact wording. Part of the [UX design](../ux-design.md). Written 2026-12-25.
+Every empty screen, notice, question and error in Deck Smash, with its exact wording. Part of the [UX design](../ux-design.md). The words follow the [UX terms](../ux-terms.md). Written 2026-12-25.
 
 ## Rules
 
 - Say what happened, then what to do. No error codes and no blame.
-- **Alerts are only for two things:** a choice that removes something, and a failure to save. Everything else is shown in place and never blocks studying.
-- Buttons name their action: "Remove", not "Yes".
+- **Alerts are only for two things:** a choice that deletes something, and a failure to save. Everything else is shown in place and never blocks studying.
+- Buttons name their action: "Delete", not "Yes".
 - Text in *italics* is filled in by the app. Dates and times follow the device's region.
 - "iPhone" becomes "iPad" on an iPad.
+- Words follow the number: "1 card", "2 cards".
 
 ## Home
 
@@ -20,16 +21,36 @@ Every empty screen, notice, question and error in Deck Smash, with its exact wor
 > Import Anki decks, or choose the folder you already use on another device.
 > [Import Decks] [Choose Sync Folder]
 
+If a folder is chosen but its decks have not arrived yet:
+
+> **Waiting for your decks**
+> *20* files are still coming from iCloud. Keep the app open.
+
 **Notices** appear at the top of Home. If several apply, they are shown in this order. None can be closed; each goes away when its cause does.
 
 | When | Text | Button |
 |---|---|---|
 | Two days or less before the app expires | **Deck Smash stops opening on *Fri 1 Jan*.** Install it again from Xcode, over this one. Do not delete it first. | None |
-| Access to the sync folder is lost | **Sync has stopped.** Choose your sync folder again. You can keep studying. | Choose Folder |
+| Access to the sync folder is lost | **Sync has stopped.** Choose your sync folder again. You can keep studying. | Choose Sync Folder |
 | Another device wrote entries this version does not know | **Update Deck Smash on this iPhone.** Some changes from another device are waiting for a newer version. | None |
-| There are decks but no sync folder | **Your progress is only on this iPhone.** Choose a folder in iCloud Drive to keep a copy and to sync. | Choose Folder |
+| There are decks but no sync folder | **Your progress is only on this iPhone.** Choose a folder in iCloud Drive to keep a copy and to sync. | Choose Sync Folder |
 
-**Sync line**, under today's counts:
+**iPad, before a deck is tapped**, beside the list:
+
+| When | Text |
+|---|---|
+| There are decks | Choose a deck to study |
+| No decks | Import a deck to begin |
+
+## Today
+
+| When | Text |
+|---|---|
+| Cards left | *65* cards left today, then New: *20*, Learning: *0* and Due: *45*, each on its own line |
+| Nothing left | Nothing left today, without the three numbers |
+| No decks | No decks yet. [Import Decks] |
+
+**Sync line**, the last line:
 
 | When | Text |
 |---|---|
@@ -37,22 +58,8 @@ Every empty screen, notice, question and error in Deck Smash, with its exact wor
 | Finished | Synced at *19:42*, or Synced on *24 Dec* |
 | Files not downloaded yet | Waiting for *2* files from iCloud |
 | No room for files | Not enough space for *3* files from iCloud |
-| No folder picked | Nothing; the notice says it |
-
-**Files on their way**, listed under the decks:
-
-| When | Text | On tap |
-|---|---|---|
-| Not downloaded yet | *unit11.apkg*: waiting for iCloud | Import Again, Remove |
-| Content does not match its name | *unit11.apkg*: damaged in the sync folder | Import Again, Remove |
-
-**iPad, before study starts**, beside the list:
-
-| When | Text |
-|---|---|
-| Cards left | *65* cards left today |
-| Nothing left | Nothing left today |
-| No decks | Import a deck to begin |
+| Folder access lost | Sync has stopped |
+| No folder picked | Not synced. Choose a sync folder in Settings, under Sync |
 
 ## Import
 
@@ -66,16 +73,16 @@ Every empty screen, notice, question and error in Deck Smash, with its exact wor
 | Over a size limit | This deck is too large. |
 | Storage is full | There is not enough space. Free *40 MB* on this iPhone. |
 
-If every file is refused, the only button is Close.
+If every file is refused or already imported, the only button is Cancel.
 
-**Notes on a deck**
+**Lines under a deck**
 
 | When | Text |
 |---|---|
 | New | *71* cards, new |
 | Updates a deck | *71* cards, updates your deck. Progress stays. |
 | Same file as before | Already imported. Nothing changes. |
-| Removed earlier | *71* cards. Your earlier progress comes back. |
+| Deleted earlier | *71* cards. Your earlier progress comes back. |
 | Contains progress from Anki | Progress from Anki is not used. |
 | Unsupported features | *32* cards use *typed answers*, which Deck Smash cannot show. The rest of each card is shown. |
 
@@ -97,13 +104,40 @@ Under the choice, one line says what follows:
 > Deck Smash could not save to this iPhone. Free some space, then try again.
 > [OK]
 
-## Study
+## Ready
 
-**Line above a card.** Tapping it lists the names.
+When the deck has nothing left, above the dimmed Study Now button:
+
+> This deck is done for today. Tomorrow: *8* due and up to *20* new.
+
+The second sentence is the [next cards](#next-cards) line.
+
+## Next cards
+
+One line on Ready and on the done screen says when this deck has cards again.
+
+| What comes next | Text |
+|---|---|
+| Due and new cards tomorrow | Tomorrow: *8* due and up to *20* new |
+| Only due cards tomorrow | Tomorrow: *8* due |
+| Only new cards tomorrow | Tomorrow: up to *20* new |
+| Nothing tomorrow | Next cards: *Fri 1 Jan* |
+| Nothing at all, because only new cards are left and the daily limit is 0 | None, only the line below |
+
+If the deck still has new cards, a second line can follow:
 
 | When | Text |
 |---|---|
-| Missing media | Missing: *1 sound, 2 images* |
+| The daily limit is used up | Today's *20* new cards are used up. |
+| The daily limit is 0 | New cards are off. Turn them on in Settings, under New Cards. |
+
+## Study
+
+**Card warning**, one line above the card. Tapping it lists the names.
+
+| When | Text |
+|---|---|
+| Missing media | Missing: *1 clip, 2 images* |
 | Unsupported feature | Not shown: *typed answer* |
 
 **A grade cannot be saved** (alert). The card stays on screen with its answer.
@@ -112,46 +146,75 @@ Under the choice, one line says what follows:
 > Deck Smash could not save to this iPhone. Free some space, then grade the card again.
 > [OK]
 
-**Undo cannot be saved** (alert)
+**Nothing left in this deck** (the done screen)
 
-> **The last grade was not undone.**
-> Deck Smash could not save to this iPhone. Free some space, then try again.
-> [OK]
-
-**Nothing left**
-
-> **Done for today**
+> **This deck is done for today**
 > *62* cards studied
-> Tomorrow: *58* reviews and up to *20* new cards
+> Tomorrow: *8* due and up to *20* new
+> [Go Back Home]
 
-## Removing a deck
+The last line of text is the [next cards](#next-cards) line. On iPad, beside the list, there is no button.
 
-Alert after Remove Deck:
+**The deck was deleted on another device** (the deleted screen)
 
-> **Remove "*book-unit11-english-to-korean*"?**
-> It is removed from all your devices. Your progress is kept, and importing the deck again brings it back.
-> [Cancel] [Remove]
+> **This deck was deleted**
+> It was deleted on another device. Your progress is kept, and importing the deck again brings it back.
+> [Go Back Home]
+
+On iPad, beside the list, there is no button.
+
+## Manage Decks
+
+**Empty screen**
+
+> **No decks yet**
+> [Import Decks]
+
+**Files not ready**, listed under the decks with that heading. Import Again opens the iOS file picker.
+
+| When | Text | On tap |
+|---|---|---|
+| Not downloaded yet | *unit11.apkg*: waiting for iCloud | Import Again, Delete |
+| Content does not match its name | *unit11.apkg*: damaged in the sync folder | Import Again, Delete |
+
+**Deleting** (alert), from Manage Decks or Deck Details:
+
+> **Delete *2* decks?**
+> They are deleted from all your devices. Your progress is kept, and importing the decks again brings them back.
+> [Cancel] [Delete]
 
 | When | Difference |
 |---|---|
+| One deck | **Delete "*book-unit11-english-to-korean*"?** It is deleted from all your devices. Your progress is kept, and importing the deck again brings it back. |
 | No sync folder | The first sentence is left out |
-| The file holds other decks | Adds: *3* other decks from the same file are removed too. Their names are in the deck details behind the alert |
-| Saving fails | A second alert: **The deck was not removed.** Deck Smash could not save to this iPhone. Free some space, then try again. |
+| From Deck Details, and the file holds other decks | The title counts them all, and their names are on the screen behind the alert |
+| Saving fails | A second alert: **Nothing was deleted.** Deck Smash could not save to this iPhone. Free some space, then try again. |
 
 ## Sync and settings
 
-**Before the folder picker opens**
+**Before the folder picker opens** (a sheet)
 
 > **Choose a folder in iCloud Drive**
 > Create one, such as "Deck Smash", or pick the one you already use. Choose the same folder on every device.
-> [Choose Folder] [Cancel]
+> [Choose Sync Folder] [Cancel]
 
-**Settings**
+**Sync screen**
 
 | When | Text |
 |---|---|
-| Always, under Sync | iCloud Drive copies the files to your other devices. This can take a few minutes. |
+| Always | iCloud Drive copies the files to your other devices. This can take a few minutes. |
 | Lines that cannot be read | *3* entries in the sync folder cannot be read. They were skipped. |
+
+**Sound screen**, under the heading "Other apps during study". One text for each choice:
+
+| Choice | Text |
+|---|---|
+| Pause everything | Music, podcasts and videos pause when you tap Study Now. Most continue when you leave study. |
+| Lower music, pause talk | Music gets quieter. Podcasts and audiobooks pause. Both return when you leave study. |
+| Lower everything | Music and podcasts get quieter until you leave study. |
+| Leave alone | Other apps play on at their own volume. |
+
+Always, below it: Background Sounds have their own settings in iOS, under Accessibility, Audio & Visual.
 
 **A setting cannot be saved** (alert). The old value stays.
 
@@ -159,7 +222,7 @@ Alert after Remove Deck:
 > Deck Smash could not save to this iPhone. Free some space, then try again.
 > [OK]
 
-Losing the folder, waiting files and missing space use the same words as on [Home](#home).
+The last sync, on the Sync screen and in its Settings row, uses the same words as the sync line on [Today](#today). The row shortens them to the time or date, "Stopped" or "Not set up". While sync is working or waiting, the row keeps the last time.
 
 ## Notifications
 
@@ -170,7 +233,7 @@ Losing the folder, waiting files and missing space use the same words as on [Hom
 
 The app asks for permission only when the user turns on the daily reminder. Without permission, the expiry warning appears only on Home.
 
-If notifications are turned off in iOS, the reminder setting shows:
+If notifications are turned off in iOS, the Reminder screen shows:
 
 > Notifications are off for Deck Smash.
 > [Open iPhone Settings]

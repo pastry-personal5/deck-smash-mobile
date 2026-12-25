@@ -46,9 +46,9 @@ The project plans to use Apache-2.0.
 | [`swift-fsrs`](https://github.com/open-spaced-repetition/swift-fsrs) 6.0.0 | MIT | Scheduling |
 | [ZIPFoundation](https://github.com/weichsel/ZIPFoundation) 0.9.21 | MIT | Opening packages |
 | [zstd](https://github.com/facebook/zstd) 1.6.0 | BSD | New package format |
-| [GRDB](https://github.com/groue/GRDB.swift) 7.12.1 | MIT | Optional, for SQLite |
+| [GRDB](https://github.com/groue/GRDB.swift) 7.12.1 | MIT | The app's database, and reading packages |
 
-All the libraries had a release in November 2026. The owner has not approved any of them yet.
+All the libraries had a release in November 2026. The owner asked for `swift-fsrs` on 2026-12-25; it is [added when coding starts](cards-and-scheduling.md#adding-the-library). The other three are not approved yet.
 
 ## If we publish
 

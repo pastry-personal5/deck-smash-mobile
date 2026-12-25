@@ -7,7 +7,7 @@ A button on a card that opens an AI app on the phone with a prompt about that ca
 ## The feature
 
 1. The user keeps a list of prompt templates, each with a placeholder for the word or expression. Each template belongs to one AI app.
-2. On a card, the user taps a template's button.
+2. On the answer, the user opens the [Ask AI](../ux-design.md#ask-ai) menu and picks a template.
 3. Deck Smash puts the word into the template and opens that template's AI app with the prompt.
 
 Example template: `Explain "{word}" in simple English and give three example sentences.`

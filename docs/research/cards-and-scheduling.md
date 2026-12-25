@@ -8,7 +8,7 @@ What the app must do to show a card, play its audio and choose the next review d
 
 - Show cards in a web view, using a small template engine of our own.
 - Play audio with the iPhone's own player, not the web view.
-- Schedule with `swift-fsrs` 6.0.0, but give it local days instead of UTC days.
+- Schedule with `swift-fsrs` 6.0.0, its latest version, and FSRS-6. Give it local days instead of UTC days.
 
 ## Showing cards
 
@@ -49,8 +49,8 @@ For anything unsupported, show the card as well as possible and say what is miss
 
 - Find `[sound:file]` tags in the finished card, remove them from the HTML, and play the files in order. This avoids the web view's autoplay limits.
 - When the answer appears, do not replay sounds that came from `{{FrontSide}}`.
-- Respect the deck's autoplay setting, and always offer a replay button.
-- The [`playback`](https://developer.apple.com/documentation/avfaudio/avaudiosession/category-swift.struct/playback) audio category plays even with the silent switch on. By default it stops other apps' audio.
+- Respect the deck's autoplay setting, and always offer a way to replay. The [UX design](../ux-design.md#sound) uses the play buttons inside the card.
+- The [`playback`](https://developer.apple.com/documentation/avfaudio/avaudiosession/category-swift.struct/playback) audio category plays even with the silent switch on. By default it stops other apps' audio. The owner chose to offer [four choices](../ux-design.md#sound), which are options of the same category.
 
 | Format | Opened by Apple's player |
 |---|---|
@@ -63,7 +63,68 @@ Tested on macOS 27, not on an iPhone. ai-anki-deck-creator uses MP3.
 
 ## Scheduling
 
-**Version:** use FSRS-6. Anki 26.11 uses it too, through `fsrs` 6.6.2. [FSRS-7 was released](https://github.com/open-spaced-repetition/fsrs-rs/releases/tag/v7.0.0) on 2026-11-10, but Anki and [`swift-fsrs`](https://github.com/open-spaced-repetition/swift-fsrs) do not support it yet.
+**Use [`swift-fsrs`](https://github.com/open-spaced-repetition/swift-fsrs) 6.0.0 with FSRS-6.** This is the library's latest version, released 2026-11-12. We read its source code on 2026-12-25. Points marked "from the code" have not been run.
+
+### Why not FSRS-7
+
+[FSRS-7 was released](https://github.com/open-spaced-repetition/fsrs-rs/releases/tag/v7.0.0) on 2026-11-10. It uses exact times instead of whole days, which would also remove the day problem below. The owner agreed on 2026-12-26 to start with FSRS-6 and move to FSRS-7 later:
+
+- **No established Swift library has it.** `swift-fsrs` does not. [FSRSKit](https://github.com/yasinErdemli/FSRSKit) does, and its default weights match the official release. But it is a single version, 0.1.0, by one author, with no change since 2026-10-11.
+- **Anki has not adopted it.** Anki 26.11 and the 26.12 beta use FSRS-6, through `fsrs` 6.6.2. The [change that adds FSRS-7](https://github.com/ankitects/anki/pull/5687) is a draft, and what happens to learning steps is still being discussed there.
+- **It would change our design.** FSRS-7 can ask for a card again after some hours. A deck could then have cards again later on a day when it was already done.
+- **The gain for us is unclear.** In the [benchmark](https://github.com/open-spaced-repetition/srs-benchmark), FSRS-7 is clearly better for reviews on the same day. For reviews at least a day apart, tuned FSRS-7 has an error of 0.340, tuned FSRS-6 0.346, and FSRS-7 with default weights 0.362. We use default weights, and the benchmark's page gives no figure for FSRS-6 with those.
+
+**Waiting costs little.** The log keeps every review with its exact time, so a later version can recalculate everything with FSRS-7. No review is lost. Due dates would change, and both devices would need the new version. Look again when `swift-fsrs` or Anki supports it.
+
+### Settings
+
+| Setting | Value | Note |
+|---|---|---|
+| Weights | `FSRSDefaults.defaultWv6` | **Must be passed.** Without them the library uses the older FSRS-5 and ignores the steps below, with no warning |
+| Target retention | 90% | Library default |
+| Learning steps | 1 and 10 minutes | Library default |
+| Relearning step, for a learned card after Again | 10 minutes | Library default |
+| Fuzz | Off | Library default |
+
+When a card comes back with these settings, from the code:
+
+| Card | Again | Hard | Good | Easy |
+|---|---|---|---|---|
+| New | 1 minute | 6 minutes | 10 minutes | 8 days |
+| Learning, first step | 1 minute | 6 minutes | 10 minutes | Days |
+| Learning, second step | 1 minute | 6 minutes | Days | Days |
+| Learned | 10 minutes | Days | Days | Days |
+| Learned, after Again | 10 minutes | 15 minutes | Days | Days |
+
+No short step is longer than 15 minutes. The queue shows cards [up to 20 minutes early](../software-architecture.md#domain), so a deck is never finished while a card in short steps is still waiting.
+
+### Adding the library
+
+Not added yet. When coding starts:
+
+- **Name the exact version**, because an update can change due dates: `.package(url: "https://github.com/open-spaced-repetition/swift-fsrs", exact: "6.0.0")`. The product is `FSRS`. Only the Infrastructure layer uses it.
+- **Replay a card with `next`, one review at a time.** Do not use `reschedule`: it skips a review that fails and only prints the error.
+- **Pass every date.** `Card()` takes the current time if none is given.
+- **Test fixed reviews against fixed due dates**, so that an update that changes them is noticed.
+
+| Point | Finding |
+|---|---|
+| License and size | MIT, no further dependencies, about 2,600 lines |
+| Needs | iOS 14 or macOS 10.13 |
+| Threads | One scheduler can be shared between threads |
+| Upkeep | One person prepared version 6.0.0, two years after 5.0.0. If it stops, only our `Scheduler` part changes, and the license lets us keep a copy |
+| Reported faults, not fixed yet | Wrong intervals [without short steps](https://github.com/open-spaced-repetition/swift-fsrs/pull/38) and a wrong limit [with several relearning steps](https://github.com/open-spaced-repetition/swift-fsrs/pull/35). Our settings avoid both |
+
+**Other libraries:**
+
+| Library | Why not |
+|---|---|
+| [4rays/swift-fsrs](https://github.com/4rays/swift-fsrs) | FSRS-5; no change since October 2024 |
+| [bootuz/SwiftFSRS](https://github.com/bootuz/SwiftFSRS) | FSRS-6; its author now maintains `swift-fsrs` |
+| [bitbemol/swift-fsrs](https://github.com/bitbemol/swift-fsrs) | FSRS-6; no released version |
+| [fsrs-rs](https://github.com/open-spaced-repetition/fsrs-rs) | The official library, with FSRS-7 and tuning. Written in Rust, so we would have to build and maintain a bridge to Swift |
+
+### Days
 
 **The day problem.** FSRS treats two reviews on the same day differently from reviews on separate days. `swift-fsrs` changes day at midnight UTC, which is 09:00 in Korea. Anki changes day at 04:00 local time.
 
@@ -78,7 +139,11 @@ We ran the same reviews through both. The gap is in memory stability, which sets
 
 **The fix:** before calling the library, add the local UTC offset and subtract 4 hours. Reverse it on the due date. When local time goes back, as on a flight west, use the previous review's time instead. Without that, `swift-fsrs` counted −1 days and stability came out 7% too low. Daylight saving time was not tested.
 
-**What `swift-fsrs` does not do:**
+**Repeat the flight test with FSRS-6 weights.** From the code, `next` refuses −1 days with an error when it has these weights, so the 7% may come from FSRS-5 or from a skipped review. The fix is the same.
+
+A [proposed change](https://github.com/open-spaced-repetition/swift-fsrs/pull/37) would let an app set the start of the day. We would still need the fix: it sets one time zone for the whole scheduler, and our log keeps one for each review.
+
+### What `swift-fsrs` does not do
 
 - Build the daily queue: new-card and review limits, card order, hiding sibling cards until tomorrow. We write this.
 - Tune its settings to the user. Default settings work, and a deck exported with its presets can carry its own.

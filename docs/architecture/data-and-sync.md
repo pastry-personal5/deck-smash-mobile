@@ -40,11 +40,10 @@ One JSON object per line. Every entry has:
 | `id` | Random UUID. Two entries with the same `id` are the same entry |
 | `at` | Time in milliseconds since 1970 |
 | `tz` | UTC offset in minutes when it happened |
-| `kind` | `review`, `undo`, `import`, `remove` or `setting` |
+| `kind` | `review`, `import`, `remove` or `setting` |
 
 ```json
 {"v":1,"id":"…","at":1766650000000,"tz":540,"kind":"review","deck":"v-book-unit11-english-to-korean","guid":"eb02…","ord":0,"rating":3}
-{"v":1,"id":"…","at":1766650004000,"tz":540,"kind":"undo","review":"…"}
 {"v":1,"id":"…","at":1766640000000,"tz":540,"kind":"import","package":"<sha256>","file":"unit11.apkg","renamed":{"old deck":"new deck"}}
 {"v":1,"id":"…","at":1766640000500,"tz":540,"kind":"remove","package":"<sha256>"}
 {"v":1,"id":"…","at":1766640001000,"tz":540,"kind":"setting","key":"newCardsPerDay","value":20}
@@ -52,8 +51,9 @@ One JSON object per line. Every entry has:
 
 A review takes about 200 bytes, so 200 reviews a day make about 15 MB a year.
 
-**Setting keys:** `newCardsPerDay`, `promptTemplate/<uuid>` and `wordField/<note type id>`. A `null` value removes the setting.
+**Setting keys:** `newCardsPerDay`, `otherSound`, `promptTemplate/<uuid>` and `wordField/<note type id>`. A `null` value removes the setting.
 
+- **`otherSound`** is `pause`, `lowerMusic`, `lower` or `leave`. Without an entry it is `lowerMusic`.
 - **`wordField`** holds a field name. A note type without that field uses its first field, because two decks can use the same note type ID for different things.
 - **`promptTemplate`** holds one [pair of AI app and prompt text](../research/ai-prompts.md#decision). Its exact fields are planned with that feature.
 
@@ -69,7 +69,6 @@ The result does not depend on the order in which entries arrive.
 | Kind | Rule |
 |---|---|
 | Review | Keep all. A card's schedule is FSRS run over its reviews, sorted by `at`, then `id` |
-| Undo | The named review is ignored, even if the undo arrives first |
 | Setting | For each key, the latest `at` wins, then the larger `id` |
 | Import, same note in the same deck | The note with the newer modification time wins. If equal, the later import wins |
 | Import, note missing from the newer package | The note stays |
@@ -87,7 +86,7 @@ The result does not depend on the order in which entries arrive.
 A `remove` entry takes one package out of use. It is written in two cases:
 
 - **Replaced:** an import replaces every note of an older package. A full re-export does this, unless a word was dropped from the deck. Then the older package stays, because that note still needs it.
-- **By hand:** the user removes a deck. This removes every package the deck came from. If one also holds other decks, the app names them before the user confirms.
+- **By hand:** the user deletes one or more decks. This removes every package those decks came from, with one entry each, saved in one transaction. Decks that share a package, directly or through another deck, are deleted together. The app selects or names all of them before the user confirms.
 
 **Reviews are never removed.** If the deck is imported again, its progress returns.
 
@@ -105,7 +104,7 @@ A `remove` entry takes one package out of use. It is written in two cases:
 | `note_type` | package, Anki ID, fields, templates, CSS | Yes |
 | `note` | deck, `guid`, package, fields, modification time, sibling key | Yes |
 | `card` | deck, `guid`, card number, position, state, due time or study day | Yes |
-| `review` | entry ID, card, time, rating, undone | Yes |
+| `review` | entry ID, card, time, rating | Yes |
 | `setting` | key, value | Yes |
 
 `published` means the entry has been seen in, or written to, a file in the sync folder.

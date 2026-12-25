@@ -18,24 +18,24 @@ What we needed to find out before designing the app, and the answers so far. Res
 | R1 | Which deck formats exist, and can we read them? | Three package versions; all read in Swift. [Formats](anki-formats.md) | Answered |
 | R2 | How do cards turn into something to show? | HTML templates in a web view, with a template engine we write. [Cards](cards-and-scheduling.md#showing-cards) | Answered |
 | R3 | Can audio play by itself on the front? | Yes, with the iPhone's own audio player instead of the web view. [Audio](cards-and-scheduling.md#audio) | Needs an iPhone test |
-| R4 | How do we schedule reviews? | FSRS-6 through `swift-fsrs`, with a corrected day boundary. [Scheduling](cards-and-scheduling.md#scheduling) | Answered |
+| R4 | How do we schedule reviews? | FSRS-6 through `swift-fsrs` 6.0.0, with a corrected day boundary. [Scheduling](cards-and-scheduling.md#scheduling) | Answered |
 | R5 | How do we sync through iCloud? | Keep deck and review files in an iCloud Drive folder. [Sync](icloud-sync.md) | Needs a test on real devices |
 | R6 | What can we use and publish legally? | Our own code only; avoid Anki's code and name. [Publishing](publishing.md) | Answered, not legal advice |
 | R7 | What does it cost to run and publish? | Nothing for own use, with a reinstall every 7 days; $99 a year to publish. [Publishing](publishing.md#cost) | Answered |
 | R8 | Can existing Anki progress come along? | Possible, but not wanted. [Progress](anki-formats.md#study-progress) | Closed |
-| R9 | Are decks from strangers safe to open? | Treat them as untrusted web pages. [Safety](cards-and-scheduling.md#safety) | Rules proposed |
+| R9 | Are decks from strangers safe to open? | Treat them as untrusted web pages. [Rules](../software-architecture.md#untrusted-decks) | Answered |
 | R10 | Which card features do the owner's decks use? | Only text, CSS and MP3. [Decks](study-experience.md#the-decks) | Answered |
 | R11 | Can a card open ChatGPT or Claude with a ready-made prompt? | Yes, but the user taps Send. [AI prompts](ai-prompts.md) | Needs an iPhone test |
 | R12 | What happens when a word appears in two units? | Each unit keeps its own card. [Repeated words](study-experience.md#repeated-words) | Decided |
 | R13 | How long does answer audio run? | About 15 seconds, up to a minute. All of it plays. [Audio length](study-experience.md#audio-length) | Decided |
 | R14 | How much daily study do 1,704 cards need? | About 80 reviews a day at 20 new cards. [Workload](study-experience.md#daily-workload) | Answered |
-| R15 | How should files in the sync folder be arranged? | One review file per install per month. [Sync](icloud-sync.md#how-it-works) | Proposed |
+| R15 | How should files in the sync folder be arranged? | One log file per install per month. [Sync folder](../architecture/data-and-sync.md#sync-folder) | Answered |
 | R16 | How do we live with the 7-day limit? | Warn early, and install over the old app. [Cost](publishing.md#cost) | Needs an iPhone test |
 | R17 | Do reminders and lock-screen audio work with a free account? | Apple's rules allow both. [Study](study-experience.md#reminders) | Answered |
 
 ## Decided by the owner
 
-Decided 2026-12-25.
+Decided 2026-12-25, except where another date is given.
 
 | Topic | Decision |
 |---|---|
@@ -51,8 +51,11 @@ Decided 2026-12-25.
 | Answer audio | [Play every clip in order](study-experience.md#audio-length) |
 | New cards a day | [20 by default](study-experience.md#daily-workload), across all decks |
 | Both directions of a word | [On different days](study-experience.md#daily-workload) |
+| Scheduling | [FSRS-6 now, FSRS-7 later](cards-and-scheduling.md#why-not-fsrs-7). Decided 2026-12-26 |
 | Existing Anki progress | Not imported. Every card starts as new |
-| Which decks are studied | Always all of them. Removing a deck is the only way to stop it |
+| Which decks are studied | [One at a time](../ux-design.md#decisions), picked by the user. This replaces an earlier decision to always study all of them |
+| Undo | [None](../ux-design.md#decisions). A grade is final |
+| Other apps' sound | [Four choices in Settings](../ux-design.md#sound). At first, music gets quieter and talk pauses during study |
 | Old deck files | [Deleted when a new import replaces every note](../architecture/data-and-sync.md#removing-files), or by hand. Reviews are kept |
 | Layers | [Three](../software-architecture.md#layers): Domain, Application and Infrastructure |
 | Name | [Deck Smash](publishing.md#name), `deck-smash` |
@@ -78,10 +81,10 @@ These checks need an iPhone and wait until coding starts:
 - It calls the sync method unresearched. See [icloud-sync.md](icloud-sync.md).
 - It recommends not building the app now. The owner has decided to build it.
 
-[icloud-sync.md](icloud-sync.md) proposed one settings file per device and about 130 bytes per review. The [architecture](../architecture/data-and-sync.md) keeps setting changes in the same log as reviews, at about 200 bytes per review.
+[icloud-sync.md](icloud-sync.md) proposed one settings file per device and about 130 bytes per review. The [architecture](../architecture/data-and-sync.md) keeps setting changes in the same log as reviews, at about 200 bytes per review. It also had an entry for undoing a review, which the [UX design](../ux-design.md#decisions) dropped.
 
 ## Not researched
 
-- Accessibility, iPad layout, widgets, Apple Watch and Mac versions.
+- Widgets, Apple Watch and Mac versions. The [UX design](../ux-design.md) now covers iPad and the first accessibility rules.
 - AI features inside the app itself. [AI prompt buttons](ai-prompts.md) only open other apps.
 - Speed and battery use on a real iPhone.
