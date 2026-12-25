@@ -219,6 +219,9 @@ import Testing
         // Two notes with the same ID must not crash the reader
         "ALTER TABLE notes RENAME TO real; CREATE TABLE notes AS SELECT * FROM real; "
             + "INSERT INTO notes SELECT * FROM real LIMIT 1",
+        // Two notes with the same guid in one deck, and a card listed twice
+        "UPDATE notes SET guid = 'guid-apple'",
+        "UPDATE cards SET ord = 0",
         // A value of the wrong type must not crash the reader
         "UPDATE notes SET mid = 'x' WHERE id = (SELECT min(id) FROM notes)",
         "UPDATE col SET models = '[]'",
@@ -231,6 +234,46 @@ import Testing
     ])
     func brokenDatabase(sql: String) async throws {
         await expect(.damaged, from: try TestDecks.changed(by: sql, in: folder.url))
+    }
+
+    /// One deck whose Korean name is spelled in two ways stays one deck for SQLite too.
+    @Test func splitLettersInDeckNames() async throws {
+        let split = "단어".decomposedStringWithCanonicalMapping
+        let sql = "UPDATE col SET decks = replace(decks, 'Sample::Words', '\(split)')"
+        let contents = try await PackageReader.open(
+            TestDecks.changed(by: sql, in: folder.url)
+        ).contents
+        let name = try #require(contents.decks.last?.name)
+        #expect(Array(name.utf8) == Array("단어".utf8))
+    }
+
+    /// Swift sees the separator and a mark after it as one letter, but it still separates.
+    @Test func deckNameThatStartsWithAMark() async throws {
+        let url = try sample("latest.apkg") {
+            var database = TestDecks.unzstd($0["collection.anki21b"]!)
+            let name = Data("Sample\u{1F}Words".utf8)
+            while let range = database.range(of: name) {
+                database.replaceSubrange(range, with: Data("Sample\u{1F}\u{301}abc".utf8))
+            }
+            $0["collection.anki21b"] = TestDecks.zstd(database)
+        }
+        let names = try await PackageReader.open(url).contents.decks.map(\.name)
+        #expect(names.contains { Array($0.utf8) == Array("Sample::\u{301}abc".utf8) })
+    }
+
+    /// Every device must pick the same options.
+    @Test(arguments: [true, false])
+    func decksWithTheSameName(autoplay: Bool) async throws {
+        let decks = (1...8).map { #""\#($0)":{"name":"Same","conf":\#($0 == 1 ? 1 : 2)}"# }
+        let options = #"{"1":{"autoplay":\#(autoplay)},"2":{"autoplay":\#(!autoplay)}}"#
+        let sql = """
+            UPDATE cards SET did = 1 + id % 8, odid = 0;
+            UPDATE col SET decks = '{\(decks.joined(separator: ","))}', dconf = '\(options)'
+            """
+        let contents = try await PackageReader.open(
+            TestDecks.changed(by: sql, in: folder.url)
+        ).contents
+        #expect(contents.decks == [Deck(name: "Same", autoplay: autoplay)])
     }
 
     @Test func missingFile() async throws {

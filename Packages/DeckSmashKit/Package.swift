@@ -29,7 +29,13 @@ let package = Package(
             ]
         ),
         .testTarget(name: "DomainTests", dependencies: ["Domain"]),
-        .testTarget(name: "ApplicationTests", dependencies: ["Application", "Infrastructure"]),
+        .testTarget(
+            name: "ApplicationTests",
+            dependencies: [
+                "Application", "Domain", "Infrastructure", "ZIPFoundation",
+                .product(name: "GRDB", package: "GRDB.swift"),
+            ]
+        ),
         .testTarget(
             name: "InfrastructureTests",
             dependencies: [

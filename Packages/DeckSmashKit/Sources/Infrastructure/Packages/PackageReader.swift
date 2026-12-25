@@ -8,6 +8,9 @@ public actor PackageReader {
     /// SHA-256 of the file, in hexadecimal.
     public nonisolated let hash: String
 
+    /// The temporary copy of the file.
+    public nonisolated let copy: URL
+
     private let folder: TemporaryFolder
     private let archive: PackageArchive
     private let isLatest: Bool
@@ -21,6 +24,13 @@ public actor PackageReader {
         _ file: URL, limits: PackageLimits = PackageLimits(),
         temporaryFolder: URL = FileManager.default.temporaryDirectory
     ) async throws -> PackageReader {
+        try read(file, limits: limits, temporaryFolder: temporaryFolder)
+    }
+
+    /// The same, but it blocks the caller until the file is read.
+    static func read(
+        _ file: URL, limits: PackageLimits = PackageLimits(), temporaryFolder: URL
+    ) throws -> PackageReader {
         do {
             return try PackageReader(file, limits: limits, temporaryFolder: temporaryFolder)
         } catch let error as CocoaError where error.code == .fileWriteOutOfSpace {
@@ -32,7 +42,7 @@ public actor PackageReader {
     private init(_ file: URL, limits: PackageLimits, temporaryFolder: URL) throws {
         folder = try TemporaryFolder(in: temporaryFolder)
         self.limits = limits
-        let copy = folder.url.appending(path: "package")
+        copy = folder.url.appending(path: "package")
         try FileManager.default.copyItem(at: file, to: copy)
         hash = try Self.hash(of: copy)
         archive = try PackageArchive(url: copy, maxFiles: limits.files)

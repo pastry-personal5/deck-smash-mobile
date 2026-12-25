@@ -1,0 +1,148 @@
+import Application
+import Domain
+import Foundation
+import GRDB
+import Testing
+
+@testable import Infrastructure
+
+@Suite struct StoreTests {
+    private let folder: TestFolder
+    private var file: URL { folder.url.appending(path: "test.sqlite") }
+
+    init() throws { folder = try TestFolder() }
+
+    private func line(_ time: Int64, _ setting: Setting) throws -> LogLine {
+        try LogLine(LogEntry(moment: Moment(time: time, offset: 0), event: .setting(setting)))
+    }
+
+    private func newStore() throws -> DatabaseStore {
+        let store = try DatabaseStore(file)
+        try store.write { try $0.reset() }
+        return store
+    }
+
+    @Test func logSurvivesReopening() throws {
+        let known = try line(1, .newCardsPerDay(3))
+        let unknown = try #require(
+            LogLine(#"{"v":9,  "id":"\#(UUID().uuidString)","at":5,"kind":"new thing"}"#))
+        let added = try newStore().write { tables in
+            [try tables.add(known), try tables.add(known), try tables.add(unknown)]
+        }
+        #expect(added == [true, false, true])
+        let store = try DatabaseStore(file)
+        #expect(try store.read { try $0.changes() } == [known.entry])
+        // Kept exactly as it arrived, for a later version of the app.
+        let texts = try store.queue.read {
+            try String.fetchAll($0, sql: "SELECT line FROM log ORDER BY time")
+        }
+        #expect(texts == [known.text, unknown.text])
+    }
+
+    @Test func newDatabaseAndOtherVersionNeedARebuild() throws {
+        let store = try DatabaseStore(file)
+        #expect(try store.read { try $0.needRebuild() })
+        try store.write { try $0.reset() }
+        #expect(try !store.read { try $0.needRebuild() })
+        try store.queue.write { try $0.execute(sql: "PRAGMA user_version = 99") }
+        #expect(try store.read { try $0.needRebuild() })
+    }
+
+    @Test func interruptedRebuildKeepsTheOldTables() throws {
+        struct Interruption: Error {}
+        let store = try newStore()
+        let contents = PackageContents(
+            decks: [Deck(name: "A", autoplay: true)], noteTypes: [], notes: [], cards: [],
+            hasProgress: false)
+        try store.write { try $0.save(contents, of: "p") }
+        try store.queue.write { try $0.execute(sql: "PRAGMA user_version = 99") }
+        #expect(throws: Interruption.self) {
+            try store.write { tables in
+                try tables.reset()
+                throw Interruption()
+            }
+        }
+        #expect(try store.read { try $0.packagesWithCards() } == ["p"])
+        #expect(try store.read { try $0.needRebuild() })
+    }
+
+    @Test func fullDiskIsNotDamage() throws {
+        let store = try newStore()
+        let first = try line(1, .newCardsPerDay(3))
+        #expect(try store.write { try $0.add(first) })
+        try store.queue.inDatabase { database in
+            let pages = try Int.fetchOne(database, sql: "PRAGMA page_count") ?? 0
+            _ = try Int.fetchOne(database, sql: "PRAGMA max_page_count = \(pages)")
+        }
+        let field = String(repeating: "x", count: 100_000)
+        let lines = [
+            try line(2, .newCardsPerDay(4)), try line(3, .wordField(noteType: 1, field)),
+        ]
+        #expect(throws: StoreError.full) {
+            try store.write { tables in
+                for line in lines { _ = try tables.add(line) }
+            }
+        }
+        #expect(try store.read { try $0.changes() } == [first.entry])
+    }
+
+    @Test func lockedDatabaseIsNotDamage() throws {
+        let store = try newStore()
+        let other = try DatabaseQueue(path: file.path)
+        try other.inDatabase { database in
+            try database.execute(sql: "BEGIN EXCLUSIVE")
+            let error = #expect(throws: StoreError.self) {
+                try store.write { try $0.add(line(1, .newCardsPerDay(3))) }
+            }
+            if case .unavailable = error {} else { Issue.record("\(String(describing: error))") }
+            try database.execute(sql: "ROLLBACK")
+        }
+    }
+
+    @Test func databaseFromANewerApp() throws {
+        try newStore().queue.write {
+            try $0.execute(sql: "INSERT INTO grdb_migrations VALUES ('from the future')")
+        }
+        #expect(throws: StoreError.madeByNewerApp) { try DatabaseStore(file) }
+    }
+
+    @Test func damagedDatabaseIsLeftAlone() throws {
+        let garbage = Data(repeating: 7, count: 10_000)
+        try garbage.write(to: file)
+        #expect(throws: StoreError.damaged) { try DatabaseStore(file) }
+        #expect(try Data(contentsOf: file) == garbage)
+    }
+
+    /// The file opens, and the damage is found only when the log is read.
+    @Test func damageInsideTheLog() throws {
+        try newStore().write { tables in
+            for time in 0..<2_000 {
+                _ = try tables.add(line(Int64(time), .newCardsPerDay(time)))
+            }
+        }
+        var data = try Data(contentsOf: file)
+        let start = data.count / 4
+        data.replaceSubrange(start..<data.count, with: Data(count: data.count - start))
+        try data.write(to: file)
+        #expect(throws: StoreError.damaged) {
+            try DatabaseStore(file).read { try $0.changes() }
+        }
+    }
+
+    @Test func freshStartKeepsEverything() throws {
+        let data = try DataFolder(folder.url.appending(path: "Data"))
+        let garbage = Data("broken".utf8)
+        try garbage.write(to: data.database)
+        _ = try PackageFolder(data.packages)
+        try Data("deck".utf8).write(to: data.packages.appending(path: "a.apkg"))
+
+        let old = try data.startFresh()
+        #expect(try Data(contentsOf: old.appending(path: "database.sqlite")) == garbage)
+        #expect(
+            try Data(contentsOf: old.appending(path: "packages/a.apkg")) == Data("deck".utf8))
+        #expect(try DatabaseStore(data.database).read { try $0.changes() }.isEmpty)
+        #expect(try PackageFolder(data.packages).kept().isEmpty)
+        // It can happen again.
+        #expect(try data.startFresh() != old)
+    }
+}

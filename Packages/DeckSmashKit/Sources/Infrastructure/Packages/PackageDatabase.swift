@@ -68,7 +68,10 @@ struct PackageDatabase {
         let usedDecks = Set(cards.map(\.deck))
         let usedTypes = Set(notes.map(\.noteTypeID))
         return PackageContents(
-            decks: Dictionary(decks.values.map { ($0.name, $0) }) { first, _ in first }.values
+            // Two decks can share a name. The lower ID wins, so that every device picks the same.
+            decks: Dictionary(
+                decks.sorted { $0.key < $1.key }.map { ($1.name, $1) }
+            ) { first, _ in first }.values
                 .filter { usedDecks.contains($0.name) }.sorted { $0.name < $1.name },
             noteTypes: noteTypes.values
                 .filter { usedTypes.contains($0.id) }.sorted { $0.id < $1.id },
@@ -138,10 +141,21 @@ struct PackageDatabase {
             if try value(row, 3) != 0 { hasGrades = true }
             return Card(deck: deck.name, noteID: noteID, number: number)
         }
+        // Notes may share a guid, but not in the same deck, where their cards would be the same.
+        let guids = Dictionary(notes.map { ($0.id, $0.guid) }) { first, _ in first }
+        let ids = cards.map {
+            CardID(deck: $0.deck, guid: guids[$0.noteID] ?? "", number: $0.number)
+        }
+        guard Set(cards.map { [$0.noteID, Int64($0.number)] }).count == cards.count,
+            Set(ids).count == ids.count
+        else { throw DeckFileError.damaged }
         return (cards, hasGrades)
     }
 
     // MARK: Legacy decks and note types, as JSON
+
+    // Names are composed, because Swift finds both spellings of a Korean name equal, but SQLite
+    // does not.
 
     private func legacyDecks() throws -> [Int64: Deck] {
         struct Options: Decodable { let autoplay: Bool? }
@@ -153,7 +167,9 @@ struct PackageDatabase {
         let options: [Int64: Options] = try json(row, 1)
         let decks: [Int64: LegacyDeck] = try json(row, 0)
         return decks.mapValues {
-            Deck(name: $0.name, autoplay: $0.conf.flatMap { options[$0]?.autoplay } ?? true)
+            Deck(
+                name: $0.name.precomposedStringWithCanonicalMapping,
+                autoplay: $0.conf.flatMap { options[$0]?.autoplay } ?? true)
         }
     }
 
@@ -189,7 +205,8 @@ struct PackageDatabase {
             let name: String = try value(row, 1)
             let options = try ProtobufMessage(value(row, 2)).message(1).number(1)
             return Deck(
-                name: name.replacingOccurrences(of: "\u{1F}", with: "::"),
+                name: name.replacingOccurrences(of: "\u{1F}", with: "::", options: .literal)
+                    .precomposedStringWithCanonicalMapping,
                 autoplay: autoplay[Int64(truncatingIfNeeded: options)] ?? true)
         }
     }

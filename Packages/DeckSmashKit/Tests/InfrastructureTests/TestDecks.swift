@@ -59,6 +59,14 @@ enum TestDecks {
         }
         return Data(output.prefix(size))
     }
+
+    static func unzstd(_ data: Data) -> Data {
+        var output = [UInt8](repeating: 0, count: 10_000_000)
+        let size = data.withUnsafeBytes {
+            ZSTD_decompress(&output, output.count, $0.baseAddress, data.count)
+        }
+        return Data(output.prefix(size))
+    }
 }
 
 /// A folder that is deleted with its test.

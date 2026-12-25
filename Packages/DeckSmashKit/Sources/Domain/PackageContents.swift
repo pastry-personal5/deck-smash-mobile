@@ -31,7 +31,7 @@ public struct Deck: Equatable, Sendable {
     }
 }
 
-public struct NoteType: Equatable, Sendable {
+public struct NoteType: Codable, Equatable, Sendable {
     /// Unique only within one package.
     public let id: Int64
     public let name: String
@@ -53,7 +53,7 @@ public struct NoteType: Equatable, Sendable {
     }
 }
 
-public struct CardTemplate: Equatable, Sendable {
+public struct CardTemplate: Codable, Equatable, Sendable {
     public let name: String
     public let front: String
     public let back: String

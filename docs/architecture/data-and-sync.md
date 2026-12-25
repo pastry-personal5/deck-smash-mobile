@@ -14,7 +14,7 @@ What Deck Smash stores, where, and how two devices reach the same result. Part o
 
 When an app update changes a rebuildable table, the app deletes and rebuilds it. Only the log table ever needs a careful migration.
 
-The local database is part of the iPhone's own backup. Packages are marked as excluded, because of their size. Until a sync folder is picked, that backup is the only other copy of the user's progress, and the app says so.
+The local database is part of the iPhone's own backup. Packages are marked as excluded, because of their size. After a backup is restored, the cards are therefore still there, but their files count as waiting until they are imported or synced again. If an app update also rebuilds the tables, cards without a file disappear until then. Reviews are never lost. Until a sync folder is picked, that backup is the only other copy of the user's progress, and the app says so.
 
 ## Sync folder
 
@@ -51,6 +51,8 @@ One JSON object per line. Every entry has:
 
 A review takes about 200 bytes, so 200 reviews a day make about 15 MB a year.
 
+Times lie between 1970 and the year 9999. `package` is always 64 lowercase hexadecimal digits, because it becomes a file name.
+
 **Setting keys:** `newCardsPerDay`, `otherSound`, `promptTemplate/<uuid>` and `wordField/<note type id>`. A `null` value removes the setting.
 
 - **`otherSound`** is `pause`, `lowerMusic`, `lower` or `leave`. Without an entry it is `lowerMusic`.
@@ -60,7 +62,7 @@ A review takes about 200 bytes, so 200 reviews a day make about 15 MB a year.
 **Reading rules**
 
 - A line that is not valid JSON is skipped and counted. The file may be half written.
-- An entry with an unknown `kind`, an unknown setting key or a newer `v` is kept but not applied, and the app asks for an update. A later app version applies it.
+- An entry with an unknown `kind`, an unknown setting key, a value that makes no sense or a newer `v` is kept but not applied, and the app asks for an update. A later app version applies it.
 
 ## How entries combine
 
@@ -72,7 +74,10 @@ The result does not depend on the order in which entries arrive.
 | Setting | For each key, the latest `at` wins, then the larger `id` |
 | Import, same note in the same deck | The note with the newer modification time wins. If equal, the later import wins |
 | Import, note missing from the newer package | The note stays |
-| Import with `renamed` | Reviews of the old deck name count for the new one. Renames are applied in time order, so a chain of renames, or renaming back, also works. They stay even if the file is removed |
+| Same `guid` in two decks of one file | Two separate notes. If a rename puts the decks together and both are equally new, the higher note ID wins |
+| Import, order of cards | By position in the file each note came from, then by the time of that import |
+| Import, autoplay | From the latest import in use that has the deck |
+| Import with `renamed` | See [Renamed decks](#renamed-decks) |
 | Import and `remove` of the same file | The later one wins, then the larger `id`. Importing a removed file brings it back |
 
 - **A review of an unknown card is kept.** Its deck may not have arrived yet.
@@ -80,6 +85,17 @@ The result does not depend on the order in which entries arrive.
 - **Progress inside a package is ignored.** Every card starts as new.
 - **A `.colpkg` is imported like an `.apkg`.** It never replaces the library.
 - **A wrong clock** on one device can put reviews in the wrong order. Both devices still agree.
+- **A new import, removal or setting is never dated before the latest one the device knows.** If its clock is behind, the change is dated 1 millisecond after that one. Otherwise it would do nothing. Reviews keep their real time, with [one exception](#renamed-decks).
+
+## Renamed decks
+
+`renamed` maps old deck names to new ones. Cards and reviews of the old name belong to the new one, also if they arrive later or come from an old file imported later.
+
+- **Renames apply in time order,** so a chain of renames, or renaming back, works. They stay even if the file is removed.
+- **All renames of one import apply at once.** `11→12` with `12→13` never turns 11 into 13.
+- **A name that was given to another deck starts anew.** After `A→B` and later `C→A`, an entry made after the second rename means the new A. One made before it still means B.
+- **A grade that would go to the wrong deck gets another time.** If the clock is behind the last rename, a grade in the new deck 12 would be read as the old 12. It is dated just after that rename, and after the card's other reviews.
+- **An import must not rename a name that its own file still uses,** unless another deck gets that name in the same import. The log could not tell the two decks apart. The [import preview](../ux-design.md#import) must not offer it.
 
 ## Removing files
 
@@ -90,22 +106,26 @@ A `remove` entry takes one package out of use. It is written in two cases:
 
 **Reviews are never removed.** If the deck is imported again, its progress returns.
 
-**A device waits before it removes.** It keeps a removed package, and its cards, until every package still in use has arrived. Otherwise a re-exported deck would disappear from the second device until the new file is downloaded.
+**A device waits before it removes.** It keeps a removed package, and its cards, until the cards of every package still in use have arrived. Otherwise a re-exported deck would disappear from the second device until the new file is downloaded. A removed package whose cards never arrived is not kept, and does not count as waiting.
 
 ## Local database
 
 | Table | Main columns | Rebuildable |
 |---|---|---|
-| `log` | `id`, `at`, original line, `published` | **No** |
+| `log` | `id`, `time`, `kind`, original line; `published` | **No** |
 | `install` | install ID, device ID, saved folder access | No, but replaceable |
 | `log_file` | path, size and date when last read | Yes |
-| `package` | hash, file name, whether it is on this device | Yes |
-| `deck` | name, autoplay on or off (from its latest import) | Yes |
-| `note_type` | package, Anki ID, fields, templates, CSS | Yes |
-| `note` | deck, `guid`, package, fields, modification time, sibling key | Yes |
-| `card` | deck, `guid`, card number, position, state, due time or study day | Yes |
-| `review` | entry ID, card, time, rating | Yes |
-| `setting` | key, value | Yes |
+| `package` | hash, file name, latest import, whether the file is on this device | Yes |
+| `package_saved`, `package_deck`, `package_card`, `note_type`, `note` | What each package holds, even where another package's note wins; sibling key | Yes |
+| `deck` | name, autoplay on or off | Yes |
+| `card` | deck, `guid`, card number, position, and the package and note that won; state, due time or study day | Yes |
+| `review` | entry ID, card, time, grade | Yes |
+
+`install`, `log_file` and `published` come with sync (P1-M12). Sibling keys, states and due times come with scheduling (P1-M10). Settings have no table, because the log holds few of them.
+
+Every import and removal chooses the winning notes again from the `package_…` and `note` tables, with the same code as a rebuild. A renamed deck also saves all reviews again.
+
+A version number says which app made the rebuildable tables. If it differs, they are rebuilt at startup, in one transaction with the new number. The number must also change when the app learns to apply a new kind of entry or setting.
 
 `published` means the entry has been seen in, or written to, a file in the sync folder.
 
@@ -126,6 +146,16 @@ While a file is waiting and the app is open, sync runs again every 30 seconds. I
 A failure at any step is safe. The next sync repeats the work, and repeated entries are recognized by `id`. If this install's own file has not been downloaded, its entries wait for the next sync.
 
 **When the user picks a folder**, all entries are first marked as unpublished. Step 4 then waits until every log file in the folder has been read. This fills an empty folder completely and adds nothing twice to a familiar one.
+
+## Damage
+
+| Found at startup | Result |
+|---|---|
+| Damaged database | Reported as damaged, never reset by itself. A fresh start puts the whole data folder aside and creates an empty one. Nothing is deleted |
+| Database from a newer app | Refused, without offering a fresh start. Updating the app fixes it |
+| Full disk, locked file | Reported as such. Trying again may work |
+| Deck file without an import entry, or half copied | Deleted. The app stopped during an import |
+| Deck file missing, or found damaged when it is read again | Its package counts as waiting |
 
 ## Install ID
 

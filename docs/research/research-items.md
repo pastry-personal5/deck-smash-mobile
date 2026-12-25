@@ -57,6 +57,9 @@ Decided 2026-12-25, except where another date is given.
 | Which decks are studied | [One at a time](../ux-design.md#decisions), picked by the user. This replaces an earlier decision to always study all of them |
 | Undo | [None](../ux-design.md#decisions). A grade is final |
 | Other apps' sound | [Four choices in Settings](../ux-design.md#sound). At first, music gets quieter and talk pauses during study |
+| Renamed decks | [Everything of the old name moves to the new one](../architecture/data-and-sync.md#renamed-decks), also from an old file imported later. Decided 2026-12-26 |
+| Damaged database | [A fresh start, after asking](../architecture/data-and-sync.md#damage). The damaged data is kept. Decided 2026-12-26 |
+| Backup | Deck files [stay out of the iPhone's backup](../architecture/data-and-sync.md#what-is-stored). Decided 2026-12-26 |
 | Old deck files | [Deleted when a new import replaces every note](../architecture/data-and-sync.md#removing-files), or by hand. Reviews are kept |
 | Layers | [Three](../software-architecture.md#layers): Domain, Application and Infrastructure |
 | Name | [Deck Smash](publishing.md#name), `deck-smash` |

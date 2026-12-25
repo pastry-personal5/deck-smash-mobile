@@ -1,0 +1,124 @@
+import Domain
+
+/// The only way to change anything. No change contains an `await`, so they run one at a time.
+public actor Journal {
+    private let store: any Store
+    private let library: any PackageLibrary
+
+    private init(store: any Store, library: any PackageLibrary) {
+        self.store = store
+        self.library = library
+    }
+
+    /// Repairs what a crash, an app update or a restored backup left behind.
+    public static func open(
+        store: any Store, library: any PackageLibrary
+    ) async throws -> Journal {
+        let journal = Journal(store: store, library: library)
+        try await journal.refresh(rebuilding: store.read { try $0.needRebuild() })
+        return journal
+    }
+
+    /// Records what the user did. `files` are those of the import events.
+    public func record(
+        _ events: [LogEntry.Event], files: [DeckFile] = [], at moment: Moment
+    ) throws {
+        let state = try store.read { LogState(try $0.changes()) }
+        var latest = state.latest ?? 0
+        let lines = try events.map { event in
+            var time = moment.time
+            if case .review(let card, _) = event {
+                if let corrected = state.correctedTime(forReviewOf: card.deck, at: time) {
+                    // After the card's other reviews too, which keeps them in order.
+                    let last = try store.read { try $0.reviews(of: card) }.last?.moment.time
+                    time = max(corrected, (last ?? 0) + 1)
+                }
+            } else {
+                // The latest change wins, so one made with a slow clock would do nothing.
+                time = max(time, latest + 1)
+                latest = time
+            }
+            let moment = Moment(time: time, offset: moment.offset)
+            return try LogLine(LogEntry(moment: moment, event: event))
+        }
+        try update(adding: lines, files: files)
+    }
+
+    /// Adds entries from another device. Known ones change nothing.
+    public func merge(_ lines: [LogLine]) throws {
+        try update(adding: lines)
+    }
+
+    /// Adds a file that an import entry was waiting for.
+    public func receive(_ file: DeckFile) throws {
+        try update(files: [file])
+    }
+
+    /// Makes every table again from the log and the kept files. Cards whose file is missing
+    /// disappear until it arrives.
+    public func rebuild() throws {
+        try refresh(rebuilding: true)
+    }
+
+    private func refresh(rebuilding: Bool) throws {
+        let kept = try library.kept()
+        let missing = try store.read { tables in
+            let saved = rebuilding ? [] : try tables.packagesWithCards()
+            return LogState(try tables.changes()).packages(withCards: saved).map(\.hash)
+                .filter { !saved.contains($0) }
+        }
+        // shortcut: holds all decks in memory at once, read them in groups if libraries get large
+        var contents: [String: PackageContents] = [:]
+        for hash in missing where kept.contains(hash) {
+            do {
+                contents[hash] = try library.contents(of: hash)
+            } catch DeckFileError.notEnoughSpace(let needed) {
+                throw DeckFileError.notEnoughSpace(needed: needed)
+            } catch is DeckFileError {
+                // Damaged since it was kept. It counts as waiting.
+            }
+        }
+        try update(contents: contents, refreshing: true, rebuilding: rebuilding)
+    }
+
+    private func update(
+        adding lines: [LogLine] = [], files: [DeckFile] = [],
+        contents: [String: PackageContents] = [:], refreshing: Bool = false,
+        rebuilding: Bool = false
+    ) throws {
+        // Files are saved before their entries, and deleted after them.
+        for file in files { try library.keep(file) }
+        let kept = try library.kept()
+
+        let shown: Set<String>? = try store.write { tables in
+            let before = LogState(try tables.changes())
+            if rebuilding { try tables.reset() }
+            let added = try lines.filter { try tables.add($0) }.compactMap(\.entry)
+            let state = LogState(try tables.changes())
+
+            let isRenamed = state.renames != before.renames
+            if isRenamed { try tables.deleteReviews() }
+            for entry in rebuilding || isRenamed ? try tables.reviews() : added {
+                guard case .review(let card, let grade) = entry.event else { continue }
+                let deck = state.name(of: card.deck, at: entry.stamp)
+                let id = CardID(deck: deck, guid: card.guid, number: card.number)
+                try tables.save(
+                    Review(id: entry.id, card: id, moment: entry.moment, grade: grade))
+            }
+
+            guard refreshing || !files.isEmpty || added.contains(where: \.isChange) else {
+                return nil
+            }
+            for (hash, contents) in contents { try tables.save(contents, of: hash) }
+            for file in files { try tables.save(file.contents, of: file.hash) }
+            let saved = try tables.packagesWithCards()
+            // A removed package without cards has nothing to show, and its file may never come.
+            let packages = state.packages(withCards: saved)
+                .filter { saved.contains($0.hash) || state.inUse.contains($0) }
+            try tables.show(packages, onDevice: kept, state: state)
+            return Set(packages.map(\.hash))
+        }
+        // The change is saved. A file that cannot be deleted now goes at the next start.
+        if let shown { for hash in kept.subtracting(shown) { try? library.delete(hash) } }
+    }
+}

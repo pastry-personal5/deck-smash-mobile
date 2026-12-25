@@ -43,7 +43,7 @@ Arrows show who may import whom. Nothing points outward.
 
 ## Folders
 
-So far only an empty app and the package reader exist. The other folders inside `App/` and `Infrastructure/` come with the first feature that needs them.
+So far only an empty app, the package reader, and the log and database exist. The other folders inside `App/` and `Infrastructure/` come with the first feature that needs them.
 
 ```text
 Makefile                     every command; run `make` to list them
@@ -59,6 +59,7 @@ Packages/DeckSmashKit/
     Domain/
     Application/
     Infrastructure/
+      DataFolder.swift       where everything is stored, and the fresh start
       Packages/  Database/  Scheduling/  Folder/
   Tests/                     one test target per layer
 ```
@@ -70,7 +71,8 @@ Packages/DeckSmashKit/
 | `PackageContents` | The decks, note types, notes and cards of one deck file |
 | `DeckFileError` | Why a deck file is refused |
 | `CardID` | Deck name, note `guid` and card number. The same on every device, and different for a [repeated word](research/study-experience.md#repeated-words) in another unit |
-| `LogEntry` | One review, import, removal or setting change, and how it is written as a line of JSON |
+| `LogEntry`, `LogLine` | One review, import, removal or setting change, and how it is written as a line of JSON |
+| `LogState` | What all entries add up to: the packages in use, the present deck names and the settings |
 | `Moment`, `StudyDay` | A time with its UTC offset, and the study day it belongs to. A day starts at 04:00 local time. The [fix for UTC days](research/cards-and-scheduling.md#scheduling) lives here and nowhere else. A review never counts as earlier than the one before it, even after a flight west |
 | `Schedule` | Whether a card is new, learning or in review, and when it is due. FSRS's separate state for relearning counts as learning |
 | `StudyQueue` | Chooses the next card of one deck, and counts what is left |
@@ -104,11 +106,11 @@ In steps 2 and 3, skip a card if a **sibling** in any deck was already studied t
 | `ChangeSetting` | Records a new daily limit, choice for other apps' sound, prompt template or word field. The reminder time is not one of these: each device keeps its own |
 | `BrowseLibrary` | Lists decks with their three numbers, the totals for all decks, and the next day with cards. Sorts decks by the numbers in the name, then by the name, because sorting as text would put `unit-31` before `unit11` |
 
-All changes go through one shared type, `Journal`. In a single database transaction it saves the entries, updates the tables they affect, and recalculates the affected cards. Grading, import and sync therefore cannot disagree about what an entry means.
+All changes go through one shared type, `Journal`. In a single database transaction it saves the entries, updates the tables they affect, and recalculates the affected cards. Grading, import and sync therefore cannot disagree about what an entry means. It is an actor, and no change contains an `await`, so changes run one at a time.
 
 | Port | Offers | Implemented with |
 |---|---|---|
-| `PackageLibrary` | Keeps package files; reads their cards and media | `PackageReader`, with ZIPFoundation, zstd and GRDB |
+| `PackageLibrary` | Keeps package files; reads their cards and media | `PackageFolder` and `PackageReader`, with ZIPFoundation, zstd and GRDB |
 | `Store` | Reads, and transactions that save entries and calculated tables | GRDB |
 | `Scheduler` | Turns a card's reviews into a `Schedule` | swift-fsrs |
 | `SyncFolder` | Lists, reads, writes and deletes files in the picked folder | Foundation, with the [file coordination Apple requires](https://developer.apple.com/documentation/uikit/providing-access-to-directories) for picked folders |
