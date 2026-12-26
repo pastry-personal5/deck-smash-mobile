@@ -3,67 +3,101 @@ import Domain
 import Foundation
 import Observation
 
-/// The open card. For now, Next Card takes the place of the grades, and nothing is recorded.
+/// The open card of one deck. It outlives the Study screen, so that the user can come back to it.
 @MainActor @Observable
 final class StudyModel {
     private(set) var page: CardPage?
     private(set) var card: StudyCard?
-    private(set) var cardsShown = 0
-    /// The last card is behind us.
-    private(set) var isDone = false
+    /// Set when the deck has nothing left.
+    private(set) var done: DeckSummary?
     private(set) var kind = CardSide.Kind.question
     /// The side on screen, once it is ready.
     private(set) var side: CardSide?
     private(set) var missing = StudyCard.Missing(clips: [], images: [])
+    /// The last grade could not be saved, and the card is still open.
+    var hasGradeFailed = false
     var look = CardLook() { didSet { if look != oldValue { render() } } }
 
+    /// Other apps' sound changes only while Study is on screen.
+    var isOnScreen = false { didSet { updateSound() } }
+    var isMenuOpen = false { didSet { if isMenuOpen { sound.stop() } } }
+
     @ObservationIgnored var openLink: (URL) -> Void = { _ in }
+    let sound = CardSound()
     private let session: StudySession
     private let onFailure: (any Error) -> Void
+    /// How long a new side ignores taps, so that a double tap does not count for the next button.
+    private let pause: Duration
     private var rendering: Task<Void, Never>?
-    /// Until the new card is on screen, so that a double tap neither skips it nor shows its answer.
-    private var isChangingCard = false
+    private var pausing: Task<Void, Never>?
+    /// Until a new side is on screen. Then its sound starts.
+    private var isNewSide = false
+    private var isReady = false
 
-    init(session: StudySession, onFailure: @escaping (any Error) -> Void) {
+    init(
+        session: StudySession, pause: Duration = .seconds(0.3),
+        onFailure: @escaping (any Error) -> Void
+    ) {
         self.session = session
+        self.pause = pause
         self.onFailure = onFailure
     }
 
     func start() async {
         guard page == nil else { return }
         do {
-            // Sound comes with P1-M11. Until then, a play button does nothing.
             page = try await CardPage(
-                openLink: { [weak self] in self?.openLink($0) }, play: { _ in })
+                openLink: { [weak self] in self?.openLink($0) },
+                play: { [weak self] in self?.playSound($0) })
             await next()
         } catch {
             onFailure(error)
         }
     }
 
-    func next() async {
-        guard !isChangingCard else { return }
-        isChangingCard = true
+    func showAnswer() {
+        guard kind == .question, isReady else { return }
+        show(.answer)
+    }
+
+    /// Saves the grade, then shows the next card.
+    func grade(_ grade: Grade) async {
+        guard kind == .answer, isReady else { return }
+        isReady = false
+        sound.stop()
         do {
-            guard let next = try await session.next(at: .now) else {
-                isDone = true
-                return
+            try await session.grade(grade, at: .now)
+        } catch {
+            isReady = true
+            hasGradeFailed = true
+            return
+        }
+        await next()
+    }
+
+    private func next() async {
+        do {
+            if let next = try await session.next(at: .now) {
+                card = next
+                show(.question)
+            } else {
+                done = try await session.summary(at: .now)
+                updateSound()
             }
-            card = next
-            cardsShown += 1
-            kind = .question
-            render()
         } catch {
             onFailure(error)
         }
     }
 
-    func showAnswer() {
-        guard kind == .question, !isChangingCard, side != nil else { return }
-        kind = .answer
+    private func show(_ kind: CardSide.Kind) {
+        self.kind = kind
+        isReady = false
+        isNewSide = true
+        sound.stop()
         render()
     }
 
+    /// Also when only the look has changed. The sound then does not start again.
     private func render() {
         guard let card, let page else { return }
         rendering?.cancel()
@@ -75,13 +109,38 @@ final class StudyModel {
             missing = StudyCard.Missing(clips: [], images: [])
             await page.show(side.html, media: card.media)
             if Task.isCancelled { return }
-            isChangingCard = false
+            if isNewSide {
+                isNewSide = false
+                playByItself(side, of: card)
+                pausing = Task {
+                    try? await Task.sleep(for: pause)
+                    isReady = true
+                }
+            }
             // Reads every clip and image, which the card does not have to wait for.
             let missing = await card.missing(in: side)
             if !Task.isCancelled { self.missing = missing }
         }
     }
 
-    /// Waits for the current side. Only tests need this.
-    func finishRendering() async { await rendering?.value }
+    // MARK: Sound
+
+    private func updateSound() { sound.isOn = isOnScreen && done == nil }
+
+    private func playByItself(_ side: CardSide, of card: StudyCard) {
+        guard card.autoplay, !isMenuOpen else { return }
+        sound.play(side.sounds.filter { !$0.isRepeated }.map(\.file), from: card.media)
+    }
+
+    /// For the play button with this number.
+    private func playSound(_ index: Int) {
+        guard let card, let side, side.sounds.indices.contains(index) else { return }
+        sound.play([side.sounds[index].file], from: card.media)
+    }
+
+    /// Waits until the current side takes taps. Only tests need this.
+    func finishRendering() async {
+        await rendering?.value
+        await pausing?.value
+    }
 }

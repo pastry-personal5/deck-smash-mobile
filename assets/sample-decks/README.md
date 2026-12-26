@@ -26,3 +26,7 @@ It was made on 2026-12-26 with Anki 26.11's own Python library, outside this rep
 2. Add the made-up pictures `wide picture.png` and `작은 그림.png`, and the tones `low tone.wav` and `높은 소리.wav`.
 3. Export the deck `Card features` with "Support older Anki versions" on.
 4. Anki refuses a broken template. Add `{{Nope}}{{#Text}}` to the front of that note type in `collection.anki21` afterwards.
+
+## Autoplay off
+
+`card-features-silent.apkg` is the same fixture with `autoplay` set to `false` in options group 1 in the `col.dconf` JSON of `collection.anki21`. The simulator audio tests use it to verify that a playable clip stays silent by default.

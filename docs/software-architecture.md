@@ -43,7 +43,7 @@ Arrows show who may import whom. Nothing points outward.
 
 ## Folders
 
-So far Home, Import, an early Study screen, the package reader, the log and database, and scheduling exist. The other folders inside `App/` and `Infrastructure/` come with the first feature that needs them.
+So far Home, Import, Ready, Study, Problems, the package reader, the log and database, and scheduling exist. The other folders inside `App/` and `Infrastructure/` come with the first feature that needs them.
 
 ```text
 Makefile                     every command; run `make` to list them
@@ -81,6 +81,8 @@ Packages/DeckSmashKit/
 | `LogState` | What all entries add up to: the packages in use, the present deck names and the settings |
 | `Moment`, `StudyDay` | A time with its UTC offset, and the study day it belongs to. A day starts at 04:00 local time. The [fix for UTC days](research/cards-and-scheduling.md#scheduling) lives here and nowhere else. A review never counts as earlier than the one before it, even after a flight west |
 | `Schedule` | Whether a graded card is learning or in review, when it is due, and the days of its first and last grade. A new card has none. FSRS's separate state for relearning counts as learning |
+| `DeckSummary` | The three numbers, the cards studied today, and when the next cards come |
+| `Problem` | One reason why cards are not shown or heard in full, with its files and decks |
 | `Sibling` | Makes the [sibling key](phase-1/milestone-10-scheduling-architecture.md#siblings) of a card |
 | `StudyQueue` | Chooses the next card of one deck, and counts what is left |
 | `CardRenderer` | Fills a template and adds the [page defaults](ux-design.md#how-cards-look) for light or dark mode and text size. Returns the HTML, the sounds in order, and a list of anything unsupported. [Details](phase-1/milestone-09-showing-cards-architecture.md#the-renderer) |
@@ -111,6 +113,7 @@ In steps 2 and 3, skip a card if a **sibling** in any deck was already studied t
 | `ImportDeck` | Checks one or more files and returns one preview, then saves them once the user confirms |
 | `RemoveDeck` | Deletes the files of one or more decks on every device, all in one transaction. Their reviews stay in the log |
 | `StudySession` | For one deck: gives the next card, the three numbers, tomorrow's counts and the next due date. Says when the deck is done, or was deleted on another device. Records a grade, which is final |
+| `FindProblems` | Looks through all decks for missing media, clips that cannot be played and unsupported features. [Details](phase-1/milestone-11-studying-architecture.md#problems) |
 | `SyncWithFolder` | Exchanges entries and packages with the iCloud Drive folder |
 | `ChangeSetting` | Records a new daily limit, choice for other apps' sound, prompt template or word field. The reminder time is not one of these: each device keeps its own |
 | `BrowseLibrary` | Lists decks with their three numbers, the totals for all decks, and the next day with cards. Sorts decks by the numbers in the name, then by the name, because sorting as text would put `unit-31` before `unit11` |

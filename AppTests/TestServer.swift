@@ -24,7 +24,15 @@ final class TestServer: @unchecked Sendable {
             }
         }
         listener.start(queue: .global())
-        while listener.state != .ready { try await Task.sleep(for: .milliseconds(10)) }
+        for _ in 0..<500 {
+            switch listener.state {
+            case .ready: return
+            case .failed(let error): throw error
+            case .cancelled: throw CancellationError()
+            default: try await Task.sleep(for: .milliseconds(10))
+            }
+        }
+        throw URLError(.timedOut)
     }
 
     deinit { listener.cancel() }

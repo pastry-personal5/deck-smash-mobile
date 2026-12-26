@@ -69,6 +69,94 @@ enum Words {
         return warning.lines.isEmpty ? nil : warning
     }
 
+    // MARK: Next cards
+
+    static func doneLines(for summary: DeckSummary, at now: Moment = .now) -> [String] {
+        ["\(count(summary.studied, "card")) studied"] + nextCards(summary, at: now)
+    }
+
+    static func readyLines(for summary: DeckSummary, at now: Moment = .now) -> [String] {
+        ["This deck is done for today."] + nextCards(summary, at: now)
+    }
+
+    private static func nextCards(_ summary: DeckSummary, at now: Moment) -> [String] {
+        var lines: [String] = []
+        switch summary.nextCards {
+        case .tomorrow(let due, let new):
+            let parts = [
+                due > 0 ? "\(due.formatted()) due" : nil,
+                new > 0 ? "up to \(new.formatted()) new" : nil,
+            ]
+            lines.append("Tomorrow: " + parts.compactMap(\.self).joined(separator: " and "))
+        case .later(let day): lines.append("Next cards: \(date(day, from: StudyDay(now)))")
+        case nil: break
+        }
+        switch summary.newCards {
+        case .available: break
+        case .usedUp(1): lines.append("Today's new card is used up.")
+        case .usedUp(let limit):
+            lines.append("Today's \(limit.formatted()) new cards are used up.")
+        case .off:
+            lines.append("New cards are off. Turn them on in Settings, under New Cards.")
+        }
+        return lines
+    }
+
+    /// A study day has no time zone, so it is written as the UTC day with the same number.
+    private static func date(_ day: StudyDay, from today: StudyDay) -> String {
+        var style = Date.FormatStyle(timeZone: .gmt)
+            .weekday(.abbreviated).day().month(.abbreviated)
+        if day.number - today.number >= 365 { style = style.year() }
+        return Date(timeIntervalSince1970: Double(day.number) * 86_400).formatted(style)
+    }
+
+    // MARK: Problems
+
+    struct ProblemText: Equatable {
+        let title, advice: String
+    }
+
+    static func problem(_ problem: Problem) -> ProblemText {
+        let cards = count(problem.cards, "card")
+        let files = problem.files.count
+        let them = files == 1 ? "it" : "them"
+        switch problem.kind {
+        case .missingFile:
+            let effect =
+                problem.cards == 0
+                ? "\(files == 1 ? "Its" : "Their") cards are missing too."
+                : "\(cards) without images and sound."
+            return ProblemText(
+                title: "\(count(files, "deck file")) missing",
+                advice: "\(effect) Import \(them) again.")
+        case .unplayableClips:
+            let formats = Set(problem.files.map { ($0 as NSString).pathExtension.lowercased() })
+                .subtracting([""]).sorted().map { ".\($0)" }
+            let list = formats.isEmpty ? "" : " (\(formats.joined(separator: ", ")))"
+            return ProblemText(
+                title: "\(count(files, "clip")) cannot be played\(list)",
+                advice: "\(cards) affected. In Anki, replace \(them) with MP3, then import the "
+                    + "deck again.")
+        case .missingClips, .missingImages:
+            let word = problem.kind == .missingClips ? "clip" : "image"
+            return ProblemText(
+                title: "\(count(files, word)) missing",
+                advice: "\(cards) affected. The deck file does not hold \(them). In Anki, add "
+                    + "\(them), then import the deck again.")
+        case .webImages:
+            return ProblemText(
+                title: "\(count(files, "image")) on the web",
+                advice: "\(cards) affected. Cards cannot use the internet. In Anki, add "
+                    + "\(them) to the deck, then import it again.")
+        case .feature(let feature):
+            let name = plural(feature)
+            return ProblemText(
+                title: name.prefix(1).uppercased() + name.dropFirst(),
+                advice: "\(cards) affected. Deck Smash cannot show this. The rest of each card is "
+                    + "shown.")
+        }
+    }
+
     private static func singular(_ feature: CardFeature) -> String { names[feature]?.one ?? "" }
     private static func plural(_ feature: CardFeature) -> String { names[feature]?.many ?? "" }
 

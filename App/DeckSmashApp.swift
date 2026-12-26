@@ -30,6 +30,9 @@ extension Services {
         return Services(
             browse: BrowseLibrary(store: store),
             importDeck: ImportDeck(store: store, library: library, journal: journal),
-            study: { StudySession(deck: $0, store: store, library: library) })
+            problems: FindProblems(store: store, library: library),
+            study: {
+                StudySession(deck: $0, store: store, library: library, journal: journal)
+            })
     }
 }

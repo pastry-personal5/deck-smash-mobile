@@ -7,6 +7,7 @@ import Observation
 struct Services: Sendable {
     let browse: BrowseLibrary
     let importDeck: ImportDeck
+    let problems: FindProblems
     let study: @Sendable (_ deck: String) -> StudySession
 }
 
@@ -33,12 +34,18 @@ final class AppModel {
         case failed(StartupProblem)
     }
 
-    enum Screen { case home, importing, study }
+    enum Screen { case home, importing, problems, study }
 
     private(set) var state = State.starting
     private(set) var decks: [BrowseLibrary.Entry] = []
-    /// Leaving Study closes the card.
-    var screen = Screen.home { didSet { if screen != .study { study = nil } } }
+    /// Going Home closes the card. After the last one, so does any other screen.
+    var screen = Screen.home {
+        didSet { if screen == .home || (screen != .study && !hasOpenCard) { study = nil } }
+    }
+    /// The Ready screen, over Home.
+    var ready: ReadyModel?
+    /// Nothing until the decks were checked for the first time.
+    private(set) var problems: [Problem]?
     private(set) var study: StudyModel?
     let imports = ImportModel()
 
@@ -56,6 +63,8 @@ final class AppModel {
         self.startFresh = startFresh
         imports.onSaved = { [weak self] in
             await self?.loadDecks()
+            // Its numbers are old now.
+            self?.ready = nil
             self?.screen = .home
         }
     }
@@ -71,12 +80,33 @@ final class AppModel {
         }
     }
 
-    func open(_ deck: Deck) {
+    var hasOpenCard: Bool { study.map { $0.done == nil } ?? false }
+
+    func open(_ entry: BrowseLibrary.Entry) {
         guard let services else { return }
-        study = StudyModel(
-            session: services.study(deck.name),
+        ready = ReadyModel(
+            entry, session: services.study(entry.deck.name),
             onFailure: { [weak self] in self?.fail($0) })
+    }
+
+    func studyNow() {
+        guard let ready else { return }
+        study = StudyModel(
+            session: ready.session, onFailure: { [weak self] in self?.fail($0) })
         screen = .study
+        self.ready = nil
+    }
+
+    func checkForProblems() async {
+        guard let services else { return }
+        CardSound.mixWithOthers()
+        do {
+            problems = try await services.problems.problems(canPlay: CardSound.canPlay)
+        } catch is CancellationError {
+            // The user left the screen.
+        } catch {
+            fail(error)
+        }
     }
 
     /// Puts the damaged data aside and starts with an empty app.
@@ -110,6 +140,8 @@ final class AppModel {
         services = nil
         loads += 1
         imports.importDeck = nil
+        problems = nil
+        ready = nil
         screen = .home
         state = .failed(StartupProblem(error))
     }

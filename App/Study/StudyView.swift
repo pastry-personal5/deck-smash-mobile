@@ -4,7 +4,7 @@ import WebKit
 
 /// One card after another: the question, then its answer. The done screen follows the last one.
 struct StudyView: View {
-    let model: StudyModel
+    @Bindable var model: StudyModel
     let goHome: () -> Void
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.scenePhase) private var scenePhase
@@ -18,8 +18,8 @@ struct StudyView: View {
 
     var body: some View {
         Group {
-            if model.isDone {
-                DoneView(cards: model.cardsShown, goHome: goHome)
+            if let summary = model.done {
+                DoneView(summary: summary, goHome: goHome)
             } else {
                 card
             }
@@ -29,6 +29,14 @@ struct StudyView: View {
         // it would load the card again, which scrolls it back and closes its hints.
         .onChange(of: scenePhase == .background ? nil : look, initial: true) { _, look in
             if let look { model.look = look }
+        }
+        .onChange(of: scenePhase != .background, initial: true) { model.isOnScreen = $1 }
+        .onDisappear { model.isOnScreen = false }
+        .alert("Your grade was not saved.", isPresented: $model.hasGradeFailed) {
+        } message: {
+            Text(
+                "Deck Smash could not save to \(Words.thisDevice). Free some space, then grade "
+                    + "the card again.")
         }
         .task {
             model.openLink = { openURL($0) }
@@ -56,35 +64,41 @@ struct StudyView: View {
                         // A long card scrolls behind them.
                         .background(.background, in: .capsule)
                 }
-                StudyButton(title: model.kind == .question ? "Show Answer" : "Next Card") {
-                    if model.kind == .question {
-                        model.showAnswer()
-                    } else {
-                        Task { await model.next() }
-                    }
+                if model.kind == .question {
+                    StudyButton(title: "Show Answer") { model.showAnswer() }
+                } else {
+                    GradeButtons { grade in Task { await model.grade(grade) } }
                 }
-                .disabled(model.side == nil)
             }
+            .disabled(model.side == nil)
+            .padding(.horizontal)
+            .padding(.bottom, 8)
         }
     }
 }
 
 private struct DoneView: View {
-    let cards: Int
+    let summary: DeckSummary
     let goHome: () -> Void
     @State private var isReady = false
 
     var body: some View {
-        ContentUnavailableView {
-            Text("This deck is done")
-        } description: {
-            Text("\(Words.count(cards, "card")) shown")
+        ScrollView {
+            ContentUnavailableView {
+                Text("This deck is done for today")
+            } description: {
+                Text(Words.doneLines(for: summary).joined(separator: "\n"))
+            }
         }
+        // In the middle, unless large text needs more than the screen.
+        .defaultScrollAnchor(.center, for: .alignment)
         .safeAreaInset(edge: .bottom) {
             StudyButton(title: "Go Back Home") { if isReady { goHome() } }
+                .padding(.horizontal)
+                .padding(.bottom, 8)
         }
         .task {
-            // It sits where Next Card was, so a double tap would skip this screen.
+            // It sits where the grades were, so a double tap would skip this screen.
             try? await Task.sleep(for: .seconds(0.3))
             isReady = true
         }
@@ -109,7 +123,25 @@ private struct CardView: View {
     }
 }
 
-private struct StudyButton: View {
+/// In two rows at the accessibility sizes, where four names do not fit beside each other.
+private struct GradeButtons: View {
+    let grade: (Grade) -> Void
+    @Environment(\.dynamicTypeSize) private var textSize
+
+    var body: some View {
+        let columns = Array(
+            repeating: GridItem(spacing: 8), count: textSize.isAccessibilitySize ? 2 : 4)
+        LazyVGrid(columns: columns, spacing: 8) {
+            StudyButton(title: "Again") { grade(.again) }
+            StudyButton(title: "Hard") { grade(.hard) }
+            StudyButton(title: "Good") { grade(.good) }
+            StudyButton(title: "Easy") { grade(.easy) }
+        }
+    }
+}
+
+/// A large button at the bottom of the screen.
+struct StudyButton: View {
     let title: String
     let action: () -> Void
 
@@ -117,11 +149,11 @@ private struct StudyButton: View {
         Button(action: action) {
             Text(title)
                 .font(.headline)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
                 .frame(maxWidth: .infinity, minHeight: 44)
         }
         .buttonStyle(.glassProminent)
-        .padding(.horizontal)
-        .padding(.bottom, 8)
     }
 }
 

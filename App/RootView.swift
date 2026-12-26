@@ -24,6 +24,10 @@ struct MainView: View {
     @State private var isMenuOpen = false
     @Environment(\.scenePhase) private var scenePhase
 
+    private var isReadyOpen: Binding<Bool> {
+        Binding(get: { model.ready != nil }, set: { if !$0 { model.ready = nil } })
+    }
+
     var body: some View {
         ZStack {
             NavigationStack {
@@ -37,8 +41,15 @@ struct MainView: View {
                         .task(id: scenePhase) {
                             if scenePhase == .active { await model.loadDecks() }
                         }
+                        .navigationDestination(isPresented: isReadyOpen) {
+                            if let ready = model.ready {
+                                ReadyView(model: ready) { model.studyNow() }
+                            }
+                        }
                     case .importing:
                         ImportView { model.imports.open($0) }
+                    case .problems:
+                        ProblemsView(problems: model.problems) { await model.checkForProblems() }
                     case .study:
                         if let study = model.study {
                             StudyView(model: study) { model.screen = .home }
@@ -59,16 +70,16 @@ struct MainView: View {
             // Beside the scrolling of a list, and only from the left edge.
             .simultaneousGesture(
                 DragGesture(minimumDistance: 20, coordinateSpace: .global).onEnded {
-                    if $0.startLocation.x < 30, $0.isSwipe, $0.translation.width > 0 {
-                        isMenuOpen = true
-                    }
+                    // On Ready, this swipe goes back.
+                    let isFromLeft = $0.startLocation.x < 30 && $0.translation.width > 0
+                    if model.ready == nil, isFromLeft, $0.isSwipe { isMenuOpen = true }
                 }
             )
             .accessibilityHidden(isMenuOpen)
             .blur(radius: isMenuOpen ? 3 : 0)
 
             if isMenuOpen {
-                SideMenu(screen: model.screen) { screen in
+                SideMenu(screen: model.screen, hasOpenCard: model.hasOpenCard) { screen in
                     if let screen { model.screen = screen }
                     isMenuOpen = false
                 }
@@ -76,6 +87,7 @@ struct MainView: View {
             }
         }
         .animation(.snappy, value: isMenuOpen)
+        .onChange(of: isMenuOpen) { model.study?.isMenuOpen = isMenuOpen }
         .fullScreenCover(isPresented: .constant(model.imports.isOpen)) {
             ImportPreviewView(model: model.imports)
         }

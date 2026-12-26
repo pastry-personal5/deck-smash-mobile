@@ -4,14 +4,14 @@ import SwiftUI
 
 struct HomeView: View {
     let decks: [BrowseLibrary.Entry]
-    let open: (Deck) -> Void
+    let open: (BrowseLibrary.Entry) -> Void
     let importDecks: () -> Void
     @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
         List(decks, id: \.deck.name) { entry in
             Button {
-                open(entry.deck)
+                open(entry)
             } label: {
                 DeckRow(entry: entry)
             }

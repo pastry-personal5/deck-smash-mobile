@@ -121,7 +121,7 @@ Under the choice, one line says what follows:
 
 ## Ready
 
-When the deck has nothing left, above the dimmed Study Now button:
+When the deck has nothing left, below the numbers, with Study Now dimmed:
 
 > This deck is done for today. Tomorrow: *8* due and up to *20* new.
 
@@ -136,14 +136,14 @@ One line on Ready and on the done screen says when this deck has cards again.
 | Due and new cards tomorrow | Tomorrow: *8* due and up to *20* new |
 | Only due cards tomorrow | Tomorrow: *8* due |
 | Only new cards tomorrow | Tomorrow: up to *20* new |
-| Nothing tomorrow | Next cards: *Fri 1 Jan* |
+| Nothing tomorrow | Next cards: *Fri 1 Jan*, with the year if it is 12 months or more away |
 | Nothing at all, because only new cards are left and the daily limit is 0 | None, only the line below |
 
 If the deck still has new cards, a second line can follow:
 
 | When | Text |
 |---|---|
-| The daily limit is used up | Today's *20* new cards are used up. |
+| The daily limit is used up | Today's *20* new cards are used up. With a limit of 1: Today's new card is used up. |
 | The daily limit is 0 | New cards are off. Turn them on in Settings, under New Cards. |
 
 ## Study
@@ -185,13 +185,7 @@ The same names are used in the import preview and in the card warning.
 > Tomorrow: *8* due and up to *20* new
 > [Go Back Home]
 
-Until P1-M11, nothing is recorded, so it says:
-
-> **This deck is done**
-> *13* cards shown
-> [Go Back Home]
-
-From P1-M11, the last line of text is the [next cards](#next-cards) line. On iPad, beside the list, there is no button.
+The last line of text is the [next cards](#next-cards) line. On iPad, beside the list, there is no button.
 
 **The deck was deleted on another device** (the deleted screen, during study or on Ready)
 
@@ -200,6 +194,24 @@ From P1-M11, the last line of text is the [next cards](#next-cards) line. On iPa
 > [Go Back Home]
 
 On iPad, beside the list, there is no button.
+
+## Problems
+
+| Problem | Title | Below it |
+|---|---|---|
+| The deck file is not on this device | *1* deck file missing | *71* cards without images and sound. Import it again. |
+| The same, and its cards are [hidden](../architecture/data-and-sync.md) until the file is back | *1* deck file missing | Its cards are missing too. Import it again. |
+| iOS cannot play a clip | *12* clips cannot be played (*.opus*) | *24* cards affected. In Anki, replace them with MP3, then import the deck again. |
+| The deck file does not hold a clip or image | *2* clips missing, *1* image missing | *2* cards affected. The deck file does not hold them. In Anki, add them, then import the deck again. |
+| An image has a web address | *1* image on the web | *2* cards affected. Cards cannot use the internet. In Anki, add it to the deck, then import it again. |
+| An [unsupported feature](#unsupported-features) | *Typed answers* | *32* cards affected. Deck Smash cannot show this. The rest of each card is shown. |
+
+Under an open entry: "In these decks" and "Files", each with its names.
+
+| When | Text |
+|---|---|
+| The first check is running | Checking your decks… |
+| Nothing found | **No problems.** Everything in your decks can be shown and played. |
 
 ## Manage Decks
 

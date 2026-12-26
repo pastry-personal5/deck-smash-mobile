@@ -86,6 +86,27 @@ struct LabelledNumbers: View {
     }
 }
 
+/// The numbers of one deck on a screen of its own.
+struct NumbersTable: View {
+    let numbers: StudyNumbers
+
+    var body: some View {
+        Grid(alignment: .leading, horizontalSpacing: 24, verticalSpacing: 8) {
+            ForEach(numbers.parts) { part in
+                GridRow {
+                    Text("\(part.name):")
+                    Text(part.value, format: .number)
+                        .fontWeight(part.value == 0 ? .regular : .semibold)
+                        .monospacedDigit()
+                        .gridColumnAlignment(.trailing)
+                }
+                .foregroundStyle(part.colour)
+            }
+        }
+        .font(.title3)
+    }
+}
+
 /// `20 + 0 + 33`
 struct NumbersSum: View {
     let numbers: StudyNumbers

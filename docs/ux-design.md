@@ -7,7 +7,7 @@ What each screen of Deck Smash shows and does, on iPhone and iPad. Written 2026-
 ## Overview
 
 - **Home is the list of decks.** Tapping a deck opens its Ready screen, where Study Now starts it.
-- **A side menu leads everywhere else:** Today, Manage Decks, Import and Settings.
+- **A side menu leads everywhere else:** Today, Manage Decks, Import, Problems and Settings.
 - **Made for studying on the move with one hand.** Study Now, Show Answer and the grades are large and sit at the bottom of the screen.
 - **One design for both devices.** On iPad, Home is a list beside the card.
 - **Standard iOS look**, with one picture of our own, on the Menu button. The app is in English only.
@@ -26,6 +26,7 @@ flowchart LR
     Menu --> Today
     Menu --> Decks["Manage Decks"]
     Menu --> Import
+    Menu --> Problems
     Menu --> Settings
     Menu -->|while a card is open| Study
     Decks -->|tap a deck| Details["Deck Details"]
@@ -39,7 +40,7 @@ flowchart LR
 
 | Button | Where |
 |---|---|
-| **Menu button** | Home, Study, Today, Manage Decks, Import and Settings. Home is two taps away from each |
+| **Menu button** | Home, Study, Today, Manage Decks, Import, Problems and Settings. Home is two taps away from each |
 | **Back** | Ready, Deck Details and the five Settings screens |
 | **Cancel** | The import preview, and Manage Decks while decks are being selected |
 
@@ -102,9 +103,9 @@ The same three numbers appear on Home, Ready, Study and Today, always with these
 | Study                                |
 |                                      |
 |                                      |
-|                             +------+ |
-|                             |[gear]| |
-|                             +------+ |
+|                    +------+ +------+ |
+|                    | [!]  | |[gear]| |
+|                    +------+ +------+ |
 +--------------------------------------+
 ```
 
@@ -114,6 +115,7 @@ The same three numbers appear on Home, Ready, Study and Today, always with these
 | **Side menu** | Slides in from the left and lies over the whole screen, at full width and height. The screen behind stays where it is |
 | **Close button** | An X in the place of the Menu button, so one spot opens and closes the menu |
 | **Background** | The system background colour at 70%, so 30% of the screen behind shows through, slightly blurred. The owner found 80% with a strong blur not see-through enough. In the worst case, a black area behind it in light mode or a white one in dark mode, the text still has a contrast of 8 to 1. Solid when iOS's Reduce Transparency is on |
+| **Problems button** | A warning triangle to the left of the Settings button. Opens [Problems](#problems) |
 | **Settings button** | A gear floating over the menu at its bottom right, within thumb reach |
 
 - **Each item has the name of the screen it opens.** The current screen is highlighted. On iPad, Ready counts as Home.
@@ -146,7 +148,7 @@ The step between choosing a deck and studying it.
 - **Back goes Home.** So does swiping in from the left edge.
 - **The deck name is large**, at the top, and shown in full on as many lines as it needs.
 - **Study Now** is a large button across the bottom. It opens the first card, and only then does sound start.
-- **When all three numbers are 0**, Study Now is dimmed, and a line above it says [when the next cards come](ux/messages.md#next-cards).
+- **When all three numbers are 0**, Study Now is dimmed, and a line below the numbers says [when the next cards come](ux/messages.md#next-cards).
 
 ## Study
 
@@ -192,6 +194,7 @@ A button at the top right that opens a menu of the user's [prompt templates](res
 ### Sound
 
 - Sound starts by itself when the question appears and again when the answer appears, unless the deck turns autoplay off.
+- A clip that iOS cannot play is skipped. [Problems](#problems) names it.
 - It plays **even when the iPhone is on silent**, also through the speaker.
 - The next step always stops it: showing the answer, grading, opening the side menu, or leaving the card.
 - **The play buttons inside the card are the only sound controls.** Each plays its own clip, and stops any other clip of the card.
@@ -219,11 +222,11 @@ A button at the top right that opens a menu of the user's [prompt templates](res
 - **Stop at any time.** Every grade is saved when it is given. There is no fixed length.
 - **Study never waits.** When only Learning cards are left, they come at once, even if their minutes are not over. The last card can therefore appear twice in a row.
 - **Study stays in the chosen deck.** To leave it, open the side menu and choose Home, where the numbers are up to date.
-- **Other screens do not end study.** After Today, Manage Decks, Import or Settings, the Study item in the side menu leads back to the card.
+- **Other screens do not end study.** After Today, Manage Decks, Import, Problems or Settings, the Study item in the side menu leads back to the card.
 - **Coming back to the app shows the same card** on the same side. If iOS closed the app in the meantime, it opens on Home.
 - **Sync never changes the card on screen.** New information counts from the next card. If the deck was deleted on another device, the [deleted screen](#deleted-on-another-device) follows this card.
 
-When the deck has nothing left, the done screen appears. Until P1-M11 it has an [early form](phase-1/milestone-09-showing-cards-overview.md#decided-by-the-owner):
+When the deck has nothing left, the done screen appears:
 
 ```text
 +--------------------------------------+
@@ -240,7 +243,7 @@ When the deck has nothing left, the done screen appears. Until P1-M11 it has an 
 
 - **The app never goes Home by itself** after the last card. Go Back Home waits 0.3 seconds, because it sits where the last button was.
 - **Cards studied** counts every card of this deck graded today, once each.
-- **If nothing comes tomorrow**, the screen names the next due date instead: "Next cards: Fri 1 Jan".
+- **If nothing comes tomorrow**, the screen names the next due date instead: "Next cards: Fri 1 Jan". The year follows if it is 12 months or more away.
 - **A new study day starts at 04:00**, also while the app is open.
 
 ### Deleted on another device
@@ -402,6 +405,28 @@ Import                                   Import preview
 - **Same names, colours and order as on Ready.**
 - **The last line** also says when sync is working, waiting or stopped.
 
+## Problems
+
+```text
++--------------------------------------+
+| [menu]  Problems                     |
+|                                      |
+| 12 clips cannot be played (.opus)  v |
+|   24 cards affected. In Anki,        |
+|   replace them with MP3, then        |
+|   import the deck again.             |
+|                                      |
+| 1 image missing                    v |
+|   2 cards affected. ...              |
++--------------------------------------+
+```
+
+- **One entry for each reason**, over all decks. A clip that several cards or both directions use counts once.
+- **Each entry says what to do.** Tapping it shows the decks and the files.
+- **A missing deck file is one problem**, not one for each of its clips and images.
+- **What can be listed:** missing deck files, clips that cannot be played, missing clips and images, images on the web, and [unsupported features](ux/messages.md#unsupported-features) except scripts. The [exact texts](ux/messages.md#problems) are in Messages.
+- **The decks are checked each time the screen opens.** The last result stays on screen meanwhile. An entry disappears when its cause does.
+
 ## Settings
 
 Settings is a short list. Each row shows its current value and opens a screen of its own.
@@ -510,7 +535,8 @@ The owner's 20 decks set no colours at all and a fixed text size of 20 pixels. T
 | The Menu button on Study | A Back button | Leaving a deck takes two taps instead of one | Owner |
 | No Study button on Home | A button that studies everything | None beyond the first row | Owner |
 | Home is only the deck list, with a side menu for the rest | Today's counts on Home, and tabs or icons for the rest | iOS has no ready-made side menu for iPhone, so we build it. The total for today is two taps away | Owner |
-| Today as an item in the side menu, and only Settings in its corner | An Info icon beside the gear | None found | Owner |
+| Today as an item in the side menu, not an icon | An Info icon beside the gear | None found | Owner |
+| A Problems button beside the gear | Saying nothing about clips that cannot be played | One more icon in the menu | Owner |
 | A Study item in the side menu while a card is open | Going back through Home, the deck and Study Now | The menu gains an item that comes and goes | Owner |
 | A table on Home, with New, Learning and Due in colour | Numbers in two rows without headings | None found | Owner |
 | The table on Home at every ordinary text size, with bold numbers in narrow columns | Numbers below the name from `xxLarge` on, as before 2026-12-26 | The columns stop growing at `xLarge` | Owner |

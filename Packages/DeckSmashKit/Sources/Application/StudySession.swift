@@ -1,35 +1,34 @@
 import Domain
 import Foundation
 
-/// Gives the next card of one deck. For now it records nothing: until there are grades, asking for
-/// the next card counts as Easy for the one before, in this session only.
+/// One deck being studied: gives its next card, and records the grade.
 public actor StudySession {
     private let store: any Store
     private let library: any PackageLibrary
+    private let journal: Journal
     private let deck: String
+    /// The card that waits for its grade.
     private var open: DeckCard?
-    /// The schedules that Easy gave.
-    private var passed: [CardID: Schedule] = [:]
     /// Cards of one deck can come from several files.
     private var media: [String: PackageMedia] = [:]
 
-    public init(deck: String, store: any Store, library: any PackageLibrary) {
+    public init(
+        deck: String, store: any Store, library: any PackageLibrary, journal: Journal
+    ) {
         self.deck = deck
         self.store = store
         self.library = library
+        self.journal = journal
     }
 
     /// Nothing when the deck is done for today.
     public func next(at now: Moment) throws -> StudyCard? {
-        if let card = open {
-            let today = StudyDay(now)
-            passed[card.id] = Schedule(
-                state: .review(due: today.advanced(by: 1)),
-                started: card.schedule?.started ?? today, studied: today)
+        try store.read { tables in
+            let queue = StudyQueue(
+                try tables.cards(in: deck), at: now,
+                newPerDay: LogState(try tables.changes()).settings.newCardsPerDay,
+                studied: try tables.studied(on: StudyDay.counted(at: now)))
             open = nil
-        }
-        return try store.read { tables in
-            let queue = try queue(tables, at: now)
             guard let card = queue.next, let (note, type) = try tables.note(of: card) else {
                 return nil
             }
@@ -38,25 +37,32 @@ public actor StudySession {
             open = card
             return StudyCard(
                 id: card.id, numbers: queue.numbers,
+                autoplay: try tables.decks().first { $0.name == deck }?.autoplay ?? true,
                 renderer: CardRenderer(note: note, type: type, card: card.id), media: media)
         }
     }
 
-    private func queue(_ tables: any StoreTables, at now: Moment) throws -> StudyQueue {
-        let days = StudyDay.counted(at: now)
-        var studied = try tables.studied(on: days)
-        // The store does not know the passed cards.
-        let cards = try tables.cards(in: deck).map { card in
-            guard let schedule = passed[card.id] else { return card }
-            if card.schedule == nil, days.contains(schedule.started) { studied.started += 1 }
-            if days.contains(schedule.studied) { studied.siblings.insert(card.sibling) }
-            var card = card
-            card.schedule = schedule
-            return card
+    /// Grades the open card, once. If this throws, the card is still open.
+    public func grade(_ grade: Grade, at now: Moment) async throws {
+        guard let card = open else { return }
+        // Before waiting, so that a second grade finds no card.
+        open = nil
+        do {
+            try await journal.record([.review(card.id, grade)], at: now)
+        } catch {
+            open = card
+            throw error
         }
-        return StudyQueue(
-            cards, at: now, newPerDay: LogState(try tables.changes()).settings.newCardsPerDay,
-            studied: studied)
+    }
+
+    public func summary(at now: Moment) throws -> DeckSummary {
+        try store.read { tables in
+            DeckSummary(
+                try tables.cards(in: deck), at: now,
+                newPerDay: LogState(try tables.changes()).settings.newCardsPerDay,
+                studiedToday: try tables.studied(on: StudyDay.counted(at: now)),
+                studiedTomorrow: try tables.studied(on: StudyDay.counted(at: now.nextDay)))
+        }
     }
 }
 
@@ -75,14 +81,18 @@ public struct StudyCard: Sendable {
     public let id: CardID
     /// What the deck would give today, with this card.
     public let numbers: StudyNumbers
+    /// Whether the deck plays sound by itself.
+    public let autoplay: Bool
     public let media: PackageMedia
     private let renderer: CardRenderer
 
     init(
-        id: CardID, numbers: StudyNumbers, renderer: CardRenderer, media: PackageMedia
+        id: CardID, numbers: StudyNumbers, autoplay: Bool, renderer: CardRenderer,
+        media: PackageMedia
     ) {
         self.id = id
         self.numbers = numbers
+        self.autoplay = autoplay
         self.renderer = renderer
         self.media = media
     }

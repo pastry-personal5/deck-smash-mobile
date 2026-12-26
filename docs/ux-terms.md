@@ -25,6 +25,7 @@ The one name for each thing in Deck Smash. Used in the app, the [UX design](ux-d
 | **Deck Details** | One deck: its cards, file and Delete Deck | Deck info |
 | **Import** | Where deck files are chosen | Add, load |
 | **Import preview** | The second step of Import: what the files hold, before anything is saved | Import summary |
+| **Problems** | What in the decks cannot be shown or played | Errors, warnings, issues |
 | **Settings** | The list of New Cards, Sound, Reminder, Sync and About | Preferences, options |
 
 ## Parts of a screen
@@ -35,11 +36,11 @@ The one name for each thing in Deck Smash. Used in the app, the [UX design](ux-d
 | **Menu button** | The picture of three lines, the top one tilted, that opens the side menu | Hamburger |
 | **Close button** | The X that closes the side menu, in the place of the Menu button | Back |
 | **Back** | The arrow at the top left that returns to the screen before | Close |
+| **Problems button** | The warning triangle to the left of the Settings button | |
 | **Settings button** | The gear at the bottom right of the side menu | Corner strip |
 | **List** | On iPad, Home beside the card | Sidebar |
 | **Notice** | A message at the top of Home. It goes away when its cause does | Banner, warning |
 | **Alert** | An iOS alert. Only for deleting and for a failure to save | Popup, dialog |
-| **Next Card** | The button after an answer that shows the next card. Temporary: grades replace it in P1-M11 | Skip |
 | **Card warning** | The line above a card that says what is missing or not shown | Notice, error |
 
 ## Decks and cards

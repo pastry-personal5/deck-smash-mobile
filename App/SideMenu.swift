@@ -3,6 +3,7 @@ import SwiftUI
 /// Lies over the whole screen. Calls `close` with the chosen screen, or with nothing.
 struct SideMenu: View {
     let screen: AppModel.Screen
+    let hasOpenCard: Bool
     let close: (AppModel.Screen?) -> Void
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
@@ -35,20 +36,23 @@ struct SideMenu: View {
                     SideMenuItem(title: "Import", isCurrent: screen == .importing) {
                         close(.importing)
                     }
+                    // Last, so that the others never move.
+                    if hasOpenCard {
+                        SideMenuItem(title: "Study", isCurrent: screen == .study) { close(.study) }
+                    }
                 }
                 .padding()
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .overlay(alignment: .bottomTrailing) {
-            Button {
-            } label: {
-                Image(systemName: "gearshape").font(.title2).frame(width: 40, height: 40)
+            HStack(spacing: 12) {
+                CornerButton(title: "Problems", image: "exclamationmark.triangle") {
+                    close(.problems)
+                }
+                CornerButton(title: "Settings", image: "gearshape") {}
+                    .disabled(true)
             }
-            .buttonStyle(.glass)
-            .buttonBorderShape(.circle)
-            .accessibilityLabel("Settings")
-            .disabled(true)
             .padding()
         }
         // Not a material, because its strong blur hides the screen behind.
@@ -58,6 +62,21 @@ struct SideMenu: View {
             DragGesture(minimumDistance: 20).onEnded {
                 if $0.isSwipe, $0.translation.width < 0 { close(nil) }
             })
+    }
+}
+
+private struct CornerButton: View {
+    let title: LocalizedStringKey
+    let image: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: image).font(.title2).frame(width: 40, height: 40)
+        }
+        .buttonStyle(.glass)
+        .buttonBorderShape(.circle)
+        .accessibilityLabel(title)
     }
 }
 

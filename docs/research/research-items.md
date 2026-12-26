@@ -57,6 +57,7 @@ Decided 2026-12-25, except where another date is given.
 | Existing Anki progress | Not imported. Every card starts as new |
 | Which decks are studied | [One at a time](../ux-design.md#decisions), picked by the user. This replaces an earlier decision to always study all of them |
 | Undo | [None](../ux-design.md#decisions). A grade is final |
+| Problems screen | [Lists what cannot be shown or played](../ux-design.md#problems), each reason once. Decided 2026-12-26 |
 | Other apps' sound | [Four choices in Settings](../ux-design.md#sound). At first, music gets quieter and talk pauses during study |
 | Text size of answers | [A setting](../ux-design.md#settings), built in P1-M14. At first, 85% of the deck's size. Decided 2026-12-26 |
 | Light or dark mode | [A setting](../ux-design.md#settings) with Auto, Dark and Light, built in P1-M14. Decided 2026-12-26 |
