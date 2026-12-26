@@ -22,6 +22,7 @@ The package comes first and is finished without the app, because two libraries a
    - Grade some cards and leave the app at once. The grades reach the folder.
    - Restart the iPhone and sync again.
    - In Files, choose Remove Download for this install's log file, then grade a card and sync. The file on the Mac still has the earlier lines, and the new one.
+   - Choose Remove Download for a deck file too, turn on airplane mode, then sync. The sync must end and not hang: listing the folder may wait for downloads. If it hangs, look at `.immediatelyAvailableMetadataOnly` in `PickedFolder.files`, and check that the listing is still complete with it.
    - Move the folder to Recently Deleted, then put it back. See whether iOS lets the app notice.
    - Pick a folder under "On My iPhone". See whether the app can tell that it is not in iCloud Drive.
 9. **Finish:** the docs below, the README, and `make check`.

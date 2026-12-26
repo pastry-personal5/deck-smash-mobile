@@ -142,7 +142,7 @@ A version number says which app made the rebuildable tables. If it differs, they
 4. **Add unpublished entries** to this install's own log files, then mark them as published. The existing lines are kept exactly, and the file is replaced in one step.
 5. **Copy in packages** that are in use and missing on this device. Check each against its hash, then save its cards.
 6. **Copy out packages** that are in use and missing from the folder.
-7. **Delete removed packages** from the folder and this device, unless their replacement is still waiting.
+7. **Delete removed packages** from the folder and this device, unless their replacement is still waiting. Nothing is deleted from the folder while a log file is unread, because it can hold an entry that brings the package back.
 
 Reviews go out before the large packages, because iOS may stop the app soon after the user leaves it.
 

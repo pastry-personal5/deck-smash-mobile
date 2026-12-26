@@ -178,7 +178,8 @@ import Testing
             return await sync.sync(at: moment(9)).status
         }
         let status = await task.value
-        #expect(!status.didFail && status.lastSync == nil)
+        #expect(status.access == .open && !status.didFail && status.lastSync == nil)
+        #expect(device.control.listings.withLock { $0 } == 0)
         #expect(await device.syncNow().lastSync == 1_000)
         #expect(try folder.entries.count == 1)
     }

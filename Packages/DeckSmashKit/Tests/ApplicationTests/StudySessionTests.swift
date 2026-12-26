@@ -140,6 +140,19 @@ import Testing
         #expect(await left.value.clips.isEmpty)
     }
 
+    /// As when sync brings the file during study.
+    @Test func mediaReturnWithTheirFile() async throws {
+        let file = try await library.packages.open(sample)
+        try await save([file])
+        try FileManager.default.removeItem(at: library.file(for: file.hash))
+        let session = try await session("Sample::Words")
+        let before = try #require(try await session.next(at: moment(0)))
+        #expect(await before.media.data("사과 소리.mp3") == nil)
+        try library.packages.keep(file)
+        let after = try #require(try await session.next(at: moment(0)))
+        #expect(await after.media.data("사과 소리.mp3") == Data("clip:apple".utf8))
+    }
+
     private var sample: URL {
         URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appending(path: "InfrastructureTests/Decks/latest.apkg")

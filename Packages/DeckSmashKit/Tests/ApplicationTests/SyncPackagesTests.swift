@@ -145,6 +145,38 @@ import Testing
         #expect(try first.library.snapshot() == second.library.snapshot())
     }
 
+    /// The entry that brings the file back can be in a log file that is still on its way.
+    @Test func nothingIsDeletedBeforeEveryLogFileIsRead() async throws {
+        let (first, second) = try await devices()
+        let file = try await first.library.deckFile([Word(guid: "a")])
+        try await first.record(file.imported(), [file], at: 1)
+        await first.syncNow()
+        await second.syncNow()
+        try await first.record(.removePackage(hash: file.hash), at: 2)
+        try await second.record(file.imported(), [file], at: 3)
+        await second.syncNow()
+        let other = try second.id.uuidString
+        first.control.waiting.withLock { $0 = [other] }
+        #expect(await first.syncNow().waiting == 1)
+        #expect(try folder.paths.last == "packages/\(file.hash).apkg")
+        first.control.waiting.withLock { $0 = [] }
+        await first.syncNow()
+        #expect(try decks(first) == ["A"])
+    }
+
+    /// As after a backup was restored, which holds the cards but not the files.
+    @Test func replacedFileStaysWhileTheNewFileIsMissing() async throws {
+        let (first, _) = try await devices()
+        let old = try await first.library.deckFile([Word(guid: "a", text: "old")])
+        try await first.record(old.imported(), [old], at: 1)
+        await first.syncNow()
+        let new = try await first.library.deckFile([Word(guid: "a", modified: 2, text: "new")])
+        try await first.record(new.imported(), [new], at: 2)
+        try first.library.packages.delete(new.hash)
+        #expect(await first.syncNow().waiting == 1)
+        #expect(try folder.paths.last == "packages/\(old.hash).apkg")
+    }
+
     /// The rest works as in the real folder.
     private struct FullLibrary: PackageLibrary {
         let folder: PackageFolder

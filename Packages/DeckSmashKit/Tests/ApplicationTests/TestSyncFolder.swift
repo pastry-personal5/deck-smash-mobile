@@ -12,6 +12,8 @@ final class TestSyncFolder: SyncFolder {
         /// Files whose path contains one of these are not on this device.
         let waiting = Mutex<[String]>([])
         let downloads = Mutex<[String]>([])
+        /// How often the files were listed.
+        let listings = Mutex(0)
         /// How many more files can be read, written or deleted.
         let left = Mutex(Int.max)
     }
@@ -40,7 +42,9 @@ final class TestSyncFolder: SyncFolder {
     var newBookmark: Data? { folder.newBookmark }
 
     func files() throws -> [FolderFile] {
-        try folder.files().map {
+        let files = try folder.files()
+        control.listings.withLock { $0 += 1 }
+        return files.map {
             FolderFile(
                 path: $0.path, size: $0.size, modified: $0.modified, isHere: isHere($0.path))
         }

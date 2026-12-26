@@ -120,6 +120,28 @@ import Testing
                 .sorted() == ["log", "packages"])
     }
 
+    @Test func chosenFolderShowsBeforeItsFirstSyncEnds() async {
+        model.syncing.choose(folder.url)
+        for _ in 0..<1_000_000 where model.syncing.status.access == .notSetUp {
+            await Task.yield()
+        }
+        #expect(model.syncing.isWorking && model.notices.isEmpty)
+        #expect(model.syncing.status.folderName == folder.url.lastPathComponent)
+        await model.syncing.finish()
+    }
+
+    @Test func unreadableDatabaseKeepsTheFolder() async throws {
+        await choose(folder)
+        try sample.lock(true)
+        model.syncing.request()
+        await model.syncing.finish()
+        #expect(model.syncing.status.access == .open && model.syncing.status.didFail)
+        try sample.lock(false)
+        model.syncing.request()
+        await model.syncing.finish()
+        #expect(!model.syncing.status.didFail)
+    }
+
     @Test func asksAgainForWaitingFilesOnlyOnScreen() async throws {
         await choose(folder)
         try rename("Nothing")

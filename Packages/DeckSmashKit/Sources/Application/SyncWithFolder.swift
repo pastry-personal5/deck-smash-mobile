@@ -88,8 +88,8 @@ public struct SyncWithFolder: Sendable {
             let files: [FolderFile]
             do {
                 folder = try open(bookmark)
-                files = try folder.files()
-            } catch {
+                files = try await list(folder)
+            } catch  where !Task.isCancelled {
                 status.access = .stopped
                 return Outcome(status: status, hasChanges: false)
             }
@@ -112,7 +112,8 @@ public struct SyncWithFolder: Sendable {
                         as: install.id, to: folder, logs: logs, unread: unread, status: &status)
                 }
                 try await exchangePackages(
-                    files, with: folder, status: &status, hasChanges: &hasChanges)
+                    files, with: folder, isLogRead: unread.isEmpty, status: &status,
+                    hasChanges: &hasChanges)
             } onCancel: {
                 folder.cancel()
             }
@@ -129,6 +130,15 @@ public struct SyncWithFolder: Sendable {
         status.needsNewerApp =
             (try? store.read { try $0.needNewerApp() }) ?? status.needsNewerApp
         return Outcome(status: status, hasChanges: hasChanges)
+    }
+
+    /// Listing can wait for iCloud too, so cancelling must end it.
+    private func list(_ folder: any SyncFolder) async throws -> [FolderFile] {
+        try await withTaskCancellationHandler {
+            try folder.files()
+        } onCancel: {
+            folder.cancel()
+        }
     }
 
     // MARK: Log entries
@@ -217,8 +227,8 @@ public struct SyncWithFolder: Sendable {
     // MARK: Deck files
 
     private func exchangePackages(
-        _ files: [FolderFile], with folder: any SyncFolder, status: inout SyncStatus,
-        hasChanges: inout Bool
+        _ files: [FolderFile], with folder: any SyncFolder, isLogRead: Bool,
+        status: inout SyncStatus, hasChanges: inout Bool
     ) async throws {
         let inFolder = Dictionary(
             files.compactMap { file in file.hash.map { ($0, file) } }
@@ -257,8 +267,10 @@ public struct SyncWithFolder: Sendable {
                 library.url(of: package.hash), as: "packages/\(package.hash).apkg")
         }
 
+        // An unread log file can hold an entry that brings a removed file back.
+        guard isLogRead else { return }
         // Last, so that a replacement is in the folder before the old file goes.
-        let unneeded = present.state.unneeded(withCards: present.withCards)
+        let unneeded = present.state.unneeded(withCards: present.complete)
         for file in files {
             guard let hash = file.hash, unneeded.contains(hash) else { continue }
             try Task.checkCancellation()
@@ -268,7 +280,6 @@ public struct SyncWithFolder: Sendable {
 
     private struct Present {
         let state: LogState
-        let withCards: Set<String>
         /// With their cards and their file.
         let complete: Set<String>
     }
@@ -276,10 +287,9 @@ public struct SyncWithFolder: Sendable {
     private func present() throws -> Present {
         let kept = try library.kept()
         return try store.read { tables in
-            let withCards = try tables.packagesWithCards()
-            return Present(
-                state: LogState(try tables.changes()), withCards: withCards,
-                complete: withCards.intersection(kept))
+            Present(
+                state: LogState(try tables.changes()),
+                complete: try tables.packagesWithCards().intersection(kept))
         }
     }
 }

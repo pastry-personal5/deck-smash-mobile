@@ -55,7 +55,7 @@ Proposed in this plan, and accepted when the owner had it carried out on 2026-12
 - [x] Every line of the [Sync screen](../ux/messages.md#sync-and-settings) and every Home notice in scope has a test for when it appears (`SyncModelTests`).
 - [x] Settings, Sync and the Home notices were reviewed in the simulator in light mode, dark mode and at the largest text size. See [Reviewed in the simulator](#reviewed-in-the-simulator).
 - [ ] On the owner's iPhone with a folder in iCloud Drive: the first sync, a sync after leaving the app during study, and access after a restart all work.
-- [x] `make check SIMULATOR='iPhone 17'` passed with 224 package tests and 50 app tests, and the affected docs are up to date.
+- [x] `make check SIMULATOR='iPhone 17'` passed with 227 package tests and 52 app tests, and the affected docs are up to date.
 
 ## Reviewed in the simulator
 

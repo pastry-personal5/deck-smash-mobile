@@ -77,9 +77,9 @@ The numbers are those of the [sync steps](../architecture/data-and-sync.md#sync-
 - **Reading (3):** all changed log files are merged at once, because each merge with an import makes all decks again. Size and date are taken inside the coordinated read, so a later change is noticed.
 - **Writing (4):** reads the month's file, adds the unpublished lines, and replaces the file in one step. The entries are marked as published afterwards. If the app stops in between, the next sync finds them in the file and marks them.
 - **Copying in (5):** `PackageLibrary.open` checks the file as an import does. A hash that differs from the name counts as damaged and is never kept. One bad file does not stop the others, but the sync then counts as not finished.
-- **Deleting (7):** only after every file was copied out. A file without any import entry stays, because its entry may still be on its way.
+- **Deleting (7):** only after every log file was read and every deck file was copied out. A replaced file also stays until the file of its replacement is on this device, not only its cards. A file without any import entry stays, because its entry may still be on its way.
 - **While sync is running,** another request sets a mark, and sync runs once more at the end. `SyncModel` does this. `SyncWithFolder` is a plain value, because an actor would not ensure it: other calls can enter at each `await`.
-- **Cancelling** is checked between files, and also ends a coordinated read or write that is waiting.
+- **Cancelling** is checked between files, and also ends a coordinated listing, read or write that is waiting.
 
 **After the user picks a folder**, one transaction saves the bookmark, marks all entries as unpublished, empties `log_file` and notes that the folder was not read yet. Step 4 waits until one sync has read every log file.
 

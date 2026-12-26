@@ -86,6 +86,8 @@ final class SyncModel {
                 status.didFail = true
                 return
             }
+            // The first sync can take long, and Home would ask for a folder until it ends.
+            if let new = try? await sync.status(), self.sync != nil { status = new }
         }
         let task = Task { await sync.sync(at: .now) }
         current = task
@@ -93,6 +95,11 @@ final class SyncModel {
         current = nil
         // Stopped meanwhile.
         guard self.sync != nil else { return }
+        // The database could not be read. The folder is still set up, so the next sync tries again.
+        guard outcome.status.access != .notSetUp else {
+            status.didFail = true
+            return
+        }
         status = outcome.status
         if outcome.hasChanges { await onChanges() }
     }

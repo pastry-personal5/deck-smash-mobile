@@ -32,8 +32,10 @@ public actor StudySession {
             guard let card = queue.next, let (note, type) = try tables.note(of: card) else {
                 return nil
             }
+            // Looked up first, and not remembered without its file, which sync can still bring.
+            let isKept = (try? library.kept())?.contains(card.package) == true
             let media = media[card.package] ?? library.media(of: card.package)
-            self.media[card.package] = media
+            if isKept { self.media[card.package] = media }
             open = card
             return StudyCard(
                 id: card.id, numbers: queue.numbers,
