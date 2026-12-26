@@ -180,6 +180,24 @@ import Testing
         #expect(model.decks.contains { $0.deck.name == "Renamed" })
     }
 
+    /// Home can load its decks at the same moment, and only the later result counts.
+    @Test func readyClosesAlsoIfHomeLoadsMeanwhile() async throws {
+        await choose(folder)
+        model.open(try #require(model.decks.first { $0.deck.name == deck }))
+        try rename(deck)
+        let showChanges = model.syncing.onChanges
+        model.syncing.onChanges = { [model] in
+            // Starts once the other load waits for the database.
+            let home = Task { await model.loadDecks() }
+            await showChanges()
+            await home.value
+        }
+        model.syncing.request()
+        await model.syncing.finish()
+        #expect(model.decks.contains { $0.deck.name == "Renamed" })
+        #expect(model.ready == nil)
+    }
+
     @Test func studyEndsAfterTheGradeIfItsDeckIsGone() async throws {
         await choose(folder)
         let study = try await study(1)

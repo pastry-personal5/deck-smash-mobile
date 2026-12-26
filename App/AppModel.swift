@@ -102,13 +102,7 @@ final class AppModel {
     /// After a sync. The card on screen stays as it is.
     private func showChanges() async {
         await loadDecks()
-        guard let ready else { return }
-        // Another device can have renamed it.
-        if decks.contains(where: { $0.deck.name == ready.deck }) {
-            await ready.load()
-        } else {
-            self.ready = nil
-        }
+        await ready?.load()
     }
 
     func start() async {
@@ -176,6 +170,10 @@ final class AppModel {
             let decks = try await services.browse.decks(at: now)
             guard load == loads else { return }
             self.decks = decks
+            // Another device can have renamed it.
+            if let ready, !decks.contains(where: { $0.deck.name == ready.deck }) {
+                self.ready = nil
+            }
             state = .ready
             imports.importDeck = services.importDeck
         } catch {
