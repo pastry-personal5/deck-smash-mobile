@@ -22,6 +22,8 @@ public actor FindProblems {
     public func problems(canPlay: @Sendable (Data) -> Bool) async throws -> [Problem] {
         var (list, files) = try lookThroughCards()
         for (package, files) in Dictionary(grouping: files, by: \.key.package) {
+            // A sync can have removed the deck or replaced its file since the cards were read.
+            guard try library.kept().contains(package) else { continue }
             let media = library.media(of: package)
             for (file, cards) in files where !fine.contains(file) {
                 try Task.checkCancellation()

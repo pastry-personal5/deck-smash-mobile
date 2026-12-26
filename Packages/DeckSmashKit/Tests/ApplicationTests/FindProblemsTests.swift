@@ -99,6 +99,28 @@ import Testing
         #expect(problem.decks.isEmpty && problem.cards == 0)
     }
 
+    /// As when a sync removes or updates a deck during a check. Whichever file is read first is
+    /// still open, and the other one is gone.
+    @Test func deckFileDeletedDuringTheCheck() async throws {
+        let root = (0..<5).reduce(URL(filePath: #filePath)) { url, _ in
+            url.deletingLastPathComponent()
+        }
+        let other = root.appending(path: "assets/sample-decks/card-features.apkg")
+        let files = [
+            try await library.packages.open(sample), try await library.packages.open(other),
+        ]
+        try await save(files)
+        let known = Set(try await problems().flatMap(\.files))
+        let packages = library.packages
+        let problems = try await FindProblems(store: library.store, library: packages)
+            .problems { _ in
+                for file in files { try? packages.delete(file.hash) }
+                return true
+            }
+        #expect(try packages.kept().isEmpty)
+        #expect(known.isSuperset(of: problems.flatMap(\.files)))
+    }
+
     @Test func stopsWhenCancelled() async throws {
         try await save([try await library.packages.open(sample)])
         let find = FindProblems(store: library.store, library: library.packages)
