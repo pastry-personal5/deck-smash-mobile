@@ -43,7 +43,7 @@ Arrows show who may import whom. Nothing points outward.
 
 ## Folders
 
-So far Home, Import, Ready, Study, Problems, the package reader, the log and database, and scheduling exist. The other folders inside `App/` and `Infrastructure/` come with the first feature that needs them.
+So far Home, Import, Ready, Study, Problems, Settings with Sync, the package reader, the log and database, scheduling, and the sync folder exist. The other folders inside `App/` and `Infrastructure/` come with the first feature that needs them.
 
 ```text
 Makefile                     every command; run `make` to list them
@@ -168,7 +168,7 @@ Grading and sync use the same recalculation. There is no second, faster path tha
 
 FSRS runs with [these settings](research/cards-and-scheduling.md#settings). Changing any of them, or the FSRS library, can change every due date. Both devices then need the same app version to agree, so the project names one exact version of `swift-fsrs`.
 
-**Sync** runs when the app opens, when a deck is done or its card is closed, when the user leaves the app, and on request. Leaving matters most, because people rarely end study with a button. The app [asks iOS for extra time](https://developer.apple.com/documentation/uikit/extending-your-app-s-background-execution-time) to finish. The steps are in [Data and sync](architecture/data-and-sync.md#sync-steps).
+**Sync** runs when the app opens, when a deck is done or its card is closed, after an import, when the user leaves the app, and on request. Leaving matters most, because people rarely end study with a button. The app [asks iOS for extra time](https://developer.apple.com/documentation/uikit/extending-your-app-s-background-execution-time) to finish. The steps are in [Data and sync](architecture/data-and-sync.md#sync-steps).
 
 ## Untrusted decks
 
@@ -194,11 +194,12 @@ Studying continues whenever the card itself can be shown.
 | Missing media, unsupported feature | The card is shown, with a note about what is missing |
 | Sync folder unavailable | Studying continues on local data. The app asks for the folder again |
 | File not downloaded from iCloud yet | Shown as waiting, never as deleted |
+| Sync fails for another reason | The Sync screen says so. The next sync tries again |
 | Database write fails | The grade is not accepted and the card stays on screen |
 
 ## Concurrency
 
-Swift 6 language mode. Domain types are `Sendable` values. Screens run on the main actor. Files, database and sync work run off it. Reading media is an actor, because an open ZIP archive cannot be shared between threads. Sync is an actor. A request that arrives while it is running makes it run once more afterwards, so new reviews are not left behind.
+Swift 6 language mode. Domain types are `Sendable` values. Screens run on the main actor. Files, database and sync work run off it. Reading media is an actor, because an open ZIP archive cannot be shared between threads. Only one sync runs at a time, which `SyncModel` ensures. A request that arrives while it is running makes it run once more afterwards, so new reviews are not left behind.
 
 ## Testing
 

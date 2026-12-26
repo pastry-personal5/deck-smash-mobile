@@ -50,8 +50,7 @@ struct SideMenu: View {
                 CornerButton(title: "Problems", image: "exclamationmark.triangle") {
                     close(.problems)
                 }
-                CornerButton(title: "Settings", image: "gearshape") {}
-                    .disabled(true)
+                CornerButton(title: "Settings", image: "gearshape") { close(.settings) }
             }
             .padding()
         }

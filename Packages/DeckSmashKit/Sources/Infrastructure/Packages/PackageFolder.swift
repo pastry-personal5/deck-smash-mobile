@@ -30,13 +30,13 @@ public struct PackageFolder: PackageLibrary {
     }
 
     public func contents(of hash: String) throws -> PackageContents {
-        let reader = try PackageReader.read(url(hash), temporaryFolder: temporaryFolder)
+        let reader = try PackageReader.read(url(of: hash), temporaryFolder: temporaryFolder)
         guard reader.hash == hash else { throw DeckFileError.damaged }
         return reader.contents
     }
 
     public func media(of hash: String) -> PackageMedia {
-        let reader = try? MediaReader(url(hash))
+        let reader = try? MediaReader(url(of: hash))
         return PackageMedia { await reader?.data(named: $0) }
     }
 
@@ -51,7 +51,7 @@ public struct PackageFolder: PackageLibrary {
             try handle.synchronize()
             try handle.close()
             // Replaces in one step, which `moveItem` cannot.
-            guard rename(partial.path, url(file.hash).path) == 0 else {
+            guard rename(partial.path, url(of: file.hash).path) == 0 else {
                 throw CocoaError(.fileWriteUnknown)
             }
         } catch {
@@ -65,7 +65,7 @@ public struct PackageFolder: PackageLibrary {
     }
 
     public func delete(_ hash: String) throws {
-        try FileManager.default.removeItem(at: url(hash))
+        try FileManager.default.removeItem(at: url(of: hash))
     }
 
     public func kept() throws -> Set<String> {
@@ -74,7 +74,7 @@ public struct PackageFolder: PackageLibrary {
                 .map { $0.deletingPathExtension().lastPathComponent })
     }
 
-    private func url(_ hash: String) -> URL { folder.appending(path: "\(hash).apkg") }
+    public func url(of hash: String) -> URL { folder.appending(path: "\(hash).apkg") }
 
     private func files() throws -> [URL] {
         try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)

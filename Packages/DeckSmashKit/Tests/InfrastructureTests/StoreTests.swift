@@ -39,6 +39,75 @@ import Testing
         #expect(texts == [known.text, unknown.text])
     }
 
+    /// The database of the app before sync, as on the owner's iPhone.
+    @Test func logFromBeforeSync() throws {
+        let known = try line(1, .newCardsPerDay(3))
+        let old = try DatabaseQueue(path: file.path)
+        try old.write { database in
+            try database.execute(
+                sql: """
+                    CREATE TABLE log (
+                        id TEXT PRIMARY KEY NOT NULL, time INTEGER NOT NULL, kind TEXT NOT NULL,
+                        line TEXT NOT NULL
+                    );
+                    CREATE INDEX log_change ON log (id) WHERE kind <> 'review';
+                    CREATE TABLE grdb_migrations (identifier TEXT NOT NULL PRIMARY KEY);
+                    INSERT INTO grdb_migrations VALUES ('log');
+                    PRAGMA user_version = 2;
+                    """)
+            try database.execute(
+                sql: "INSERT INTO log VALUES (?, ?, ?, ?)",
+                arguments: [known.id.uuidString, known.time, known.kind, known.text])
+        }
+        try old.close()
+        let store = try DatabaseStore(file)
+        #expect(try store.read { try $0.changes() } == [known.entry])
+        #expect(try store.read { try $0.unpublished() } == [known])
+        #expect(try store.read { try $0.install() } == nil)
+        #expect(try store.read { try $0.needRebuild() })
+    }
+
+    @Test func rebuildKeepsWhatOnlySyncKnows() throws {
+        let store = try newStore()
+        let install = Install(
+            id: UUID(), device: UUID(), folder: Data([1, 2]), folderName: "Sync",
+            isFolderRead: true, lastSync: 7)
+        let first = try line(1, .newCardsPerDay(3))
+        let second = try line(2, .newCardsPerDay(4))
+        let log = LogFile(path: "log/a", size: 3, modified: Date(), broken: 1)
+        try store.write { tables in
+            for line in [first, second] { _ = try tables.add(line) }
+            try tables.save(install)
+            try tables.setPublished([first.id])
+            try tables.save([log])
+        }
+        #expect(try store.read { try $0.logFiles() } == [log])
+        try store.write { try $0.reset() }
+        #expect(try store.read { try $0.install() } == install)
+        #expect(try store.read { try $0.unpublished() } == [second])
+        #expect(try store.read { try $0.logFiles() }.isEmpty)
+        try store.write { try $0.unpublishAll() }
+        #expect(try store.read { try $0.unpublished() } == [first, second])
+    }
+
+    @Test(arguments: [
+        #""v":1,"kind":"later""#, #""v":2,"kind":"review""#,
+        #""v":1,"kind":"setting","key":"later","value":1"#,
+    ])
+    func entriesOfANewerApp(fields: String) throws {
+        let store = try newStore()
+        let known = try line(1, .newCardsPerDay(3))
+        let review = try LogLine(
+            LogEntry(
+                moment: Moment(time: 2, offset: 0),
+                event: .review(CardID(deck: "A", guid: "a", number: 0), .good)))
+        try store.write { tables in for line in [known, review] { _ = try tables.add(line) } }
+        #expect(try !store.read { try $0.needNewerApp() })
+        let new = try #require(LogLine(#"{"id":"\#(UUID())","at":5,"tz":0,\#(fields)}"#))
+        #expect(try store.write { try $0.add(new) })
+        #expect(try store.read { try $0.needNewerApp() })
+    }
+
     @Test func newDatabaseAndOtherVersionNeedARebuild() throws {
         let store = try DatabaseStore(file)
         #expect(try store.read { try $0.needRebuild() })

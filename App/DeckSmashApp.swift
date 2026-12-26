@@ -6,7 +6,10 @@ import SwiftUI
 @main
 struct DeckSmashApp: App {
     @State private var model = AppModel(
-        open: { try await Services.open(in: folder) },
+        open: {
+            try await Services.open(
+                in: folder, device: await UIDevice.current.identifierForVendor)
+        },
         startFresh: { try DataFolder(folder).startFresh() })
 
     private nonisolated static let folder = URL.applicationSupportDirectory.appending(path: "Data")
@@ -21,16 +24,21 @@ struct DeckSmashApp: App {
 
 extension Services {
     @concurrent
-    static func open(in url: URL) async throws -> Services {
+    static func open(in url: URL, device: UUID? = nil) async throws -> Services {
         let folder = try DataFolder(url)
         let store = try DatabaseStore(folder.database)
         let library = try PackageFolder(folder.packages)
         let journal = try await Journal.open(
             store: store, library: library, scheduler: FSRSScheduler())
+        let sync = SyncWithFolder(
+            store: store, library: library, journal: journal,
+            bookmark: PickedFolder.bookmark, open: { try PickedFolder(bookmark: $0) })
+        try sync.prepare(device: device)
         return Services(
             browse: BrowseLibrary(store: store),
             importDeck: ImportDeck(store: store, library: library, journal: journal),
             problems: FindProblems(store: store, library: library),
+            sync: sync,
             study: {
                 StudySession(deck: $0, store: store, library: library, journal: journal)
             })

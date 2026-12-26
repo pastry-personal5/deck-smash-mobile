@@ -487,6 +487,7 @@ Sound
 
 - **Each of these screens has a Back button** to Settings instead of the Menu button.
 - **Changes apply at once.** There is no Save button.
+- **So far Settings has only the Sync row.** The others come with their milestones.
 - **A row without a value says why:** Reminder shows "Off", and Sync shows "Stopped" or "Not set up".
 - **The text size of answers** gets a setting too, decided by the owner on 2026-12-26. Its default is the [present calculation](#how-cards-look): 85% of the deck's size, then enlarged with the iOS text size. Its range, its look, and whether devices share it are settled when P1-M14 is planned.
 - **Light or dark mode** gets a setting too, decided by the owner on 2026-12-26: Auto, Dark or Light. Auto follows iOS, as the app does now, and is the default. It is built in P1-M14. Its name, its look, and whether devices share it are settled when that milestone is planned.
@@ -578,7 +579,7 @@ The owner's 20 decks set no colours at all and a fixed text size of 20 pixels. T
 
 Checks 1 to 3, a real card in every look, the last line of a long answer, and opening at `id=answer`, passed in the simulator [in P1-M9](phase-1/milestone-09-showing-cards-overview.md#completion-checklist). Check 4, whether the play buttons look easy to hit, was confirmed by the owner on the iPhone. Still to check, in this order:
 
-5. Whether the app can tell that a picked folder is really in iCloud Drive. Until then, only the [explanation](ux/messages.md#sync-and-settings) guides the user.
+5. Whether the app can tell on an iPhone that a picked folder is really in iCloud Drive. The [Sync screen says so](ux/messages.md#sync-and-settings) if it is not. In the simulator, a folder under On My iPhone was recognized on 2026-12-26. A folder in iCloud Drive was not tried.
 6. The side menu over a long deck list, in light and dark mode: is its text easy to read?
 7. Each of the four Sound choices with music, a podcast, a video and Background Sounds: is a clip easy to understand, and does the other sound return after study?
 

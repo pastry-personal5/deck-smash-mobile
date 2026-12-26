@@ -47,6 +47,19 @@ public final class DatabaseStore: Store {
                     CREATE INDEX log_change ON log (id) WHERE kind <> 'review';
                     """)
         }
+        migrator.registerMigration("sync") { database in
+            try database.execute(
+                sql: """
+                    -- Whether the entry was seen in the sync folder.
+                    ALTER TABLE log ADD COLUMN published INTEGER NOT NULL DEFAULT 0;
+                    CREATE INDEX log_unpublished ON log (time) WHERE published = 0;
+                    -- One row.
+                    CREATE TABLE install (
+                        id TEXT NOT NULL, device TEXT, folder BLOB, folder_name TEXT,
+                        is_folder_read INTEGER NOT NULL, last_sync INTEGER
+                    );
+                    """)
+        }
         return migrator
     }
 

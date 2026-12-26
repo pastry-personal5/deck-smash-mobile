@@ -1,0 +1,100 @@
+import Application
+import SwiftUI
+
+struct SettingsView: View {
+    let syncing: SyncModel
+    /// Whether one of its screens is open.
+    @Binding var isDetailOpen: Bool
+
+    var body: some View {
+        List {
+            NavigationLink {
+                SyncView(model: syncing)
+                    .onAppear { isDetailOpen = true }
+                    .onDisappear { isDetailOpen = false }
+            } label: {
+                LabeledContent("Sync", value: Words.syncValue(syncing.status))
+            }
+        }
+        .navigationTitle("Settings")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+struct SyncView: View {
+    let model: SyncModel
+    @State private var isChoosing = false
+
+    var body: some View {
+        List {
+            if model.status.access == .notSetUp {
+                Section {
+                    Button("Choose Sync Folder") { isChoosing = true }
+                } footer: {
+                    if model.status.didFail { Text(Words.syncFailed) }
+                }
+            } else {
+                Section {
+                    LabeledContent("Sync folder", value: model.status.folderName ?? "")
+                    LabeledContent("Last sync", value: Words.lastSync(model.status))
+                }
+                Section {
+                    Button("Sync Now") { model.request() }.disabled(model.isWorking)
+                    Button("Change Sync Folder") { isChoosing = true }
+                } footer: {
+                    VStack(alignment: .leading, spacing: 8) {
+                        let lines = Words.syncLines(model.status, isWorking: model.isWorking)
+                        ForEach(lines, id: \.self) { Text($0) }
+                    }
+                }
+            }
+        }
+        .navigationTitle("Sync")
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $isChoosing) { ChooseSyncFolder(choose: model.choose) }
+    }
+}
+
+/// Explains what to pick, then opens the folder picker.
+struct ChooseSyncFolder: View {
+    let choose: (URL) -> Void
+    @State private var isPicking = false
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var textSize
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Choose a folder in iCloud Drive").font(.title2.bold())
+                Text(
+                    "Create one, such as \"Deck Smash\", or pick the one you already use. Choose "
+                        + "the same folder on every device.")
+                VStack(spacing: 8) {
+                    Button {
+                        isPicking = true
+                    } label: {
+                        Text("Choose Sync Folder").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    Button {
+                        dismiss()
+                    } label: {
+                        Text("Cancel").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                }
+                .controlSize(.extraLarge)
+                .padding(.top)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding()
+            .padding(.top)
+        }
+        .presentationDetents(textSize.isAccessibilitySize ? [.large] : [.medium, .large])
+        .fileImporter(isPresented: $isPicking, allowedContentTypes: [.folder]) { result in
+            guard case .success(let folder) = result else { return }
+            choose(folder)
+            dismiss()
+        }
+    }
+}

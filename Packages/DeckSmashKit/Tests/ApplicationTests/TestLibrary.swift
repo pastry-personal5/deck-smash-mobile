@@ -33,6 +33,19 @@ final class TestLibrary {
         try await Journal.open(store: store, library: packages, scheduler: FSRSScheduler())
     }
 
+    /// Sync as the app sets it up. `through` can put something between it and the folder.
+    func sync(
+        _ journal: Journal, library: (any PackageLibrary)? = nil,
+        through: @escaping @Sendable (any SyncFolder) -> any SyncFolder = { $0 }
+    ) throws -> SyncWithFolder {
+        let sync = SyncWithFolder(
+            store: store, library: library ?? packages, journal: journal,
+            bookmark: PickedFolder.bookmark,
+            open: { through(try PickedFolder(bookmark: $0)) })
+        try sync.prepare(device: nil)
+        return sync
+    }
+
     func file(for hash: String) -> URL { url.appending(path: "packages/\(hash).apkg") }
 
     /// Writes a deck file in the oldest format and opens it.

@@ -55,6 +55,11 @@ public actor StudySession {
         }
     }
 
+    /// False if another device deleted or renamed the deck.
+    public func hasDeck() throws -> Bool {
+        try store.read { try $0.decks().contains { $0.name == deck } }
+    }
+
     public func summary(at now: Moment) throws -> DeckSummary {
         try store.read { tables in
             DeckSummary(

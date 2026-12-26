@@ -45,6 +45,7 @@ Decided 2026-12-25, except where another date is given.
 | Users | Only the owner at first |
 | Apple's paid program | No. Reinstall the app from Xcode every 7 days |
 | Sync | [A folder in iCloud Drive](icloud-sync.md) that the user picks |
+| Sync: after an import, a folder in the trash, a failed sync, a folder outside iCloud Drive | [As proposed in the plan of P1-M12](../phase-1/milestone-12-sync-overview.md#decided-for-this-milestone). Accepted when the owner had the plan carried out on 2026-12-26 |
 | Devices | iPhone and iPad, iOS 27 or later |
 | Decks | [Level 1](cards-and-scheduling.md#support-levels): common decks, every package version |
 | Deck files | [Size limits, and one broken card refuses the file](../phase-1/milestone-06-reading-deck-files-overview.md#decided-by-the-owner). Decided 2026-12-26 |

@@ -10,6 +10,8 @@ public protocol PackageLibrary: Sendable {
     /// The media of a kept file, or none if the file is missing or damaged.
     func media(of hash: String) -> PackageMedia
     func keep(_ file: DeckFile) throws
+    /// Where a kept file is.
+    func url(of hash: String) -> URL
     func delete(_ hash: String) throws
     func kept() throws -> Set<String>
 }

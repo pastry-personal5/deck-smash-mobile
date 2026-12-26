@@ -58,6 +58,12 @@ public struct LogState: Sendable {
         inUse + removed.filter { isWaiting($0.hash, withCards: withCards) }
     }
 
+    /// The removed packages that no deck waits for. One without an import entry is not among them,
+    /// because its entry may still arrive.
+    public func unneeded(withCards: Set<String>) -> Set<String> {
+        Set(removed.map(\.hash).filter { !isWaiting($0, withCards: withCards) })
+    }
+
     /// Whether a package that replaces this one, directly or in turn, has no cards yet.
     private func isWaiting(_ hash: String, withCards: Set<String>) -> Bool {
         var seen: Set = [hash]

@@ -22,6 +22,7 @@ struct RootView: View {
 struct MainView: View {
     let model: AppModel
     @State private var isMenuOpen = false
+    @State private var isSettingOpen = false
     @Environment(\.scenePhase) private var scenePhase
 
     private var isReadyOpen: Binding<Bool> {
@@ -34,22 +35,22 @@ struct MainView: View {
                 Group {
                     switch model.screen {
                     case .home:
-                        HomeView(decks: model.decks, open: model.open) {
-                            model.screen = .importing
-                        }
-                        // When Home appears, and when the app comes back to it.
-                        .task(id: scenePhase) {
-                            if scenePhase == .active { await model.loadDecks() }
-                        }
-                        .navigationDestination(isPresented: isReadyOpen) {
-                            if let ready = model.ready {
-                                ReadyView(model: ready) { model.studyNow() }
+                        HomeView(model: model)
+                            // When Home appears, and when the app comes back to it.
+                            .task(id: scenePhase) {
+                                if scenePhase == .active { await model.loadDecks() }
                             }
-                        }
+                            .navigationDestination(isPresented: isReadyOpen) {
+                                if let ready = model.ready {
+                                    ReadyView(model: ready) { model.studyNow() }
+                                }
+                            }
                     case .importing:
                         ImportView { model.imports.open($0) }
                     case .problems:
                         ProblemsView(problems: model.problems) { await model.checkForProblems() }
+                    case .settings:
+                        SettingsView(syncing: model.syncing, isDetailOpen: $isSettingOpen)
                     case .study:
                         if let study = model.study {
                             StudyView(model: study) { model.screen = .home }
@@ -70,9 +71,10 @@ struct MainView: View {
             // Beside the scrolling of a list, and only from the left edge.
             .simultaneousGesture(
                 DragGesture(minimumDistance: 20, coordinateSpace: .global).onEnded {
-                    // On Ready, this swipe goes back.
+                    // On Ready and on a screen of Settings, this swipe goes back.
                     let isFromLeft = $0.startLocation.x < 30 && $0.translation.width > 0
-                    if model.ready == nil, isFromLeft, $0.isSwipe { isMenuOpen = true }
+                    let hasBack = model.ready != nil || isSettingOpen
+                    if !hasBack, isFromLeft, $0.isSwipe { isMenuOpen = true }
                 }
             )
             .accessibilityHidden(isMenuOpen)
@@ -87,6 +89,9 @@ struct MainView: View {
             }
         }
         .animation(.snappy, value: isMenuOpen)
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            if phase != .inactive { model.moved(toFront: phase == .active) }
+        }
         .onChange(of: isMenuOpen) { model.study?.isMenuOpen = isMenuOpen }
         .fullScreenCover(isPresented: .constant(model.imports.isOpen)) {
             ImportPreviewView(model: model.imports)

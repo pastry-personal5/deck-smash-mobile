@@ -27,6 +27,9 @@ Every doc, one line each. Read only the one you need. The rules for writing docs
 | [P1-M11 overview](phase-1/milestone-11-studying-overview.md) | What studying must do, what was decided for it, and the checklist |
 | [P1-M11 architecture](phase-1/milestone-11-studying-architecture.md) | How grades are recorded, sound is played and problems are found |
 | [P1-M11 execution plan](phase-1/milestone-11-studying-execution-plan.md) | The order of work, and how each step is checked |
+| [P1-M12 overview](phase-1/milestone-12-sync-overview.md) | What sync must do, what was decided for it, and the checklist |
+| [P1-M12 architecture](phase-1/milestone-12-sync-architecture.md) | How entries and deck files travel through the sync folder |
+| [P1-M12 execution plan](phase-1/milestone-12-sync-execution-plan.md) | The order of work, and how each step is checked |
 | [Phase 1 changelog](phase-1/changelog.md) | Changes of plan, and departures from execution plans |
 | [Development process](development-process.md) | Phases, milestones, plan files, and what each status means |
 | [Contribution guide](contribution-guide.md) | Setup, checks and commit messages |

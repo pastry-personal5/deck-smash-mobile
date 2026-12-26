@@ -7,7 +7,7 @@ struct DatabaseTables: StoreTables {
     /// Raise this when a rebuildable table changes, when the app can apply a new kind of entry, or
     /// when a schedule or a sibling key comes out differently. That includes a new version of the
     /// scheduling library. Saved values would otherwise stay as the old app made them.
-    static let version = 2
+    static let version = 3
     /// Separates fields, as in Anki. The reader splits at it, so no field contains it.
     private static let separator = "\u{1F}"
 
@@ -61,12 +61,16 @@ struct DatabaseTables: StoreTables {
             started_day INTEGER NOT NULL, studied_day INTEGER NOT NULL,
             PRIMARY KEY (deck, guid, number)
         );
+        CREATE TABLE log_file (
+            path TEXT PRIMARY KEY NOT NULL, size INTEGER NOT NULL, modified REAL NOT NULL,
+            broken INTEGER NOT NULL
+        );
         PRAGMA user_version = \(Self.version);
         """
 
     let database: Database
 
-    private func run(_ sql: String, _ arguments: StatementArguments = []) throws {
+    func run(_ sql: String, _ arguments: StatementArguments = []) throws {
         try database.cachedStatement(sql: sql).execute(arguments: arguments)
     }
 
@@ -74,7 +78,9 @@ struct DatabaseTables: StoreTables {
 
     func add(_ line: LogLine) throws -> Bool {
         try run(
-            "INSERT INTO log VALUES (?, ?, ?, ?) ON CONFLICT (id) DO NOTHING",
+            """
+            INSERT INTO log (id, time, kind, line) VALUES (?, ?, ?, ?) ON CONFLICT (id) DO NOTHING
+            """,
             [line.id.uuidString, line.time, line.kind, line.text])
         return database.changesCount > 0
     }
@@ -89,6 +95,20 @@ struct DatabaseTables: StoreTables {
         ).compactMap { LogLine($0)?.entry }.reduce(into: []) { $0.append($1) }
     }
 
+    func needNewerApp() throws -> Bool {
+        let others = try String.fetchCursor(
+            database, sql: "SELECT line FROM log WHERE kind <> 'review'")
+        while let line = try others.next() {
+            if LogLine(line)?.entry == nil { return true }
+        }
+        return try Bool.fetchOne(
+            database,
+            sql: """
+                SELECT EXISTS (SELECT 1 FROM log WHERE kind = 'review' AND json_valid(line)
+                    AND json_extract(line, '$.v') <> 1)
+                """) ?? false
+    }
+
     // MARK: Tables made from the log and the packages
 
     func needRebuild() throws -> Bool {
@@ -100,7 +120,7 @@ struct DatabaseTables: StoreTables {
             database,
             sql: """
                 SELECT name FROM sqlite_master WHERE type = 'table'
-                AND name NOT IN ('log', 'grdb_migrations') AND name NOT LIKE 'sqlite_%'
+                AND name NOT IN ('log', 'install', 'grdb_migrations') AND name NOT LIKE 'sqlite_%'
                 """)
         for name in names {
             try database.execute(sql: "DROP TABLE \(name.quotedDatabaseIdentifier)")

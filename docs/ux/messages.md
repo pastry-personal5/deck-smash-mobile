@@ -252,7 +252,9 @@ Under an open entry: "In these decks" and "Files", each with its names.
 
 | When | Text |
 |---|---|
-| Always | iCloud Drive copies the files to your other devices. This can take a few minutes. |
+| The folder is in iCloud Drive, or none is picked | iCloud Drive copies the files to your other devices. This can take a few minutes. |
+| The folder is not in iCloud Drive | This folder is not in iCloud Drive, so other devices cannot see it. |
+| Sync failed, but not because access was lost | Sync did not finish. Deck Smash will try again. |
 | Lines that cannot be read | *3* entries in the sync folder cannot be read. They were skipped. |
 
 **Sound screen**, under the heading "Other apps during study". One text for each choice:
@@ -272,7 +274,7 @@ Always, below it: Background Sounds have their own settings in iOS, under Access
 > Deck Smash could not save to this iPhone. Free some space, then try again.
 > [OK]
 
-The last sync, on the Sync screen and in its Settings row, uses the same words as the sync line on [Today](#today). The row shortens them to the time or date, "Stopped" or "Not set up". While sync is working or waiting, the row keeps the last time.
+The last sync, on the Sync screen and in its Settings row, uses the same words as the sync line on [Today](#today). The row shortens them to the time or date, "Stopped" or "Not set up". While sync is working or waiting, the row keeps the last time. Before the first sync has finished, both say "Not yet".
 
 ## Notifications
 

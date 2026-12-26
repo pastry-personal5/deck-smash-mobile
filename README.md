@@ -2,7 +2,7 @@
 
 An app for iPhone and iPad that imports Anki decks, studies them offline and syncs through iCloud Drive.
 
-**In development.** So far the app imports decks and studies them, with sound, grades and a daily schedule. Progress stays on one device, because there is no sync yet. The [roadmap](docs/roadmap.md) shows what comes next.
+**In development.** So far the app imports decks and studies them, with sound, grades and a daily schedule. Decks and progress sync through a folder in iCloud Drive that you pick in Settings. The [roadmap](docs/roadmap.md) shows what comes next.
 
 ## Contributing
 

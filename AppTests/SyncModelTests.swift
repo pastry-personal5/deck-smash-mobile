@@ -1,0 +1,228 @@
+import Application
+import Domain
+import Foundation
+import Testing
+
+@testable import DeckSmash
+
+@MainActor @Suite struct SyncModelTests {
+    private let sample: SampleDeck
+    private let model: AppModel
+    private let folder = TemporaryFolder()
+    private let deck = "Card features::3 Harmful"
+
+    /// Goes away with the test.
+    private final class TemporaryFolder {
+        let url = URL.temporaryDirectory.appending(path: "sync-\(UUID().uuidString)")
+        init() {
+            try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        }
+        deinit { try? FileManager.default.removeItem(at: url) }
+    }
+
+    init() async throws {
+        let sample = try await SampleDeck()
+        self.sample = sample
+        model = AppModel(
+            open: { sample.services }, startFresh: {},
+            syncing: SyncModel(pause: .milliseconds(50)))
+        await model.start()
+    }
+
+    private func choose(_ folder: TemporaryFolder) async {
+        model.syncing.choose(folder.url)
+        await model.syncing.finish()
+    }
+
+    private func reviews(in folder: TemporaryFolder) throws -> Int {
+        try logs(in: folder).reduce(0) { $0 + $1.components(separatedBy: "\"review\"").count - 1 }
+    }
+
+    private func logs(in folder: TemporaryFolder) throws -> [String] {
+        try FileManager.default.subpathsOfDirectory(atPath: folder.url.path)
+            .filter { $0.hasSuffix(".jsonl") }
+            .map { try String(contentsOf: folder.url.appending(path: $0), encoding: .utf8) }
+    }
+
+    /// As another device would write it. The deck file never comes.
+    private func rename(_ deck: String) throws {
+        let time = Int64(Date.now.timeIntervalSince1970 * 1_000)
+        let hash = String(repeating: "a", count: 64)
+        let line = """
+            {"v":1,"id":"\(UUID())","at":\(time),"tz":0,"kind":"import","package":"\(hash)",\
+            "file":"a.apkg","renamed":{"\(deck)":"Renamed"}}
+            """
+        let log = folder.url.appending(path: "log/other")
+        try FileManager.default.createDirectory(at: log, withIntermediateDirectories: true)
+        try Data((line + "\n").utf8).write(to: log.appending(path: "2026-12.jsonl"))
+    }
+
+    private func study(_ grades: Int) async throws -> StudyModel {
+        model.open(try #require(model.decks.first { $0.deck.name == deck }))
+        model.studyNow()
+        let study = try #require(model.study)
+        await study.start()
+        await study.finishRendering()
+        for _ in 0..<grades { await grade(study) }
+        return study
+    }
+
+    private func grade(_ study: StudyModel) async {
+        study.showAnswer()
+        await study.finishRendering()
+        await study.grade(.easy)
+        await study.finishRendering()
+    }
+
+    @Test func noticesOnHome() async throws {
+        #expect(model.notices == [.onlyHere])
+        await choose(folder)
+        #expect(model.notices.isEmpty && model.syncing.status.lastSync != nil)
+        #expect(try logs(in: folder).count == 1)
+        try FileManager.default.removeItem(at: folder.url)
+        model.moved(toFront: true)
+        await model.syncing.finish()
+        #expect(model.notices == [.syncStopped])
+        #expect(!model.decks.isEmpty)
+    }
+
+    @Test func leavingAndClosingTheCardSync() async throws {
+        await choose(folder)
+        let study = try await study(1)
+        #expect(try reviews(in: folder) == 0)
+        model.moved(toFront: false)
+        await model.syncing.finish()
+        #expect(try reviews(in: folder) == 1)
+        await grade(study)
+        model.screen = .home
+        await model.syncing.finish()
+        #expect(try reviews(in: folder) == 2)
+    }
+
+    @Test func finishingADeckSyncs() async throws {
+        await choose(folder)
+        let study = try await study(8)
+        #expect(study.done != nil)
+        await model.syncing.finish()
+        #expect(try reviews(in: folder) == 8)
+    }
+
+    @Test func anotherFolderDuringASync() async throws {
+        let other = TemporaryFolder()
+        model.syncing.choose(folder.url)
+        try await Task.sleep(for: .milliseconds(5))
+        await choose(other)
+        #expect(model.syncing.status.folderName == other.url.lastPathComponent)
+        #expect(!model.syncing.isWorking && !model.syncing.status.didFail)
+        #expect(try logs(in: other).count == 1)
+        #expect(
+            try FileManager.default.contentsOfDirectory(atPath: other.url.path)
+                .sorted() == ["log", "packages"])
+    }
+
+    @Test func asksAgainForWaitingFilesOnlyOnScreen() async throws {
+        await choose(folder)
+        try rename("Nothing")
+        model.syncing.request()
+        await model.syncing.finish()
+        #expect(model.syncing.status.waiting == 1)
+        let log = folder.url.appending(path: "log/other/2026-12.jsonl")
+        let handle = try FileHandle(forWritingTo: log)
+        try handle.seekToEnd()
+        try handle.write(contentsOf: Data("broken\n".utf8))
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(model.syncing.status.broken == 0)
+
+        model.moved(toFront: true)
+        await model.syncing.finish()
+        #expect(model.syncing.status.broken == 1)
+        try handle.write(contentsOf: Data("broken\n".utf8))
+        for _ in 0..<500 where model.syncing.status.broken == 1 {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(model.syncing.status.broken == 2)
+        model.moved(toFront: false)
+        await model.syncing.finish()
+    }
+
+    @Test func readyClosesIfItsDeckIsGone() async throws {
+        await choose(folder)
+        model.open(try #require(model.decks.first { $0.deck.name == deck }))
+        model.syncing.request()
+        await model.syncing.finish()
+        #expect(model.ready != nil)
+        try rename(deck)
+        model.syncing.request()
+        await model.syncing.finish()
+        #expect(model.ready == nil && model.screen == .home)
+        #expect(model.decks.contains { $0.deck.name == "Renamed" })
+    }
+
+    @Test func studyEndsAfterTheGradeIfItsDeckIsGone() async throws {
+        await choose(folder)
+        let study = try await study(1)
+        let card = study.card?.id
+        let side = study.side
+        try rename(deck)
+        model.syncing.request()
+        await model.syncing.finish()
+        // The card on screen stays.
+        #expect(model.screen == .study && study.card?.id == card && study.side == side)
+        await grade(study)
+        #expect(model.screen == .home && model.study == nil && study.done == nil)
+        await model.loadDecks()
+        // Both grades belong to the new name.
+        #expect(model.decks.first { $0.deck.name == "Renamed" }?.numbers.new == 6)
+    }
+
+    // MARK: Words
+
+    @Test func lastSync() {
+        var status = SyncStatus()
+        let now = Date(timeIntervalSince1970: 1_798_254_000)
+        #expect(Words.syncValue(status, at: now) == "Not set up")
+        status.access = .open
+        #expect(Words.syncValue(status, at: now) == "Not yet")
+        status.lastSync = 1_798_254_000_000
+        #expect(
+            Words.syncValue(status, at: now) == now.formatted(date: .omitted, time: .shortened))
+        #expect(
+            Words.syncValue(status, at: now.addingTimeInterval(200_000))
+                == now.formatted(.dateTime.day().month(.abbreviated)))
+        status.access = .stopped
+        #expect(Words.syncValue(status, at: now) == "Stopped")
+    }
+
+    @Test func syncLines() {
+        func lines(_ isWorking: Bool = false, _ change: (inout SyncStatus) -> Void) -> [String] {
+            var status = SyncStatus()
+            status.access = .open
+            change(&status)
+            let lines = Words.syncLines(status, isWorking: isWorking)
+            #expect(lines.last?.hasPrefix("iCloud Drive copies") == status.isInCloud)
+            return lines.dropLast()
+        }
+        #expect(lines { _ in }.isEmpty)
+        #expect(lines(true) { $0.waiting = 2 } == ["Syncing…"])
+        #expect(lines { $0.access = .stopped } == ["Sync has stopped"])
+        #expect(lines { $0.waiting = 1 } == ["Waiting for 1 file from iCloud"])
+        #expect(
+            lines {
+                $0.withoutSpace = 3
+                $0.waiting = 2
+            } == ["Not enough space for 3 files from iCloud", "Waiting for 2 files from iCloud"])
+        #expect(
+            lines { $0.didFail = true } == ["Sync did not finish. Deck Smash will try again."])
+        var outside = SyncStatus()
+        outside.isInCloud = false
+        #expect(
+            Words.syncLines(outside, isWorking: false)
+                == ["This folder is not in iCloud Drive, so other devices cannot see it."])
+        #expect(
+            lines { $0.broken = 3 }
+                == ["3 entries in the sync folder cannot be read. They were skipped."])
+        #expect(
+            Words.waitingForDecks(20)
+                == "20 files are still coming from iCloud. Keep the app open.")
+    }
+}

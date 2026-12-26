@@ -110,9 +110,18 @@ public actor Journal {
         }
     }
 
-    /// Adds entries from another device. Known ones change nothing.
-    public func merge(_ lines: [LogLine]) throws {
+    /// Adds entries from another device. Known ones change nothing. Returns whether any was new.
+    @discardableResult
+    public func merge(_ lines: [LogLine]) throws -> Bool {
         try update(adding: lines)
+    }
+
+    /// Adds entries of the sync folder. Remembers that they are there, and which files were read.
+    func merge(_ lines: [LogLine], from logFiles: [LogFile]) throws -> Bool {
+        try update(adding: lines) { tables in
+            try tables.setPublished(lines.map(\.id))
+            try tables.save(logFiles)
+        }
     }
 
     /// Adds a file that an import entry was waiting for.
@@ -147,19 +156,22 @@ public actor Journal {
         try update(contents: contents, refreshing: true, rebuilding: rebuilding)
     }
 
+    @discardableResult
     private func update(
         adding lines: [LogLine] = [], files: [DeckFile] = [],
         contents: [String: PackageContents] = [:], refreshing: Bool = false,
-        rebuilding: Bool = false
-    ) throws {
+        rebuilding: Bool = false, also: (any StoreTables) throws -> Void = { _ in }
+    ) throws -> Bool {
         // Files are saved before their entries, and deleted after them.
         for file in files { try library.keep(file) }
         let kept = try library.kept()
 
-        let shown: Set<String>? = try store.write { tables in
+        let (hasNew, shown): (Bool, Set<String>?) = try store.write { tables in
             let before = LogState(try tables.changes())
             if rebuilding { try tables.reset() }
-            let added = try lines.filter { try tables.add($0) }.compactMap(\.entry)
+            let new = try lines.filter { try tables.add($0) }
+            let added = new.compactMap(\.entry)
+            try also(tables)
             let state = LogState(try tables.changes())
 
             let isRenamed = state.renames != before.renames
@@ -169,7 +181,7 @@ public actor Journal {
                 in: tables)
 
             guard refreshing || !files.isEmpty || added.contains(where: \.isChange) else {
-                return nil
+                return (!new.isEmpty, nil)
             }
             for (hash, contents) in contents { try tables.save(contents, of: hash) }
             for file in files { try tables.save(file.contents, of: file.hash) }
@@ -178,10 +190,11 @@ public actor Journal {
             let packages = state.packages(withCards: saved)
                 .filter { saved.contains($0.hash) || state.inUse.contains($0) }
             try tables.show(packages, onDevice: kept, state: state)
-            return Set(packages.map(\.hash))
+            return (!new.isEmpty, Set(packages.map(\.hash)))
         }
         // The change is saved. A file that cannot be deleted now goes at the next start.
         if let shown { for hash in kept.subtracting(shown) { try? library.delete(hash) } }
+        return hasNew
     }
 
     /// Saves the reviews among these entries, and the new schedules of their cards.

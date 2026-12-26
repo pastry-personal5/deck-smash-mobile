@@ -8,6 +8,7 @@ struct Services: Sendable {
     let browse: BrowseLibrary
     let importDeck: ImportDeck
     let problems: FindProblems
+    let sync: SyncWithFolder
     let study: @Sendable (_ deck: String) -> StudySession
 }
 
@@ -34,13 +35,22 @@ final class AppModel {
         case failed(StartupProblem)
     }
 
-    enum Screen { case home, importing, problems, study }
+    enum Screen { case home, importing, problems, settings, study }
+
+    /// At the top of Home, in this order.
+    enum Notice { case syncStopped, needsNewerApp, onlyHere }
 
     private(set) var state = State.starting
     private(set) var decks: [BrowseLibrary.Entry] = []
     /// Going Home closes the card. After the last one, so does any other screen.
     var screen = Screen.home {
-        didSet { if screen == .home || (screen != .study && !hasOpenCard) { study = nil } }
+        didSet {
+            guard study != nil, screen == .home || (screen != .study && !hasOpenCard) else {
+                return
+            }
+            study = nil
+            syncing.request()
+        }
     }
     /// The Ready screen, over Home.
     var ready: ReadyModel?
@@ -48,6 +58,7 @@ final class AppModel {
     private(set) var problems: [Problem]?
     private(set) var study: StudyModel?
     let imports = ImportModel()
+    let syncing: SyncModel
 
     private let open: @Sendable () async throws -> Services
     private let startFresh: @Sendable () async throws -> Void
@@ -57,8 +68,10 @@ final class AppModel {
 
     init(
         open: @escaping @Sendable () async throws -> Services,
-        startFresh: @escaping @Sendable () async throws -> Void
+        startFresh: @escaping @Sendable () async throws -> Void,
+        syncing: SyncModel? = nil
     ) {
+        self.syncing = syncing ?? SyncModel()
         self.open = open
         self.startFresh = startFresh
         imports.onSaved = { [weak self] in
@@ -66,6 +79,35 @@ final class AppModel {
             // Its numbers are old now.
             self?.ready = nil
             self?.screen = .home
+            self?.syncing.request()
+        }
+        self.syncing.onChanges = { [weak self] in await self?.showChanges() }
+    }
+
+    var notices: [Notice] {
+        let status = syncing.status
+        return [
+            status.access == .stopped ? .syncStopped : nil,
+            status.needsNewerApp ? .needsNewerApp : nil,
+            status.access == .notSetUp && !decks.isEmpty ? .onlyHere : nil,
+        ].compactMap(\.self)
+    }
+
+    /// When the app opens or comes back, and when the user leaves it.
+    func moved(toFront isActive: Bool) {
+        syncing.isActive = isActive
+        syncing.request()
+    }
+
+    /// After a sync. The card on screen stays as it is.
+    private func showChanges() async {
+        await loadDecks()
+        guard let ready else { return }
+        // Another device can have renamed it.
+        if decks.contains(where: { $0.deck.name == ready.deck }) {
+            await ready.load()
+        } else {
+            self.ready = nil
         }
     }
 
@@ -73,7 +115,9 @@ final class AppModel {
         guard state != .ready else { return }
         state = .starting
         do {
-            services = try await open()
+            let services = try await open()
+            try await syncing.start(with: services.sync)
+            self.services = services
             await loadDecks()
         } catch {
             fail(error)
@@ -91,8 +135,11 @@ final class AppModel {
 
     func studyNow() {
         guard let ready else { return }
-        study = StudyModel(
+        let study = StudyModel(
             session: ready.session, onFailure: { [weak self] in self?.fail($0) })
+        study.onDone = { [weak self] in self?.syncing.request() }
+        study.onDeckGone = { [weak self] in self?.screen = .home }
+        self.study = study
         screen = .study
         self.ready = nil
     }
@@ -111,6 +158,7 @@ final class AppModel {
 
     /// Puts the damaged data aside and starts with an empty app.
     func startOver() async {
+        await syncing.finish()
         do {
             try await startFresh()
             await start()
@@ -138,6 +186,7 @@ final class AppModel {
     private func fail(_ error: any Error) {
         // A fresh start needs the database closed.
         services = nil
+        syncing.stop()
         loads += 1
         imports.importDeck = nil
         problems = nil

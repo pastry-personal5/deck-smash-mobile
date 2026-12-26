@@ -1,4 +1,5 @@
 import Domain
+import Foundation
 
 public enum StoreError: Error, Equatable {
     /// Only a fresh start helps.
@@ -27,6 +28,23 @@ public protocol StoreTables {
     func changes() throws -> [LogEntry]
     /// Every review that can be applied.
     func reviews() throws -> [LogEntry]
+
+    /// Whether the log has an entry that only a newer version of the app can apply.
+    func needNewerApp() throws -> Bool
+
+    // MARK: Sync
+
+    /// Nothing before the first start with sync.
+    func install() throws -> Install?
+    func save(_ install: Install) throws
+    /// Entries that were not seen in the sync folder yet, in time order.
+    func unpublished() throws -> [LogLine]
+    func setPublished(_ entries: [UUID]) throws
+    func unpublishAll() throws
+    /// The log files of the sync folder, as they were when last read.
+    func logFiles() throws -> [LogFile]
+    /// Replaces all of them.
+    func save(_ logFiles: [LogFile]) throws
 
     // MARK: Tables made from the log and the packages
 

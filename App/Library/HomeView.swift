@@ -3,33 +3,87 @@ import Domain
 import SwiftUI
 
 struct HomeView: View {
-    let decks: [BrowseLibrary.Entry]
-    let open: (BrowseLibrary.Entry) -> Void
-    let importDecks: () -> Void
+    let model: AppModel
+    @State private var isChoosingFolder = false
     @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
-        List(decks, id: \.deck.name) { entry in
-            Button {
-                open(entry)
-            } label: {
-                DeckRow(entry: entry)
+        List {
+            // Large text would not fit below the notices, so there everything scrolls together.
+            if textSize.isAccessibilitySize {
+                Group {
+                    notices
+                    if model.decks.isEmpty { emptyHome }
+                }
+                .listRowSeparator(.hidden)
             }
-            .buttonStyle(RowStyle())
-            .listRowInsets(EdgeInsets())
-            // The headings have their own line.
-            .listSectionSeparator(.hidden, edges: .top)
+            ForEach(model.decks, id: \.deck.name) { entry in
+                Button {
+                    model.open(entry)
+                } label: {
+                    DeckRow(entry: entry)
+                }
+                .buttonStyle(RowStyle())
+                .listRowInsets(EdgeInsets())
+                // The headings have their own line.
+                .listSectionSeparator(.hidden, edges: .top)
+            }
         }
         .listStyle(.plain)
         // Above the list, so that the headings stay while it scrolls.
         .safeAreaInset(edge: .top, spacing: 0) {
-            if !decks.isEmpty, !textSize.isAccessibilitySize { Headings() }
+            VStack(spacing: 0) {
+                if !textSize.isAccessibilitySize {
+                    notices.padding(.horizontal).padding(.bottom, 8)
+                    if !model.decks.isEmpty { Headings() }
+                }
+            }
         }
         .overlay {
-            if decks.isEmpty { EmptyHome(importDecks: importDecks) }
+            if model.decks.isEmpty, !textSize.isAccessibilitySize { emptyHome }
         }
         .navigationTitle("Deck Smash")
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $isChoosingFolder) {
+            ChooseSyncFolder(choose: model.syncing.choose)
+        }
+    }
+
+    private var emptyHome: some View {
+        EmptyHome(
+            status: model.syncing.status, importDecks: { model.screen = .importing },
+            chooseFolder: { isChoosingFolder = true })
+    }
+
+    private var notices: some View {
+        ForEach(model.notices, id: \.self) { notice in
+            NoticeView(notice: notice) { isChoosingFolder = true }
+        }
+    }
+}
+
+private struct NoticeView: View {
+    let notice: AppModel.Notice
+    let chooseFolder: () -> Void
+
+    var body: some View {
+        let words = Words.notice(notice)
+        VStack(alignment: .leading, spacing: 4) {
+            Text(words.title).font(.subheadline.bold())
+            Text(words.text).font(.subheadline)
+            if notice != .needsNewerApp {
+                Button(action: chooseFolder) {
+                    Text("Choose Sync Folder").multilineTextAlignment(.leading)
+                }
+                .font(.subheadline.bold())
+                .frame(minHeight: 44)
+                // Only this button, also inside a row of the list.
+                .buttonStyle(.borderless)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background(.fill.tertiary, in: .rect(cornerRadius: 12))
     }
 }
 
@@ -93,21 +147,36 @@ private struct RowStyle: ButtonStyle {
 }
 
 private struct EmptyHome: View {
+    let status: SyncStatus
     let importDecks: () -> Void
+    let chooseFolder: () -> Void
 
     var body: some View {
-        ContentUnavailableView {
-            Text("No decks yet")
-        } description: {
-            Text("Import Anki decks, or choose the folder you already use on another device.")
-        } actions: {
-            Button("Import Decks", action: importDecks)
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-            // Comes with sync.
-            Button("Choose Sync Folder") {}
-                .controlSize(.large)
-                .disabled(true)
+        if status.waiting > 0 {
+            ContentUnavailableView {
+                Text("Waiting for your decks")
+            } description: {
+                Text(Words.waitingForDecks(status.waiting))
+            }
+        } else {
+            ContentUnavailableView {
+                Text("No decks yet")
+            } description: {
+                if status.access == .notSetUp {
+                    Text(
+                        "Import Anki decks, or choose the folder you already use on another device."
+                    )
+                }
+            } actions: {
+                Button("Import Decks", action: importDecks)
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                if status.access == .notSetUp {
+                    Button("Choose Sync Folder", action: chooseFolder)
+                        .buttonStyle(.borderless)
+                        .controlSize(.large)
+                }
+            }
         }
     }
 }

@@ -28,7 +28,7 @@ The local database is part of the iPhone's own backup. Packages are marked as ex
 - **Package files never change.** The name is the hash of the content, so two devices importing the same file create the same file.
 - **One log file per month**, by the UTC month of the entry. Earlier months are not uploaded again.
 - **Log files are never deleted.** A package is deleted only after a [`remove` entry](#removing-files).
-- **Files are found by listing the whole folder**, not by expected path. If iCloud ever makes a second copy, such as `2026-12 2.jsonl`, its entries still count once.
+- **Files are found by listing**, not by expected path. Only folders whose name starts with `log` or `packages` are searched, so nothing else is touched if the user picks all of iCloud Drive. If iCloud ever makes a second copy, such as `2026-12 2.jsonl`, its entries still count once.
 
 ## Log entries
 
@@ -96,6 +96,7 @@ The result does not depend on the order in which entries arrive.
 - **A name that was given to another deck starts anew.** After `A→B` and later `C→A`, an entry made after the second rename means the new A. One made before it still means B.
 - **A grade that would go to the wrong deck gets another time.** If the clock is behind the last rename, a grade in the new deck 12 would be read as the old 12. It is dated just after that rename, and after the card's other reviews.
 - **A rename comes after the grades it must move.** If the clock was ahead during study, a grade in the old deck 12 could be dated after `11→12` with `12→13` and be read as the new 12. The import is then dated just after that grade.
+- **A grade after a chain of renames can still go to the wrong deck,** if the device that gave it had not heard of the renames. This [known limit](../phase-1/milestone-12-sync-architecture.md#known-limit) is accepted. Both devices still agree.
 - **An import must not rename a name that its own file still uses,** unless another deck gets that name in the same import. The log could not tell the two decks apart. The [import preview](../ux-design.md#import) must not offer it.
 
 ## Removing files
@@ -116,8 +117,8 @@ A `remove` entry takes one package out of use. It is written in two cases:
 | Table | Main columns | Rebuildable |
 |---|---|---|
 | `log` | `id`, `time`, `kind`, original line; `published` | **No** |
-| `install` | install ID, device ID, saved folder access | No, but replaceable |
-| `log_file` | path, size and date when last read | Yes |
+| `install` | install ID, device ID, saved folder access, folder name, whether the whole folder was read, last sync | No, but replaceable |
+| `log_file` | path, size and date when last read, and the number of lines that cannot be read | Yes |
 | `package` | hash, file name, latest import, whether the file is on this device | Yes |
 | `package_saved`, `package_deck`, `package_card`, `note_type`, `note` | What each package holds, even where another package's note wins | Yes |
 | `deck` | name, autoplay on or off | Yes |
@@ -125,7 +126,7 @@ A `remove` entry takes one package out of use. It is written in two cases:
 | `review` | entry ID, card, time, grade | Yes |
 | `schedule` | card; when a learning card is due, or the due day; the days of the first and the last grade. Kept for cards of deleted decks too, which still count for the daily limit | Yes |
 
-`install`, `log_file` and `published` come with sync (P1-M12). Settings have no table, because the log holds few of them.
+A rebuild of the tables leaves `install` alone. Settings have no table, because the log holds few of them.
 
 Every import and removal chooses the winning notes again from the `package_…` and `note` tables, with the same code as a rebuild. A renamed deck also saves all reviews again.
 
@@ -135,7 +136,7 @@ A version number says which app made the rebuildable tables. If it differs, they
 
 ## Sync steps
 
-1. **Open the folder.** If access fails, ask the user to pick it again and stop.
+1. **Open the folder.** If access fails, ask the user to pick it again and stop. A folder in the trash counts as failed, because iOS would still open it there.
 2. **List the files.** Ask iOS to download any that are missing, and show them as waiting.
 3. **Read log files that changed.** Add unknown entries and recalculate the affected cards. Mark every entry found as published.
 4. **Add unpublished entries** to this install's own log files, then mark them as published. The existing lines are kept exactly, and the file is replaced in one step.
@@ -146,6 +147,8 @@ A version number says which app made the rebuildable tables. If it differs, they
 Reviews go out before the large packages, because iOS may stop the app soon after the user leaves it.
 
 While a file is waiting and the app is open, sync runs again every 30 seconds. If a package never arrives, the user can import the file again or remove it.
+
+`SyncWithFolder` runs these steps. [How it is built](../phase-1/milestone-12-sync-architecture.md) has the details.
 
 A failure at any step is safe. The next sync repeats the work, and repeated entries are recognized by `id`. If this install's own file has not been downloaded, its entries wait for the next sync.
 

@@ -23,6 +23,9 @@ final class StudyModel {
     var isMenuOpen = false { didSet { if isMenuOpen { sound.stop() } } }
 
     @ObservationIgnored var openLink: (URL) -> Void = { _ in }
+    @ObservationIgnored var onDone: () -> Void = {}
+    /// Another device renamed or deleted the deck.
+    @ObservationIgnored var onDeckGone: () -> Void = {}
     let sound = CardSound()
     private let session: StudySession
     private let onFailure: (any Error) -> Void
@@ -80,9 +83,12 @@ final class StudyModel {
             if let next = try await session.next(at: .now) {
                 card = next
                 show(.question)
-            } else {
+            } else if try await session.hasDeck() {
                 done = try await session.summary(at: .now)
                 updateSound()
+                onDone()
+            } else {
+                onDeckGone()
             }
         } catch {
             onFailure(error)
