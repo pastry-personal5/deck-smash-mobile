@@ -2,6 +2,7 @@ import Application
 import Foundation
 import Infrastructure  // Only startup code may import this layer.
 import SwiftUI
+import UserNotifications
 
 @main
 struct DeckSmashApp: App {
@@ -11,9 +12,14 @@ struct DeckSmashApp: App {
                 in: folder, device: await UIDevice.current.identifierForVendor)
         },
         startFresh: { try DataFolder(folder).startFresh() },
-        expiry: AppExpiry.date)
+        expiry: AppExpiry.date, reminder: ReminderModel(centre: .iOS))
 
     private nonisolated static let folder = URL.applicationSupportDirectory.appending(path: "Data")
+
+    /// iOS does not keep it.
+    private static let silence = SilenceWhileOpen()
+
+    init() { UNUserNotificationCenter.current().delegate = Self.silence }
 
     var body: some Scene {
         WindowGroup {

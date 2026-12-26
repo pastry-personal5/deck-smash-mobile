@@ -2,6 +2,9 @@ import Foundation
 
 /// When this install stops opening, from its signing profile. Each device has its own.
 enum AppExpiry {
+    /// How long before it the app warns, in Problems and with a notification.
+    static let warning: TimeInterval = 48 * 3_600
+
     /// Nothing in the simulator, which needs no profile.
     static var date: Date? {
         date(of: Bundle.main.bundleURL.appending(path: "embedded.mobileprovision"))

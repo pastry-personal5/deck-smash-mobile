@@ -81,6 +81,7 @@ final class AppModel {
     let sound = SoundModel()
     let askAI = AskAIModel()
     let syncing: SyncModel
+    let reminder: ReminderModel
 
     /// When this install stops opening, if known.
     let expiry: Date?
@@ -94,10 +95,12 @@ final class AppModel {
     init(
         open: @escaping @Sendable () async throws -> Services,
         startFresh: @escaping @Sendable () async throws -> Void,
-        syncing: SyncModel? = nil, expiry: Date? = nil
+        syncing: SyncModel? = nil, expiry: Date? = nil, reminder: ReminderModel? = nil
     ) {
         self.expiry = expiry
         self.syncing = syncing ?? SyncModel()
+        self.reminder = reminder ?? ReminderModel()
+        self.reminder.expiry = expiry
         self.open = open
         self.startFresh = startFresh
         imports.onSaved = { [weak self] in
@@ -134,8 +137,19 @@ final class AppModel {
         updateSound()
         syncing.isActive = isActive
         syncing.request()
-        // Syncs once more if there was something to save.
-        if !isActive { Task { await newCards.save() } }
+        if isActive {
+            Task { await reminder.loadPermission() }
+        } else {
+            let time = BackgroundTime("Reminder")
+            Task {
+                // Syncs once more if there was something to save.
+                await newCards.save()
+                // Afterwards, because the daily limit can decide which day has cards.
+                reminder.replace()
+                await reminder.finish()
+                time.end()
+            }
+        }
     }
 
     private func updateSound() { study?.isOnScreen = isInFront && screen == .study }
@@ -173,6 +187,7 @@ final class AppModel {
             try await syncing.start(with: services.sync)
             self.services = services
             askAI.browse = services.browse
+            reminder.browse = services.browse
             sound.setting = services.changeSetting
             askAI.setting = services.changeSetting
             await askAI.load()
@@ -228,16 +243,6 @@ final class AppModel {
         self.ready = nil
     }
 
-    /// The expiry date, from two days before.
-    func expiring(at now: Date = .now) -> Date? {
-        expiry.flatMap { $0.timeIntervalSince(now) <= 48 * 3_600 ? $0 : nil }
-    }
-
-    /// What is known already. Never starts a check.
-    func hasProblems(at now: Date = .now) -> Bool {
-        expiring(at: now) != nil || problems?.isEmpty == false
-    }
-
     func checkForProblems() async {
         guard let services else { return }
         CardSound.mixWithOthers()
@@ -260,6 +265,7 @@ final class AppModel {
     /// Puts the damaged data aside and starts with an empty app.
     func startOver() async {
         await syncing.finish()
+        await reminder.finish()
         do {
             try await startFresh()
             await start()
@@ -315,11 +321,24 @@ final class AppModel {
         newCards.setting = nil
         sound.disconnect()
         askAI.disconnect()
+        reminder.browse = nil
         problems = nil
         lastCheck = nil
         today = nil
         ready = nil
         screen = .home
         state = .failed(StartupProblem(error))
+    }
+}
+
+extension AppModel {
+    /// The expiry date, from two days before.
+    func expiring(at now: Date = .now) -> Date? {
+        expiry.flatMap { $0.timeIntervalSince(now) <= AppExpiry.warning ? $0 : nil }
+    }
+
+    /// What is known already. Never starts a check.
+    func hasProblems(at now: Date = .now) -> Bool {
+        expiring(at: now) != nil || problems?.isEmpty == false
     }
 }

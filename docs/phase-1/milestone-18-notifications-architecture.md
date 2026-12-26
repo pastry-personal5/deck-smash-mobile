@@ -1,8 +1,8 @@
 # P1-M18 architecture: Notifications
 
-Status: Draft
+Status: Active
 
-One plan covers the daily reminder and the expiry warning. See the [overview](milestone-18-notifications-overview.md) for the decisions and proposals and the [execution plan](milestone-18-notifications-execution-plan.md) for the checks.
+One plan covers the daily reminder and the expiry warning. See the [overview](milestone-18-notifications-overview.md) for the decisions and the [execution plan](milestone-18-notifications-execution-plan.md) for the checks.
 
 ## When the user leaves the app
 
@@ -26,7 +26,7 @@ flowchart LR
 | `ReminderModel` | App, `Settings/` | Keeps the switch and time, reads and requests permission, and replaces what is pending |
 | `BackgroundTime` | App, `Device/` | Moves out of `SyncModel`, where it is private. Its task name becomes a parameter |
 | `AppModel` | App | Owns `ReminderModel`, passes on the [expiry date](milestone-17-install-expiry-architecture.md#using-the-date), and tells it when the app opens and when the user leaves |
-| `ReminderView`, `SettingsView`, `Words` | App | The Reminder screen, its Settings row and the [notification texts](../ux/messages.md#notifications). The warning reuses `Words.expiry`, which Problems shows |
+| `ReminderView`, `SettingsView`, `Words` | App | The Reminder screen, its Settings row and the [notification texts](../ux/messages.md#notifications). The warning names the same day and time as Problems. Its text is shorter, because iOS shows one line of title and two of text |
 
 `NotificationCentre` is not a protocol, because [only an inner layer may need one](../software-architecture.md#rules). `Services` passes `study` as a closure in the same way.
 
@@ -51,13 +51,13 @@ For each calendar day:
 
 1. Let the calendar turn the chosen time into a real instant. When summer time skips that time, take the next one that exists. When it occurs twice, take the first.
 2. Find the study day of that instant with the [Domain rule](../software-architecture.md#domain), using the UTC offset at that instant. Before 04:00 it is the previous study day.
-3. Keep it if its study day is not before the first one, it lies in the future, it is before expiry, and it is within the [proposed limit](milestone-18-notifications-overview.md#proposed), counted from now.
+3. Keep it if its study day is not before the first one, it lies in the future, it is before expiry, and it is within the [limit](milestone-18-notifications-overview.md#decided-for-this-milestone), counted from now.
 
-**Expiry warning.** Use the expiry instant and the [proposed lead time](milestone-18-notifications-overview.md#proposed). Leave the warning out if the date is unknown or the warning time has passed. The [owner's decision](milestone-18-notifications-overview.md#decided-by-the-owner) applies regardless of the reminder setting or the first day with cards.
+**Expiry warning.** Use the expiry instant and the [lead time](milestone-18-notifications-overview.md#decided-for-this-milestone). Leave the warning out if the date is unknown or the warning time has passed. The [owner's decision](milestone-18-notifications-overview.md#decided-by-the-owner) applies regardless of the reminder setting or the first day with cards.
 
 | Notification | Identifier | Trigger |
 |---|---|---|
-| Reminder | One per calendar day, made from its date | `UNCalendarNotificationTrigger` with year, month, day, hour and minute from step 1. It has no time zone, so it follows the device's clock when the user travels |
+| Reminder | One per calendar day, made from its date | `UNCalendarNotificationTrigger` with month, day, hour and minute from step 1. It has no time zone, so it follows the device's clock when the user travels. The year is left out, because it depends on the kind of calendar set in iOS |
 | Warning | One fixed identifier | `UNTimeIntervalNotificationTrigger`, because expiry is the same instant everywhere |
 
 Neither repeats. At most 31 requests are pending. iOS keeps 64.
@@ -77,7 +77,7 @@ Replace when the user leaves the app, when a Reminder setting changes and when a
 - **One replacement at a time.** A request during a replacement makes it run once more, as `SyncModel.request()` does. Each run reads the settings again, so an old plan cannot win and turning the time wheel does not start many runs.
 - **Add first, then remove.** Adding a request replaces the pending one with the same identifier. Afterwards remove the identifiers that are not in the new plan. If iOS stops the app halfway, no notification is lost. Removing everything first could lose the warning, and Apple documents removal as asynchronous.
 - **After New Cards has saved.** Leaving the app also saves a typed daily limit, which can change the first day. Plan after `newCards.save()` in the same task.
-- **Background time** is requested before the first `await`. Sync asks for its own.
+- **Background time** is requested in `AppModel`, before New Cards saves, and ends after the replacement. Sync asks for its own.
 - **If the decks cannot be read,** leave everything pending as it is. With the reminder off, the decks are not read at all.
 - **After a startup problem,** `ReminderModel` lets go of `BrowseLibrary` like the other models, because a fresh start needs the database closed.
 
@@ -85,7 +85,7 @@ Leaving also starts a sync. Cards that arrive after the library was read count t
 
 ## While the app is open
 
-Apple's documentation says that without a delegate, iOS shows a notification over the open app. With a delegate that does not implement [`willPresent`](https://developer.apple.com/documentation/usernotifications/unusernotificationcenterdelegate/usernotificationcenter(_:willpresent:withcompletionhandler:)), it stays silent. So an empty delegate is enough for the [proposed behaviour](milestone-18-notifications-overview.md#proposed). Set it in `DeckSmashApp.init`, before launch ends, and keep a reference, because iOS holds it weakly.
+Apple's documentation says that without a delegate, iOS shows a notification over the open app. With a delegate that does not implement [`willPresent`](https://developer.apple.com/documentation/usernotifications/unusernotificationcenterdelegate/usernotificationcenter(_:willpresent:withcompletionhandler:)), it stays silent. So an empty delegate is enough for the [behaviour we want](milestone-18-notifications-overview.md#decided-for-this-milestone). Set it in `DeckSmashApp.init`, before launch ends, and keep a reference, because iOS holds it weakly.
 
 ## Decisions
 

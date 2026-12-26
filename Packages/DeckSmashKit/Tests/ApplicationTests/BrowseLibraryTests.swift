@@ -129,6 +129,51 @@ import Testing
         #expect(sum == 6 && today == StudyNumbers(new: 20, learning: 0, due: 4))
     }
 
+    // MARK: The first day with cards
+
+    private func firstDay(at time: Int64) async throws -> Int? {
+        try await BrowseLibrary(store: library.store).firstStudyDay(at: moment(time))
+            .map { $0.number - StudyDay(moment(0)).number }
+    }
+
+    @Test func firstStudyDayOfAllDecks() async throws {
+        // The same two words in both directions.
+        let (journal, _) = try await start(words: 2)
+        #expect(try await firstDay(at: 0) == 0)
+        try await grade(2, of: decks[0], .easy, in: journal, at: 0)
+        // The other direction waits for tomorrow.
+        #expect(try await firstDay(at: 100) == 1)
+        try await grade(2, of: decks[1], .easy, in: journal, at: Self.day)
+        // Without the new backward cards, each deck has its own next day. The earlier one counts.
+        try await journal.record([.setting(.newCardsPerDay(0))], at: moment(Self.day + 50))
+        var next: [DeckSummary.NextCards?] = []
+        for deck in decks {
+            let session = StudySession(
+                deck: deck, store: library.store, library: library.packages, journal: journal)
+            next.append(try await session.summary(at: moment(Self.day + 100)).nextCards)
+        }
+        #expect(next[0] != next[1])
+        #expect(try await firstDay(at: Self.day + 100) == 8)
+        // Without study, the cards stay due.
+        #expect(try await firstDay(at: 30 * Self.day) == 30)
+    }
+
+    @Test func firstStudyDayFollowsTheDailyLimit() async throws {
+        _ = try await library.openJournal()
+        #expect(try await firstDay(at: 0) == nil)
+        let (journal, _) = try await start(words: 30)
+        try await grade(20, of: decks[0], .easy, in: journal, at: 0)
+        #expect(try await firstDay(at: 100) == 1)
+        try await journal.record([.setting(.newCardsPerDay(0))], at: moment(200))
+        #expect(try await firstDay(at: 300) == 8)
+    }
+
+    @Test func noStudyDayWhenNewCardsAreOff() async throws {
+        let (journal, _) = try await start(words: 2)
+        try await journal.record([.setting(.newCardsPerDay(0))], at: moment(100))
+        #expect(try await firstDay(at: 200) == nil)
+    }
+
     // MARK: Manage Decks
 
     @Test func detailsOfADeckFromTwoFiles() async throws {

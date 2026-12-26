@@ -6,6 +6,8 @@ Changes of plan in [Phase 1](phase-1.md), newest first: milestones reordered or 
 
 ## 2026-12-27
 
+- **P1-M18, a shorter warning:** the plan reused the text of Problems. The simulator showed that iOS cuts its title off before the date, so the date moved to the text, and the text was shortened to two lines.
+- **P1-M18, no year in the reminder's date parts:** the plan included it. It differs between the calendars that iOS offers, and is not needed within 30 days.
 - **P1-M20 added:** the owner asked for a choice of what the daily limit counts, and for a shorter Appearance screen. It does not depend on P1-M18.
 - **P1-M19 added, and done before P1-M18:** the owner asked for grade buttons without blue and for long answers that do not scroll behind them. It does not depend on P1-M18.
 - **P1-M17, the notice moved to Problems:** the owner wants it there and not on Home. The same request made Problems open without checking the decks, and put a mark on its button.

@@ -6,6 +6,7 @@ struct SettingsView: View {
     let askAI: AskAIModel
     let sound: SoundModel
     let syncing: SyncModel
+    let reminder: ReminderModel
     let expiry: Date?
     /// Whether one of its screens is open.
     @Binding var isDetailOpen: Bool
@@ -18,10 +19,12 @@ struct SettingsView: View {
             row("Appearance", value: appearance.name) { AppearanceView() }
             row("Sound", value: sound.choice.title) { SoundView(model: sound) }
             row("Ask AI") { AskAIView(model: askAI) }
+            row("Reminder", value: Words.reminder(reminder)) { ReminderView(model: reminder) }
             row("Sync", value: Words.syncValue(syncing.status)) { SyncView(model: syncing) }
             row("About", value: AboutView.version) { AboutView(expiry: expiry) }
         }
         .task { await newCards.load() }
+        .task { await reminder.loadPermission() }
         .navigationTitle("Settings")
         .navigationBarTitleDisplayMode(.inline)
     }

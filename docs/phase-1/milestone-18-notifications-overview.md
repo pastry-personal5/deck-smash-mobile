@@ -1,6 +1,6 @@
 # P1-M18 overview: Notifications
 
-Status: Draft
+Status: Active
 
 Remind the user to study and warn when the install is about to expire. The [architecture](milestone-18-notifications-architecture.md) covers both notifications and the [execution plan](milestone-18-notifications-execution-plan.md) gives the checks.
 
@@ -16,11 +16,11 @@ On 2026-12-26, for the original P1-M16 plan.
 |---|---|
 | Expiry warning while the daily reminder is off | Still sent, if notifications were allowed earlier. Without permission, the [notice in Problems](../ux/messages.md#problems) remains. It was on Home until the owner [moved it](milestone-17-install-expiry-overview.md#decided-by-the-owner) |
 
-## Proposed
+## Decided for this milestone
 
-These proposals await review. They are accepted if the owner asks to carry out the plan unchanged.
+As proposed in the plan. Accepted when the owner had it carried out on 2026-12-27.
 
-| Topic | Proposal |
+| Topic | Decision |
 |---|---|
 | Initial reminder time | 08:00 |
 | Reminder turned on, but notifications not allowed | The switch stays on and the [message with Open iPhone Settings](../ux/messages.md#notifications) appears. The Settings row shows "Off" until permission is granted |
@@ -47,14 +47,14 @@ These proposals await review. They are accepted if the owner asks to carry out t
 
 ## Completion checklist
 
-- [ ] The reminder starts off. Only turning it on asks for permission. The screen and Settings row reflect permission being granted, refused or changed later in iOS.
-- [ ] The switch and time survive a restart. They are not in the log, so other devices keep their own.
-- [ ] With fixed dates, reminders start on the first study day with cards, come once per calendar day and stop before expiry. Tests cover a time before 04:00, summer time, a deck done for today, no cards, and the proposed limits with missing or distant expiry dates.
-- [ ] Turning the reminder off or changing its time replaces the pending reminders. Leaving the app while the permission prompt is open cannot restore an old plan.
-- [ ] A daily limit typed just before leaving counts. If the decks cannot be read, the pending notifications stay.
-- [ ] The warning is planned 48 hours before expiry and never in the past. It follows the [owner's decision](#decided-by-the-owner) even with no cards.
-- [ ] After a reinstall, opening and leaving the app once replaces the old warning. A missing expiry date leaves no warning.
-- [ ] In the simulator, a reminder and, with a made-up profile, the warning each arrive once with the app in the background. Neither appears while the app is open.
-- [ ] The Reminder row and screen were reviewed in the simulator on iPhone and iPad, in light and dark mode and at the largest text size.
+- [x] The reminder starts off. Only turning it on asks for permission. The screen and Settings row reflect permission being granted, refused or changed later in iOS.
+- [x] The switch and time survive a restart. They are not in the log, so other devices keep their own.
+- [x] With fixed dates, reminders start on the first study day with cards, come once per calendar day and stop before expiry. Tests cover a time before 04:00, summer time, a deck done for today, no cards, and the limits with missing or distant expiry dates.
+- [x] Turning the reminder off or changing its time replaces the pending reminders. Leaving the app while the permission prompt is open cannot restore an old plan.
+- [x] A daily limit typed just before leaving counts. If the decks cannot be read, the pending notifications stay.
+- [x] The warning is planned 48 hours before expiry and never in the past. It follows the [owner's decision](#decided-by-the-owner) even with no cards.
+- [x] After a reinstall, opening and leaving the app once replaces the old warning. A missing expiry date leaves no warning.
+- [x] In the simulator, a reminder and, with a made-up profile, the warning each arrive once with the app in the background. Neither appears while the app is open.
+- [x] The Reminder row and screen were reviewed in the simulator on iPhone and iPad, in light and dark mode and at the largest text size.
 - [ ] On the owner's iPhone, one reminder arrives at the chosen time with the app closed.
-- [ ] `make check` passes and the affected docs are up to date.
+- [x] `make check` passes and the affected docs are up to date.

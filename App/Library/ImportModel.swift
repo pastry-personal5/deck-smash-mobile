@@ -140,10 +140,11 @@ final class ImportModel {
 }
 
 extension Moment {
-    static var now: Moment {
-        let date = Date.now
-        return Moment(
+    static var now: Moment { Moment(.now, in: .current) }
+
+    init(_ date: Date, in zone: TimeZone) {
+        self.init(
             time: Int64(date.timeIntervalSince1970 * 1_000),
-            offset: TimeZone.current.secondsFromGMT(for: date) / 60)
+            offset: zone.secondsFromGMT(for: date) / 60)
     }
 }

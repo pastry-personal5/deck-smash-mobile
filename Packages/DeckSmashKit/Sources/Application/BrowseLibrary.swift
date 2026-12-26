@@ -81,6 +81,27 @@ public struct BrowseLibrary: Sendable {
         }
     }
 
+    /// The first study day with cards in any deck, if nothing is studied until then. Later days
+    /// have cards too, because cards stay due.
+    @concurrent
+    public func firstStudyDay(at now: Moment) async throws -> StudyDay? {
+        try store.read { tables in
+            let summary = DeckSummary(
+                try sortedDecks(tables).flatMap { try tables.cards(in: $0.name) }, at: now,
+                settings: LogState(try tables.changes()).settings,
+                studiedToday: try tables.studied(on: StudyDay.counted(at: now)),
+                studiedTomorrow: try tables.studied(on: StudyDay.counted(at: now.nextDay)))
+            if summary.numbers != StudyNumbers(new: 0, learning: 0, due: 0) {
+                return StudyDay(now)
+            }
+            return switch summary.nextCards {
+            case .tomorrow: StudyDay(now).advanced(by: 1)
+            case .later(let day): day
+            case nil: nil
+            }
+        }
+    }
+
     @concurrent
     public func contents() async throws -> Contents {
         try store.read { tables in

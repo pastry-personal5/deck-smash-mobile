@@ -308,9 +308,11 @@ The last sync, on the Sync screen and in its Settings row, uses the same words a
 | When | Title | Text |
 |---|---|---|
 | Daily reminder | Time to study | Your cards are ready. |
-| Two days before the app expires | Deck Smash stops opening on *Sat 2 Jan at 00:30* | Install it again with make install, over this one. Do not delete it first. |
+| Two days before the app expires | Deck Smash stops opening soon | It works until *Sat 2 Jan at 00:30*. Run make install. Do not delete it first. |
 
-The app asks for permission only when the user turns on the daily reminder. Without permission, the expiry warning appears only in [Problems](#problems).
+The app asks for permission only when the user turns on the daily reminder. Without permission, the expiry warning appears only in [Problems](#problems). While the app is open, neither notification appears.
+
+The Reminder screen always says: Only on this iPhone.
 
 If notifications are turned off in iOS, the Reminder screen shows:
 

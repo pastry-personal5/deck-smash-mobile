@@ -136,6 +136,24 @@ enum Words {
         let title, advice: String
     }
 
+    // MARK: Notifications
+
+    /// Shorter than in Problems, because iOS cuts off a long title and more than two lines.
+    static func expiryWarning(_ date: Date) -> ProblemText {
+        ProblemText(
+            title: "Deck Smash stops opening soon",
+            advice: "It works until \(dayAndTime(date)). Run make install. Do not delete it first.")
+    }
+
+    static let reminder = ProblemText(title: "Time to study", advice: "Your cards are ready.")
+
+    /// In the Settings row.
+    static func reminder(_ model: ReminderModel) -> String {
+        guard model.isOn, !model.needsPermission else { return "Off" }
+        return ReminderModel.date(minutes: model.minutes)
+            .formatted(Date.FormatStyle(timeZone: .gmt).hour().minute())
+    }
+
     static let noProblems = ProblemText(
         title: "No problems", advice: "Everything in your decks can be shown and played.")
 

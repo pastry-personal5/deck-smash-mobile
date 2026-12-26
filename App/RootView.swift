@@ -225,7 +225,7 @@ struct MainView: View {
                 case .settings:
                     SettingsView(
                         newCards: model.newCards, askAI: model.askAI, sound: model.sound,
-                        syncing: model.syncing, expiry: model.expiry,
+                        syncing: model.syncing, reminder: model.reminder, expiry: model.expiry,
                         isDetailOpen: $isSettingOpen)
                 case .study:
                     if let study = model.study {

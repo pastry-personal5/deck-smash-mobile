@@ -2,7 +2,6 @@ import Application
 import Domain
 import Foundation
 import Observation
-import UIKit
 
 /// Decides when to sync, and never runs two syncs at once.
 @MainActor @Observable
@@ -59,7 +58,7 @@ final class SyncModel {
     private func run() async {
         isWorking = true
         // The user often leaves the app while it syncs.
-        let time = BackgroundTime { [weak self] in
+        let time = BackgroundTime("Sync") { [weak self] in
             self?.isRequested = false
             self?.current?.cancel()
         }
@@ -102,25 +101,5 @@ final class SyncModel {
         }
         status = outcome.status
         if outcome.hasChanges { await onChanges() }
-    }
-}
-
-/// Asks iOS not to suspend the app until this ends.
-@MainActor
-private final class BackgroundTime {
-    private var task = UIBackgroundTaskIdentifier.invalid
-
-    init(onExpiration: @escaping @MainActor () -> Void) {
-        task = UIApplication.shared.beginBackgroundTask(withName: "Sync") { [weak self] in
-            onExpiration()
-            // iOS closes the app if this comes late.
-            self?.end()
-        }
-    }
-
-    func end() {
-        guard task != .invalid else { return }
-        UIApplication.shared.endBackgroundTask(task)
-        task = .invalid
     }
 }

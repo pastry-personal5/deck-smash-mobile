@@ -523,14 +523,14 @@ Sound
 | **Appearance** | Auto, Dark or Light. Auto follows iOS and is the default. Also the text size of answers: 70% to 100% of the deck's size in steps of 5, 85% at first. Each device keeps its own |
 | **Ask AI** | The word field for each kind of note in the library. Tapping a field opens its choices. The first field is used by default. Shared by the user's devices |
 | **Sound** | What happens to [sound from other apps](#sound) during study: one of four choices, "Lower music, pause talk" at first. The text below explains the current choice. Shared by the user's devices |
-| **Reminder** | On or off, and the time. Off at first. Turning it on asks for permission to send notifications. It is skipped on a day when this device has nothing left to study, as far as the app knew when it was last open |
+| **Reminder** | On or off, and the time. Off at first. 08:00 at first. Turning it on asks for permission to send notifications. It is skipped on a day when this device has nothing left to study, as far as the app knew when it was last open. Each device keeps its own |
 | **Sync** | The sync folder, the last sync, Sync Now and Change Sync Folder. Before a folder is picked, only Choose Sync Folder |
 | **About** | The version, and "Works until": the day and time when the [weekly install](research/publishing.md#cost) ends |
 
 - **Each of these screens has a Back button** to Settings instead of the Menu button.
 - **Changes apply at once**, except New Cards while typing. There is no Save button.
-- **So far Settings has New Cards, Appearance, Sound, Ask AI, Sync and About.** Reminder comes with its milestone.
-- Reminder shows "Off" when disabled. Sync shows "Stopped" or "Not set up" when it has no time to show. Ask AI leads to a list of word fields.
+- **[Notifications](ux/messages.md#notifications)** make the default sound. None appears while the app is open. Tapping one opens the app where the user left it.
+- Reminder shows "Off" when disabled, and while iOS does not allow notifications. Sync shows "Stopped" or "Not set up" when it has no time to show. Ask AI leads to a list of word fields.
 - **To keep light and dark mode right,** take it only from SwiftUI's `colorScheme` or from colours that adapt by themselves, never from the iOS setting directly.
 
 ## First use
