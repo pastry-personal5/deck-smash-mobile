@@ -21,6 +21,10 @@ Every doc, one line each. Read only the one you need. The rules for writing docs
 | [P1-M9 overview](phase-1/milestone-09-showing-cards-overview.md) | What showing cards must do, the owner's decisions, and the checklist |
 | [P1-M9 architecture](phase-1/milestone-09-showing-cards-architecture.md) | How a note becomes a card on screen, and how harmful cards are contained |
 | [P1-M9 execution plan](phase-1/milestone-09-showing-cards-execution-plan.md) | The order of work, and how each step is checked |
+| [P1-M10 overview](phase-1/milestone-10-scheduling-overview.md) | What scheduling must do, what was decided for it, and the checklist |
+| [P1-M10 architecture](phase-1/milestone-10-scheduling-architecture.md) | How grades become due dates, the next card and the three numbers |
+| [P1-M10 execution plan](phase-1/milestone-10-scheduling-execution-plan.md) | The order of work, and how each step is checked |
+| [Phase 1 changelog](phase-1/changelog.md) | Changes of plan, and departures from execution plans |
 | [Development process](development-process.md) | Phases, milestones, plan files, and what each status means |
 | [Contribution guide](contribution-guide.md) | Setup, checks and commit messages |
 

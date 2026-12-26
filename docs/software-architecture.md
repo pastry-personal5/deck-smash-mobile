@@ -43,7 +43,7 @@ Arrows show who may import whom. Nothing points outward.
 
 ## Folders
 
-So far Home, Import, an early Study screen, the package reader, and the log and database exist. The other folders inside `App/` and `Infrastructure/` come with the first feature that needs them.
+So far Home, Import, an early Study screen, the package reader, the log and database, and scheduling exist. The other folders inside `App/` and `Infrastructure/` come with the first feature that needs them.
 
 ```text
 Makefile                     every command; run `make` to list them
@@ -53,6 +53,7 @@ App/                         iPhone and iPad app
   AppModel.swift             the current screen, the decks, and startup problems
   RootView.swift  SideMenu.swift
   Words.swift                text that depends on values
+  NumbersView.swift          New, Learning and Due, in their colours
   AppIcon.icon/              app icon, in every iOS look; edit it in Icon Composer
   Library/ Study/ Settings/  one folder per area: views and view models
   Device/                    audio, card web view, reminders, expiry warning
@@ -79,7 +80,8 @@ Packages/DeckSmashKit/
 | `ImportPreview` | What importing some files would do: the decks, the questions about renamed decks, and the renames to record |
 | `LogState` | What all entries add up to: the packages in use, the present deck names and the settings |
 | `Moment`, `StudyDay` | A time with its UTC offset, and the study day it belongs to. A day starts at 04:00 local time. The [fix for UTC days](research/cards-and-scheduling.md#scheduling) lives here and nowhere else. A review never counts as earlier than the one before it, even after a flight west |
-| `Schedule` | Whether a card is new, learning or in review, and when it is due. FSRS's separate state for relearning counts as learning |
+| `Schedule` | Whether a graded card is learning or in review, when it is due, and the days of its first and last grade. A new card has none. FSRS's separate state for relearning counts as learning |
+| `Sibling` | Makes the [sibling key](phase-1/milestone-10-scheduling-architecture.md#siblings) of a card |
 | `StudyQueue` | Chooses the next card of one deck, and counts what is left |
 | `CardRenderer` | Fills a template and adds the [page defaults](ux-design.md#how-cards-look) for light or dark mode and text size. Returns the HTML, the sounds in order, and a list of anything unsupported. [Details](phase-1/milestone-09-showing-cards-architecture.md#the-renderer) |
 | `Settings` | The current settings, taken from the log |
@@ -96,7 +98,9 @@ The user picks one deck at a time. Its cards come in this order:
 
 New cards come in deck order.
 
-In steps 2 and 3, skip a card if a **sibling** in any deck was already studied today. Siblings are cards of the same note, or the same word in the opposite direction. The import works out a sibling key once, so the queue needs no knowledge of deck names. In the owner's decks, removing the direction from the deck name and matching `Headword` pairs all 852 words.
+In steps 2 and 3, skip a card if a **sibling** in any deck was already studied today. Siblings are cards of the same note, or the same word in the opposite direction. Every import or rename works out the [sibling keys](phase-1/milestone-10-scheduling-architecture.md#siblings) again, so the queue needs no knowledge of deck names. In the owner's decks, removing the direction from the deck name and matching `Headword`, the first field, pairs all 852 words.
+
+**Today includes grades dated tomorrow,** for the limit and for siblings. That happens after a flight west. [Details](phase-1/milestone-10-scheduling-architecture.md#the-queue)
 
 **Counts use the same rules**, so the [three numbers](ux-design.md#the-numbers) always match the cards that follow. The totals for all decks count a pair of siblings once and the daily limit once, so they can be lower than the sum of the decks. Tomorrow's counts include cards skipped today because of a sibling.
 

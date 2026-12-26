@@ -119,16 +119,17 @@ A `remove` entry takes one package out of use. It is written in two cases:
 | `install` | install ID, device ID, saved folder access | No, but replaceable |
 | `log_file` | path, size and date when last read | Yes |
 | `package` | hash, file name, latest import, whether the file is on this device | Yes |
-| `package_saved`, `package_deck`, `package_card`, `note_type`, `note` | What each package holds, even where another package's note wins; sibling key | Yes |
+| `package_saved`, `package_deck`, `package_card`, `note_type`, `note` | What each package holds, even where another package's note wins | Yes |
 | `deck` | name, autoplay on or off | Yes |
-| `card` | deck, `guid`, card number, position, and the package and note that won; state, due time or study day | Yes |
+| `card` | deck, `guid`, card number, position, the package and note that won, and the [sibling key](../phase-1/milestone-10-scheduling-architecture.md#siblings) | Yes |
 | `review` | entry ID, card, time, grade | Yes |
+| `schedule` | card; when a learning card is due, or the due day; the days of the first and the last grade. Kept for cards of deleted decks too, which still count for the daily limit | Yes |
 
-`install`, `log_file` and `published` come with sync (P1-M12). Sibling keys, states and due times come with scheduling (P1-M10). Settings have no table, because the log holds few of them.
+`install`, `log_file` and `published` come with sync (P1-M12). Settings have no table, because the log holds few of them.
 
 Every import and removal chooses the winning notes again from the `package_…` and `note` tables, with the same code as a rebuild. A renamed deck also saves all reviews again.
 
-A version number says which app made the rebuildable tables. If it differs, they are rebuilt at startup, in one transaction with the new number. The number must also change when the app learns to apply a new kind of entry or setting.
+A version number says which app made the rebuildable tables. If it differs, they are rebuilt at startup, in one transaction with the new number. The number must also change when the app learns to apply a new kind of entry or setting, and when a schedule or a sibling key comes out differently, for example after an update of the scheduling library. Otherwise saved schedules would stay as the old app made them.
 
 `published` means the entry has been seen in, or written to, a file in the sync folder.
 

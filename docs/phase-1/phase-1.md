@@ -27,7 +27,7 @@ Version 1.0.0 of Deck Smash, on the owner's iPhone and iPad. Decided by the owne
 | P1-M7 | Log and database ([overview](milestone-07-log-and-database-overview.md), [execution plan](milestone-07-log-and-database-execution-plan.md)): the permanent log, and tables that can be rebuilt from it | Done | Required |
 | P1-M8 | Home and import ([overview](milestone-08-home-and-import-overview.md), [execution plan](milestone-08-home-and-import-execution-plan.md)): deck list, side menu, import preview, renamed decks, opening files from Files or AirDrop | Done | Required |
 | P1-M9 | Showing cards ([overview](milestone-09-showing-cards-overview.md), [architecture](milestone-09-showing-cards-architecture.md), [execution plan](milestone-09-showing-cards-execution-plan.md)): templates, dark mode, text size, images, protection against untrusted decks | Done | Required |
-| P1-M10 | Scheduling: FSRS-6, the study day, the daily limit, both directions on different days, the three numbers | Planned | Required |
+| P1-M10 | Scheduling ([overview](milestone-10-scheduling-overview.md), [architecture](milestone-10-scheduling-architecture.md), [execution plan](milestone-10-scheduling-execution-plan.md)): FSRS-6, the study day, the daily limit, both directions on different days, the three numbers | Done | Required |
 | P1-M11 | Studying: Ready, Study with sound and grades, the done screen | Planned | Required |
 | P1-M12 | Sync: the sync folder, its Settings screen, the "Two devices agree" test | Planned | Required |
 | P1-M13 | iPad layout: the deck list beside the card | Planned | Required |
@@ -38,7 +38,7 @@ Version 1.0.0 of Deck Smash, on the owner's iPhone and iPad. Decided by the owne
 
 **P1-M4 is done when** an empty app runs on the iPhone, the [three layers](../software-architecture.md#layers) exist, and one command runs the tests, lint and format checks. It includes no feature, no library and no iCloud test. All of it is met: the layers exist, `make check` passes, and the owner confirmed on 2026-12-26 that the app opened on the iPhone.
 
-**P1-M5 to P1-M17** were ordered by the owner on 2026-12-26. They are themes only: each gets its [plan docs](../development-process.md#plan-files) before it starts. P1-M10 is next.
+**P1-M5 to P1-M17** were ordered by the owner on 2026-12-26. They are themes only: each gets its [plan docs](../development-process.md#plan-files) before it starts. P1-M11 is next.
 
 - **The first real study is possible after P1-M11.** Sync comes right after it, because until then progress is only on the iPhone and in its backup.
 - **All tests in P1-M5 passed,** so P1-M12 keeps its plan of an iCloud Drive folder.

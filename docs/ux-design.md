@@ -494,7 +494,7 @@ The owner's 20 decks set no colours at all and a fixed text size of 20 pixels. T
 **[Exempt in version 1.0.0](phase-1/phase-1.md#exempt):** VoiceOver and Reduce Motion. The app is not designed or tested for them yet. The rules below still apply.
 
 - **Touch size:** buttons are at least 44 by 44 points, [Apple's standard size](https://developer.apple.com/design/human-interface-guidelines/accessibility). Play buttons inside a card are at least 28 by 28, Apple's minimum, because lines of text are close together.
-- **Large text:** the app's own text grows with the iOS setting, and cards grow up to double. At the largest sizes the grades become two rows of two. On Home, the headings disappear and each deck shows its numbers below the name, each with its own label.
+- **Large text:** the app's own text grows with the iOS setting, and cards grow up to double. At the largest sizes the grades become two rows of two. On Home, from the second largest of the ordinary text sizes on, the headings disappear and each deck shows its numbers below the name, each with its own label. Beside columns of that size, the names of two units would look the same.
 - **Never colour alone:** the numbers have headings on Home and labels on Ready and Today. Above Show Answer they are always in the same order, and zero is shown rather than left out.
 
 ## Decisions

@@ -53,6 +53,7 @@ Decided 2026-12-25, except where another date is given.
 | New cards a day | [20 by default](study-experience.md#daily-workload), across all decks |
 | Both directions of a word | [On different days](study-experience.md#daily-workload) |
 | Scheduling | [FSRS-6 now, FSRS-7 later](cards-and-scheduling.md#why-not-fsrs-7). Decided 2026-12-26 |
+| Scheduling until there are grades, pairing decks by name, flights west | [As proposed in the plan of P1-M10](../phase-1/milestone-10-scheduling-overview.md#decided-for-this-milestone). Accepted when the owner had the plan carried out on 2026-12-26 |
 | Existing Anki progress | Not imported. Every card starts as new |
 | Which decks are studied | [One at a time](../ux-design.md#decisions), picked by the user. This replaces an earlier decision to always study all of them |
 | Undo | [None](../ux-design.md#decisions). A grade is final |

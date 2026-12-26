@@ -88,7 +88,7 @@ Tested on macOS 27. ai-anki-deck-creator uses MP3.
 | Relearning step, for a learned card after Again | 10 minutes | Library default |
 | Fuzz | Off | Library default |
 
-When a card comes back with these settings, from the code:
+When a card comes back with these settings. All 20 combinations were run on 2026-12-26, and `SchedulerTests` holds the exact days:
 
 | Card | Again | Hard | Good | Easy |
 |---|---|---|---|---|
@@ -102,7 +102,7 @@ No short step is longer than 15 minutes. The queue shows cards [up to 20 minutes
 
 ### Adding the library
 
-Not added yet. When scheduling is built:
+Added in P1-M10, as `FSRSScheduler`. These rules still apply:
 
 - **Name the exact version**, because an update can change due dates: `.package(url: "https://github.com/open-spaced-repetition/swift-fsrs", exact: "6.0.0")`. The product is `FSRS`. Only the Infrastructure layer uses it.
 - **Replay a card with `next`, one review at a time.** Do not use `reschedule`: it skips a review that fails and only prints the error.
@@ -139,9 +139,11 @@ We ran the same reviews through both. The gap is in memory stability, which sets
 | 08:00, then 10:00 the same day | 217% | 0% |
 | 23:30, then 00:30 | 0% | 0% |
 
-**The fix:** before calling the library, add the local UTC offset and subtract 4 hours. Reverse it on the due date. When local time goes back, as on a flight west, use the previous review's time instead. Without that, `swift-fsrs` counted −1 days and stability came out 7% too low. Daylight saving time was not tested.
+**The fix:** before calling the library, add the local UTC offset and subtract 4 hours. Reverse it on the due date. When local time goes back, as on a flight west, use the previous review's time instead. Without that, `swift-fsrs` counted −1 days and stability came out 7% too low. Daylight saving time makes no difference, because every review has its own offset.
 
-**Repeat the flight test with FSRS-6 weights.** From the code, `next` refuses −1 days with an error when it has these weights, so the 7% may come from FSRS-5 or from a skipped review. The fix is the same.
+**With FSRS-6 weights,** `next` refuses −1 days with an error, tested on 2026-12-26. The fix is the same.
+
+**Compared with Anki 26.11's own library** on 2026-12-26: stability and difficulty agree in 7 histories of up to 8 reviews, to 0.0001. The only difference is a review at exactly 04:00:00, which Anki counts as the day before.
 
 A [proposed change](https://github.com/open-spaced-repetition/swift-fsrs/pull/37) would let an app set the start of the day. We would still need the fix: it sets one time zone for the whole scheduler, and our log keeps one for each review.
 
