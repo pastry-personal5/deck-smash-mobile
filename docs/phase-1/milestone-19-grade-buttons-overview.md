@@ -1,6 +1,6 @@
 # P1-M19 overview: Grade buttons
 
-Status: Active
+Status: Done
 
 The four grade buttons lose their blue, and the card scrolls above them instead of behind them. The [architecture](milestone-19-grade-buttons-architecture.md) names the parts that change and the [execution plan](milestone-19-grade-buttons-execution-plan.md) gives the checks and results.
 

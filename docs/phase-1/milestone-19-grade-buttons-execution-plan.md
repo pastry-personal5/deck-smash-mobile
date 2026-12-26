@@ -1,6 +1,6 @@
 # P1-M19 execution plan: Grade buttons
 
-Status: Active
+Status: Done
 
 Change the style and the layout, then look at both. See the [overview](milestone-19-grade-buttons-overview.md#completion-checklist) for the checklist and the [architecture](milestone-19-grade-buttons-architecture.md) for the parts.
 
@@ -17,3 +17,4 @@ Checked on 2026-12-27.
 
 - **Simulator:** iPhone 18 Pro, with a sample card and a long card from an owner's deck. The question was seen in light mode at the normal text size only. The iPad uses the same views and was not looked at.
 - **`make check`:** passed, with 105 app tests. The package tests were up to date. A first run ended early with an incomplete app test log and no failed test. The cause was not found.
+- **Accepted:** the owner closed P1-M19 after installing it on the iPhone with `make install`.

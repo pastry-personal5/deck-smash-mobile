@@ -1,6 +1,6 @@
 # P1-M19 architecture: Grade buttons
 
-Status: Active
+Status: Done
 
 Only views in the app layer change. See the [overview](milestone-19-grade-buttons-overview.md) for the scope and the [execution plan](milestone-19-grade-buttons-execution-plan.md) for the checks.
 
