@@ -1,6 +1,6 @@
 # P1-M12 execution plan: Sync
 
-Status: Active
+Status: Done
 
 The order of work for sync, and how each step is checked. The goal and the checklist are in the [overview](milestone-12-sync-overview.md), the parts in the [architecture](milestone-12-sync-architecture.md).
 
@@ -17,7 +17,7 @@ The package comes first and is finished without the app, because two libraries a
 5. **"Two devices agree"**, in a new suite `TwoDevicesTests`: both study offline, import, rename, replace a deck and change a setting, then sync in turns until nothing changes. Compare their `snapshot()`. Repeat with several seeds, as in `AnyOrderTests`, and with a sync that is stopped after each step.
 6. **`SyncModel`, `StudySession` and `Words`**, in `AppTests` and `ApplicationTests`: when sync starts, a request during a sync, the repeat while waiting, each status line and notice, and a deck that is gone.
 7. **The screens:** Settings, Sync, the explaining sheet with the folder picker, and Home. Review them in the simulator in light mode, dark mode and at the largest text size.
-8. **The owner's iPhone**, after `make install`:
+8. **The owner's iPhone**, after `make install`. [Exempt](phase-1.md#exempt) since 2026-12-26 and not done. If sync misbehaves on the iPhone, start here:
    - Pick a new folder in iCloud Drive. The Mac shows the log and the deck files.
    - Grade some cards and leave the app at once. The grades reach the folder.
    - Restart the iPhone and sync again.
@@ -27,7 +27,7 @@ The package comes first and is finished without the app, because two libraries a
    - Pick a folder under "On My iPhone". See whether the app can tell that it is not in iCloud Drive.
 9. **Finish:** the docs below, the README, and `make check`.
 
-Before step 8, copy the owner's iPhone data to the Mac. The migration changes the only database with real progress.
+Before the first `make install` with this version, copy the owner's iPhone data to the Mac. The migration changes the only database with real progress.
 
 ## Docs to change
 

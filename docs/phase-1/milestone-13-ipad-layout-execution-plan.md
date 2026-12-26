@@ -6,7 +6,7 @@ The order of work for the iPad layout, and how each step is checked. The goal an
 
 ## Before the start
 
-P1-M12 still waits for its [check on the iPhone](milestone-12-sync-overview.md#completion-checklist). Milestones are done in order, so coding starts after it.
+P1-M12 is done, and its tests on the iPhone are [exempt](phase-1.md#exempt). The next `make install` may therefore be the first with its database change: [copy the iPhone's data to the Mac](milestone-12-sync-execution-plan.md#order-of-work) before it.
 
 ## Order of work
 

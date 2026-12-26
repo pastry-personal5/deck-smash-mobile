@@ -6,6 +6,7 @@ Changes of plan in [Phase 1](phase-1.md), newest first: milestones reordered or 
 
 ## 2026-12-26
 
+- **P1-M12, step 8:** the owner [exempted the tests on a real device](phase-1.md#exempt). P1-M12 closed after the automated checks and the simulator review.
 - **P1-M17 is now P1-M64:** the owner renumbered the Version 1.0.0 milestone. It stays last and its scope is unchanged. The numbers P1-M17 to P1-M63 are unused.
 - **P1-M12, who prevents two syncs at once:** the plan made `SyncWithFolder` an actor. It is a plain value, and `SyncModel` runs one sync at a time, because an actor alone would not have ensured it.
 - **P1-M12, database errors during a sync:** the plan showed the full screen for startup problems. The Sync screen says "Sync did not finish" instead, so that a failed sync never closes the card on screen.

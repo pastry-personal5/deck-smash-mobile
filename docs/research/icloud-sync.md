@@ -2,7 +2,7 @@
 
 Status: Done
 
-How decks, audio and progress move between an iPhone and an iPad without AnkiWeb and without Apple's paid developer program. Researched and decided 2026-12-25. Folder access [works on the owner's iPhone](#tested-on-an-iphone). Sync between two devices has not been tried.
+How decks, audio and progress move between an iPhone and an iPad without AnkiWeb and without Apple's paid developer program. Researched and decided 2026-12-25. Folder access [works on the owner's iPhone](#tested-on-an-iphone). The finished sync has not been tried on a real device, and [does not have to be](../phase-1/phase-1.md#exempt) for version 1.0.0.
 
 ## Decision
 

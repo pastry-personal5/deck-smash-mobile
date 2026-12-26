@@ -1,6 +1,6 @@
 # P1-M12 overview: Sync
 
-Status: Active
+Status: Done
 
 The user picks a folder in iCloud Drive, and decks, progress and settings travel through it between iPhone and iPad. The parts are in the [architecture](milestone-12-sync-architecture.md), the steps in the [execution plan](milestone-12-sync-execution-plan.md).
 
@@ -36,7 +36,7 @@ Proposed in this plan, and accepted when the owner had it carried out on 2026-12
 
 ## Out of scope
 
-- Sync between two real devices, which is [exempt](phase-1.md#exempt).
+- Sync between two real devices, and the owner's tests on the iPhone. Both are [exempt](phase-1.md#exempt).
 - The sync line on Today, "Files not ready" with Import Again and Delete, deleting decks, and the deleted screen (P1-M14). Until then, the Sync screen only counts files that are waiting.
 - The other Settings rows (P1-M14 to P1-M16), and the notice about the app's expiry (P1-M16).
 - The iPad layout (P1-M13). Until then, the iPad shows the iPhone's screens.
@@ -54,7 +54,7 @@ Proposed in this plan, and accepted when the owner had it carried out on 2026-12
 - [x] Studying continues during sync, without a folder and after access is lost. The card on screen does not change.
 - [x] Every line of the [Sync screen](../ux/messages.md#sync-and-settings) and every Home notice in scope has a test for when it appears (`SyncModelTests`).
 - [x] Settings, Sync and the Home notices were reviewed in the simulator in light mode, dark mode and at the largest text size. See [Reviewed in the simulator](#reviewed-in-the-simulator).
-- [ ] On the owner's iPhone with a folder in iCloud Drive: the first sync, a sync after leaving the app during study, and access after a restart all work.
+- Exempt, not tested: on the owner's iPhone with a folder in iCloud Drive, the first sync, a sync after leaving the app during study, and access after a restart. See [Exempt](phase-1.md#exempt).
 - [x] `make check SIMULATOR='iPhone 17'` passed with 227 package tests and 52 app tests, and the affected docs are up to date.
 
 ## Reviewed in the simulator

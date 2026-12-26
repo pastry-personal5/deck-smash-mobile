@@ -1,6 +1,6 @@
 # P1-M12 architecture: Sync
 
-Status: Active
+Status: Done
 
 The parts that exchange log entries and deck files with the sync folder. It adds detail to [Data and sync](../architecture/data-and-sync.md), whose rules apply. The goal is in the [overview](milestone-12-sync-overview.md).
 

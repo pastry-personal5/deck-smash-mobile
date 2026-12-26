@@ -73,6 +73,7 @@ Decided 2026-12-25, except where another date is given.
 | Libraries | [Four approved](publishing.md#licenses), each added when first needed. Decided 2026-12-26 |
 | Version 1.0.0 | [What it holds and when it is finished](../phase-1/phase-1.md#goal). Decided 2026-12-26 |
 | Milestones after P1-M4 | [Thirteen themes, in this order](../phase-1/phase-1.md#milestones). Decided 2026-12-26 |
+| Tests of P1-M12 on a real device | [Exempt in version 1.0.0](../phase-1/phase-1.md#exempt). Decided 2026-12-26 |
 | Tests that need 7 real days | [Exempt in version 1.0.0](../phase-1/phase-1.md#exempt). Decided 2026-12-26 |
 | Bundle ID | `com.unidentifiedstealthstartup.DeckSmash`. Never change it: iOS would treat it as a new app with empty data. Decided 2026-12-26 |
 | Xcode project | Generated from `project.yml` with XcodeGen and not kept in git. Decided 2026-12-26 |
