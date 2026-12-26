@@ -13,11 +13,13 @@ What it takes to run the app on our own devices or publish it, and what we may u
 | Installed app keeps working | [7 days](https://developer.apple.com/help/account/basics/about-your-developer-account), then reinstall from Xcode | Longer; exact period not checked |
 | TestFlight and App Store | No | Yes |
 
-**The owner chose the free account.** The app is for the owner's own devices, so TestFlight and the App Store are not needed. Reinstall from Xcode every 7 days.
+**The owner chose the free account.** The app is for the owner's own devices, so TestFlight and the App Store are not needed. Reinstall with `make install` every 7 days.
 
 A free account also allows only 3 devices and 3 apps per device.
 
-**Warn before the app expires.** The installed app contains its signing profile, which has an [expiration date](https://developer.apple.com/documentation/technotes/tn3125-inside-code-signing-provisioning-profiles). The app can read it and show a reminder two days before.
+**Warn before the app expires.** The installed app contains its signing profile, which has an [expiration date](https://developer.apple.com/documentation/technotes/tn3125-inside-code-signing-provisioning-profiles). The app reads it and shows it [in Problems](../ux-design.md#problems) from two days before.
+
+**A reinstall alone does not move the date.** Xcode reuses a profile until it ends: an app built on 27 December 2026 still carried the profile made the day before. With the old profile put aside, Xcode got a new one that lasts 7 days. `make install` [does this](../phase-1/milestone-17-install-expiry-architecture.md#renewing-the-profile). Run in Xcode does not.
 
 **Reinstall over the old app; do not delete it first.** Installing over it normally keeps the app's data, but we found no Apple statement for free accounts. The [iCloud Drive folder](icloud-sync.md) holds a copy of the reviews either way.
 

@@ -36,6 +36,28 @@ PASSED := build/passed
 OVERRIDE := $(filter command environment,$(origin ONLY) $(origin SIMULATOR) $(origin SIMULATOR_OS))
 GROUPS := $(addprefix $(if $(OVERRIDE),,$(PASSED)/),test-kit test-app)
 
+# Xcode reuses a signing profile until it ends, and the installed app stops opening with it. So this
+# puts aside our profiles that are over a day old, and Xcode asks for a new one. When the shell ends
+# for any reason, the old one goes if a new one came, and otherwise it comes back.
+PROFILES := $(HOME)/Library/Developer/Xcode/UserData/Provisioning Profiles
+define renew_profile
+is_ours() { \
+	id=$$(security cms -D -i "$$1" 2>/dev/null | plutil -extract Entitlements.application-identifier raw - 2>/dev/null); \
+	test "$${id#*.}" = '$(BUNDLE_ID)'; \
+}; \
+settle() { \
+	new=; for p in '$(PROFILES)'/*.mobileprovision; do if is_ours "$$p"; then new=1; fi; done; \
+	for old in '$(PROFILES)'/*.deck-smash-old; do \
+		test -e "$$old" || continue; \
+		if test "$$new"; then rm "$$old"; else mv "$$old" "$${old%.deck-smash-old}"; fi; \
+	done; \
+}; \
+settle; trap settle EXIT; trap 'exit 130' INT TERM HUP; \
+find '$(PROFILES)' -name '*.mobileprovision' -mmin +1440 2>/dev/null | while read -r p; do \
+	if is_ours "$$p"; then mv "$$p" "$$p.deck-smash-old"; fi; \
+done
+endef
+
 .DEFAULT_GOAL := help
 .PHONY: help check format-check lint test-kit test-app format generate open run install clean
 
@@ -84,10 +106,12 @@ run: generate ## Run the app in the simulator
 	@open -b com.apple.dt.Devices
 
 # Installs over the old copy, which keeps its data. Never uninstall first.
-install: generate ## Install on the iPhone. Repeat every 7 days
+install: generate ## Install on the iPhone, for 7 more days
 	@test -n '$(DEVICE)' || { echo 'No paired iPhone found.'; exit 1; }
 	@test -n '$(DEVELOPMENT_TEAM)' || { echo 'No team found. Sign in under Xcode > Settings > Accounts.'; exit 1; }
-	@$(XCODEBUILD) build -quiet -configuration Release -destination 'generic/platform=iOS' -allowProvisioningUpdates
+	@$(renew_profile); \
+	$(XCODEBUILD) build -quiet -configuration Release -destination 'generic/platform=iOS' -allowProvisioningUpdates || { \
+		echo 'If signing failed, check the internet and the account in Xcode > Settings > Accounts.'; exit 1; }
 	@xcrun devicectl device install app --device '$(DEVICE)' $(PRODUCTS)/Release-iphoneos/DeckSmash.app >/dev/null
 	@xcrun devicectl device process launch --terminate-existing --device '$(DEVICE)' $(BUNDLE_ID) >/dev/null || { \
 		echo 'Installed, but it did not open. Unlock the phone. If the developer is not trusted yet, allow it'; \
