@@ -43,13 +43,16 @@ Arrows show who may import whom. Nothing points outward.
 
 ## Folders
 
-So far only an empty app, the package reader, and the log and database exist. The other folders inside `App/` and `Infrastructure/` come with the first feature that needs them.
+So far Home, Import, the package reader, and the log and database exist. The other folders inside `App/` and `Infrastructure/` come with the first feature that needs them.
 
 ```text
 Makefile                     every command; run `make` to list them
 project.yml                  app settings; `make generate` turns it into DeckSmash.xcodeproj
 App/                         iPhone and iPad app
   DeckSmashApp.swift         startup: creates everything and connects it
+  AppModel.swift             the current screen, the decks, and startup problems
+  RootView.swift  SideMenu.swift
+  Words.swift                text that depends on values
   AppIcon.icon/              app icon, in every iOS look; edit it in Icon Composer
   Library/ Study/ Settings/  one folder per area: views and view models
   Device/                    audio, card web view, reminders, expiry warning
@@ -72,6 +75,7 @@ Packages/DeckSmashKit/
 | `DeckFileError` | Why a deck file is refused |
 | `CardID` | Deck name, note `guid` and card number. The same on every device, and different for a [repeated word](research/study-experience.md#repeated-words) in another unit |
 | `LogEntry`, `LogLine` | One review, import, removal or setting change, and how it is written as a line of JSON |
+| `ImportPreview` | What importing some files would do: the decks, the questions about renamed decks, and the renames to record |
 | `LogState` | What all entries add up to: the packages in use, the present deck names and the settings |
 | `Moment`, `StudyDay` | A time with its UTC offset, and the study day it belongs to. A day starts at 04:00 local time. The [fix for UTC days](research/cards-and-scheduling.md#scheduling) lives here and nowhere else. A review never counts as earlier than the one before it, even after a flight west |
 | `Schedule` | Whether a card is new, learning or in review, and when it is due. FSRS's separate state for relearning counts as learning |
@@ -144,7 +148,7 @@ These have no ports, because no inner layer needs them.
 1. `PackageLibrary` makes a temporary copy of each file, names it by its SHA-256 hash and reads it. The copy is deleted when its `PackageReader` is released, so cancelling needs no extra step.
 2. The user sees one preview for all files: the decks, card count, unsupported features, files already imported, and progress from Anki that will be ignored. If a new deck shares most of its notes with an existing one, the app asks whether it is the same deck renamed.
 3. On confirmation, `Journal` records an import entry for each file and saves the cards. Before that, nothing has changed.
-4. If the new files replace every note of an older file, `Journal` also records that the older file is [replaced by them](architecture/data-and-sync.md#removing-files).
+4. If the new files replace every note of an older file, `Journal` finds that out and records in the same transaction that the older file is [replaced by them](architecture/data-and-sync.md#removing-files).
 
 **Study**
 

@@ -13,6 +13,17 @@ Every empty screen, notice, question and error in Deck Smash, with its exact wor
 - "iPhone" becomes "iPad" on an iPad.
 - Words follow the number: "1 card", "2 cards".
 
+## Startup
+
+A full screen in place of Home, when the app cannot open its data.
+
+| When | Text | Button |
+|---|---|---|
+| Damaged database | **Deck Smash cannot read its data.** You can start again with an empty app. The damaged data is kept on this iPhone. | Start Fresh |
+| Database from a newer app | **Update Deck Smash on this iPhone.** Its data was saved by a newer version. | None |
+| Storage is full | **Deck Smash cannot open its data.** Free some space on this iPhone, then try again. | Try Again |
+| Anything else | **Deck Smash cannot open its data.** Try again, or restart this iPhone. | Try Again |
+
 ## Home
 
 **Empty screen**
@@ -72,6 +83,7 @@ If a folder is chosen but its decks have not arrived yet:
 | Unknown package version | This deck was made by a newer version of Anki. In Anki, export it with "Support older Anki versions" on. |
 | Over a size limit | This deck is too large. |
 | Storage is full | There is not enough space. Free *40 MB* on this iPhone. |
+| iOS cannot open the file, for example because it is still in iCloud | This file could not be opened. Try again. |
 
 If every file is refused or already imported, the only button is Cancel.
 
@@ -82,6 +94,8 @@ If every file is refused or already imported, the only button is Cancel.
 | New | *71* cards, new |
 | Updates a deck | *71* cards, updates your deck. Progress stays. |
 | Same file as before | Already imported. Nothing changes. |
+| Same file as before, but it is missing on this device, for example after a backup is restored | *71* cards. Restores the missing file. |
+| The file uses an old name of the deck | Named *book-unit11* in this file. |
 | Deleted earlier | *71* cards. Your earlier progress comes back. |
 | Contains progress from Anki | Progress from Anki is not used. |
 | Unsupported features | *32* cards use *typed answers*, which Deck Smash cannot show. The rest of each card is shown. |

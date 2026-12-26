@@ -113,7 +113,7 @@ The same three numbers appear on Home, Ready, Study and Today, always with these
 | **Menu button** | At the top left of the screen. A small picture of a stack of cards, with the top one knocked loose. Drawn at 32 by 32 points, for light and dark mode, and easy to hit at 44 by 44 |
 | **Side menu** | Slides in from the left and lies over the whole screen, at full width and height. The screen behind stays where it is |
 | **Close button** | An X in the place of the Menu button, so one spot opens and closes the menu |
-| **Background** | The system background colour at 80%, so 20% of the screen behind shows through, blurred. In the worst case, a black area behind it in light mode or a white one in dark mode, the text still has a contrast of 12 to 1. Solid when iOS's Reduce Transparency is on |
+| **Background** | The system background colour at 70%, so 30% of the screen behind shows through, slightly blurred. The owner found 80% with a strong blur not see-through enough. In the worst case, a black area behind it in light mode or a white one in dark mode, the text still has a contrast of 8 to 1. Solid when iOS's Reduce Transparency is on |
 | **Settings button** | A gear floating over the menu at its bottom right, within thumb reach |
 
 - **Each item has the name of the screen it opens.** The current screen is highlighted. On iPad, Ready counts as Home.
@@ -370,9 +370,11 @@ Import                                   Import preview
 
 - **Choose Files** opens the iOS file picker, which allows several files at once. While files are read, the screen shows "Reading 3 of 20" and Cancel.
 - **Opening a deck file from Files or AirDrop** goes straight to the import preview.
+- **Another file opened during the preview** is added to it. Answers already given are kept.
 - **Nothing is saved until Import.** Cancel leaves everything as it was. It returns to the first step or, for a file opened from Files or AirDrop, to the screen that was open before. A card that was open is still there.
 - **While the decks are saved**, both buttons are dimmed.
 - **If there is nothing to import**, because every file is refused or already imported, the only button is Cancel.
+- **The question about a renamed deck** appears when more than half of a new deck's notes are in one existing deck. If names shifted, such as 11 to 12 while 12 becomes 13, answering Different Deck removes the questions that depended on that answer.
 - **Import is dimmed until every rename question has an answer.** A rename is recorded for good, so the app does not guess.
 - **Problems come first**, above the ordinary decks. Good files can be imported even if others are refused.
 - **Each deck says what is unusual about it**: new or updating, unsupported features, or progress from Anki that will not be used.
@@ -549,4 +551,4 @@ These come on top of the [checks that need an iPhone](research/research-items.md
 
 ## Left out
 
-A button that studies all decks together, undo, statistics, card editing, widgets, keyboard shortcuts, and a layout made for iPhone Duo. The picture for the Menu button is described here but not drawn yet.
+A button that studies all decks together, undo, statistics, card editing, widgets, keyboard shortcuts, and a layout made for iPhone Duo.

@@ -25,6 +25,27 @@ targets:
         CFBundleDisplayName: Deck Smash
         CFBundleShortVersionString: 0.1.0
         UILaunchScreen: {}
+        # Reads the user's file where it is, instead of a copy that iOS makes.
+        LSSupportsOpeningDocumentsInPlace: true
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Anki deck
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Default
+            LSItemContentTypes:
+              - com.unidentifiedstealthstartup.DeckSmash.apkg
+              - com.unidentifiedstealthstartup.DeckSmash.colpkg
+        # Plain data, because Files might unpack a file that is declared as a ZIP.
+        UTImportedTypeDeclarations:
+          - UTTypeIdentifier: com.unidentifiedstealthstartup.DeckSmash.apkg
+            UTTypeDescription: Anki deck
+            UTTypeConformsTo: [public.data]
+            UTTypeTagSpecification:
+              public.filename-extension: [apkg]
+          - UTTypeIdentifier: com.unidentifiedstealthstartup.DeckSmash.colpkg
+            UTTypeDescription: Anki collection
+            UTTypeConformsTo: [public.data]
+            UTTypeTagSpecification:
+              public.filename-extension: [colpkg]
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
@@ -41,7 +62,11 @@ targets:
   DeckSmashTests:
     type: bundle.unit-test
     platform: iOS
-    sources: [AppTests]
+    sources:
+      - AppTests
+      - path: Packages/DeckSmashKit/Tests/InfrastructureTests/Decks
+        type: folder
+        buildPhase: resources
     dependencies:
       - target: DeckSmash
     settings:

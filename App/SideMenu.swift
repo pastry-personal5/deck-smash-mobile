@@ -1,0 +1,86 @@
+import SwiftUI
+
+/// Lies over the whole screen. Calls `close` with the chosen screen, or with nothing.
+struct SideMenu: View {
+    let screen: AppModel.Screen
+    let close: (AppModel.Screen?) -> Void
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ZStack {
+                Text("Deck Smash").font(.headline)
+                HStack {
+                    Button {
+                        close(nil)
+                    } label: {
+                        Image(systemName: "xmark").frame(width: 32, height: 32)
+                    }
+                    .buttonStyle(.glass)
+                    .buttonBorderShape(.circle)
+                    .accessibilityLabel("Close")
+                    Spacer()
+                }
+            }
+            .padding(.horizontal)
+            // Like the bar of the screen behind, which does not grow further.
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+
+            ScrollView {
+                VStack(spacing: 4) {
+                    // The dimmed ones have no screen yet.
+                    SideMenuItem(title: "Home", isCurrent: screen == .home) { close(.home) }
+                    SideMenuItem(title: "Today").disabled(true)
+                    SideMenuItem(title: "Manage Decks").disabled(true)
+                    SideMenuItem(title: "Import", isCurrent: screen == .importing) {
+                        close(.importing)
+                    }
+                }
+                .padding()
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .overlay(alignment: .bottomTrailing) {
+            Button {
+            } label: {
+                Image(systemName: "gearshape").font(.title2).frame(width: 40, height: 40)
+            }
+            .buttonStyle(.glass)
+            .buttonBorderShape(.circle)
+            .accessibilityLabel("Settings")
+            .disabled(true)
+            .padding()
+        }
+        // Not a material, because its strong blur hides the screen behind.
+        .background(Color(.systemBackground).opacity(reduceTransparency ? 1 : 0.7))
+        .contentShape(.rect)
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 20).onEnded {
+                if $0.isSwipe, $0.translation.width < 0 { close(nil) }
+            })
+    }
+}
+
+private struct SideMenuItem: View {
+    let title: LocalizedStringKey
+    var isCurrent = false
+    var action: () -> Void = {}
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+                .font(.title2)
+                .foregroundStyle(isEnabled ? .primary : .tertiary)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .padding(.horizontal)
+                .background(
+                    isCurrent ? AnyShapeStyle(.fill.tertiary) : AnyShapeStyle(.clear),
+                    in: .rect(cornerRadius: 12)
+                )
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isCurrent ? .isSelected : [])
+    }
+}

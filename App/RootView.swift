@@ -1,0 +1,126 @@
+import SwiftUI
+
+struct RootView: View {
+    let model: AppModel
+
+    var body: some View {
+        switch model.state {
+        case .starting:
+            ProgressView()
+                .task { await model.start() }
+        case .ready:
+            MainView(model: model)
+        case .failed(let problem):
+            StartupProblemView(
+                problem: problem, tryAgain: { await model.start() },
+                startFresh: { await model.startOver() })
+        }
+    }
+}
+
+/// The current screen, with the side menu over it.
+struct MainView: View {
+    let model: AppModel
+    @State private var isMenuOpen = false
+
+    var body: some View {
+        ZStack {
+            NavigationStack {
+                Group {
+                    switch model.screen {
+                    case .home:
+                        HomeView(decks: model.decks) { model.screen = .importing }
+                    case .importing:
+                        ImportView { model.imports.open($0) }
+                    }
+                }
+                .toolbar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button {
+                            isMenuOpen = true
+                        } label: {
+                            Image(.menuButton)
+                        }
+                        .accessibilityLabel("Menu")
+                    }
+                }
+            }
+            // Beside the scrolling of a list, and only from the left edge.
+            .simultaneousGesture(
+                DragGesture(minimumDistance: 20, coordinateSpace: .global).onEnded {
+                    if $0.startLocation.x < 30, $0.isSwipe, $0.translation.width > 0 {
+                        isMenuOpen = true
+                    }
+                }
+            )
+            .accessibilityHidden(isMenuOpen)
+            .blur(radius: isMenuOpen ? 3 : 0)
+
+            if isMenuOpen {
+                SideMenu(screen: model.screen) { screen in
+                    if let screen { model.screen = screen }
+                    isMenuOpen = false
+                }
+                .transition(.move(edge: .leading))
+            }
+        }
+        .animation(.snappy, value: isMenuOpen)
+        .fullScreenCover(isPresented: .constant(model.imports.isOpen)) {
+            ImportPreviewView(model: model.imports)
+        }
+    }
+}
+
+extension DragGesture.Value {
+    /// Long enough, and more sideways than up or down.
+    var isSwipe: Bool {
+        abs(translation.width) > 60 && abs(translation.width) > 2 * abs(translation.height)
+    }
+}
+
+struct StartupProblemView: View {
+    let problem: StartupProblem
+    let tryAgain: () async -> Void
+    let startFresh: () async -> Void
+
+    var body: some View {
+        ContentUnavailableView {
+            Text(title)
+        } description: {
+            Text(description)
+        } actions: {
+            switch problem {
+            case .damaged: button("Start Fresh", startFresh)
+            case .full, .other: button("Try Again", tryAgain)
+            case .madeByNewerApp: EmptyView()
+            }
+        }
+    }
+
+    private func button(
+        _ title: LocalizedStringKey, _ action: @escaping () async -> Void
+    ) -> some View {
+        Button(title) { Task { await action() } }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
+    }
+
+    private var title: String {
+        switch problem {
+        case .damaged: "Deck Smash cannot read its data"
+        case .madeByNewerApp: "Update Deck Smash on \(Words.thisDevice)"
+        case .full, .other: "Deck Smash cannot open its data"
+        }
+    }
+
+    private var description: String {
+        switch problem {
+        case .damaged:
+            "You can start again with an empty app. The damaged data is kept on "
+                + "\(Words.thisDevice)."
+        case .madeByNewerApp: "Its data was saved by a newer version."
+        case .full: "Free some space on \(Words.thisDevice), then try again."
+        case .other: "Try again, or restart \(Words.thisDevice)."
+        }
+    }
+}

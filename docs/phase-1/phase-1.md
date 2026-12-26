@@ -25,7 +25,7 @@ Version 1.0.0 of Deck Smash, on the owner's iPhone and iPad. Decided by the owne
 | P1-M5 | iPhone tests ([overview](milestone-05-iphone-tests-overview.md), [execution plan](milestone-05-iphone-tests-execution-plan.md)): a throwaway app tries an [iCloud Drive folder](../research/icloud-sync.md#tested-on-an-iphone) with a free account, automatic audio and the [AI links](../research/ai-prompts.md#tested-on-an-iphone) | Done | Required |
 | P1-M6 | Reading deck files ([overview](milestone-06-reading-deck-files-overview.md), [execution plan](milestone-06-reading-deck-files-execution-plan.md)): all three package versions, with limits against harmful files | Done | Required |
 | P1-M7 | Log and database ([overview](milestone-07-log-and-database-overview.md), [execution plan](milestone-07-log-and-database-execution-plan.md)): the permanent log, and tables that can be rebuilt from it | Done | Required |
-| P1-M8 | Home and import: deck list, side menu, import preview, renamed decks, opening files from Files or AirDrop | Planned | Required |
+| P1-M8 | Home and import ([overview](milestone-08-home-and-import-overview.md), [execution plan](milestone-08-home-and-import-execution-plan.md)): deck list, side menu, import preview, renamed decks, opening files from Files or AirDrop | Active | Required |
 | P1-M9 | Showing cards: templates, dark mode, text size, images, protection against untrusted decks | Planned | Required |
 | P1-M10 | Scheduling: FSRS-6, the study day, the daily limit, both directions on different days, the three numbers | Planned | Required |
 | P1-M11 | Studying: Ready, Study with sound and grades, the done screen | Planned | Required |

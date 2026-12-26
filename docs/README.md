@@ -16,6 +16,8 @@ Every doc, one line each. Read only the one you need. The rules for writing docs
 | [P1-M6 execution plan](phase-1/milestone-06-reading-deck-files-execution-plan.md) | How the package reader is built |
 | [P1-M7 overview](phase-1/milestone-07-log-and-database-overview.md) | What is saved permanently, the owner's decisions, and the checklist |
 | [P1-M7 execution plan](phase-1/milestone-07-log-and-database-execution-plan.md) | How the log and database are built |
+| [P1-M8 overview](phase-1/milestone-08-home-and-import-overview.md) | What Home and import must do, the owner's decisions, new wording, and the checklist |
+| [P1-M8 execution plan](phase-1/milestone-08-home-and-import-execution-plan.md) | How Home and import are built |
 | [Development process](development-process.md) | Phases, milestones, plan files, and what each status means |
 | [Contribution guide](contribution-guide.md) | Setup, checks and commit messages |
 
