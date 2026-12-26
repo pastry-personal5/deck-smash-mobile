@@ -1,6 +1,6 @@
 # P1-M8 overview: Home and import
 
-Status: Active
+Status: Done
 
 The app opens on the list of decks, and deck files can be imported from the file picker, Files or AirDrop. This is the first milestone with something to see. The work is described in the [execution plan](milestone-08-home-and-import-execution-plan.md).
 
@@ -57,5 +57,5 @@ The texts for [startup problems](../ux/messages.md#startup), a missing file, an 
 - [x] On the owner's iPhone, the file picker and Files each open the import preview. The owner confirmed it on 2026-12-26.
 - [x] On the owner's iPhone, the 4 decks are imported in one go: 324 cards, with the decks in the right order. The owner confirmed it on 2026-12-26.
 - [x] On the owner's iPhone, the side menu opens and closes with its button and with a swipe, and is easy to read over the deck list. The owner accepted it on 2026-12-26, after its background was made more see-through.
-- [ ] The app icon has a blue background and the Menu button has a simple, abstract picture. Both were checked in light and dark mode, and the owner accepts them.
+- [x] The app icon has a blue background and the Menu button has a simple, abstract picture. Both were checked in light and dark mode. The owner accepted them on 2026-12-26.
 - [x] `make check` passes.

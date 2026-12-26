@@ -1,6 +1,6 @@
 # P1-M8 execution plan: Home and import
 
-Status: Active
+Status: Done
 
 How Home and import are built. The goal, the decisions and the checklist are in the [overview](milestone-08-home-and-import-overview.md).
 
