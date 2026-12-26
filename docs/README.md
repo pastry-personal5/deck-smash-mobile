@@ -18,6 +18,9 @@ Every doc, one line each. Read only the one you need. The rules for writing docs
 | [P1-M7 execution plan](phase-1/milestone-07-log-and-database-execution-plan.md) | How the log and database are built |
 | [P1-M8 overview](phase-1/milestone-08-home-and-import-overview.md) | What Home and import must do, the owner's decisions, new wording, and the checklist |
 | [P1-M8 execution plan](phase-1/milestone-08-home-and-import-execution-plan.md) | How Home and import are built |
+| [P1-M9 overview](phase-1/milestone-09-showing-cards-overview.md) | What showing cards must do, the owner's decisions, and the checklist |
+| [P1-M9 architecture](phase-1/milestone-09-showing-cards-architecture.md) | How a note becomes a card on screen, and how harmful cards are contained |
+| [P1-M9 execution plan](phase-1/milestone-09-showing-cards-execution-plan.md) | The order of work, and how each step is checked |
 | [Development process](development-process.md) | Phases, milestones, plan files, and what each status means |
 | [Contribution guide](contribution-guide.md) | Setup, checks and commit messages |
 

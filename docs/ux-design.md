@@ -180,6 +180,7 @@ Question                                 Answer
 - **A grade cannot be taken back.** The grades therefore react only from 0.3 seconds after they appear, so that a double tap on Show Answer does not grade the card.
 - **Show Answer waits 0.3 seconds too.** It sits where Study Now and the grades were, so a double tap on those would otherwise reveal the next answer.
 - **Tapping the card itself does nothing**, except on its play buttons, links and hints. A stray touch while scrolling cannot reveal or grade anything.
+- **A long press selects text**, for iOS's Copy, Look Up and Translate. Cards cannot be zoomed.
 - **After a grade, the next card appears at once.** Nothing slides or flips.
 - **A long answer scrolls behind the buttons**, and its last line can always be scrolled clear of them. The longest answers in the owner's decks have 637 characters, or 10 clips. A typical one has about 260 characters and 3 or 4 clips.
 - **A card opens at the top.** If a deck marks where its answer starts with `id=answer`, the card opens there, [as in Anki](https://docs.ankiweb.net/manual/templates/styling.md).
@@ -222,7 +223,7 @@ A button at the top right that opens a menu of the user's [prompt templates](res
 - **Coming back to the app shows the same card** on the same side. If iOS closed the app in the meantime, it opens on Home.
 - **Sync never changes the card on screen.** New information counts from the next card. If the deck was deleted on another device, the [deleted screen](#deleted-on-another-device) follows this card.
 
-When the deck has nothing left, the done screen appears:
+When the deck has nothing left, the done screen appears. Until P1-M11 it has an [early form](phase-1/milestone-09-showing-cards-overview.md#decided-by-the-owner):
 
 ```text
 +--------------------------------------+
@@ -237,6 +238,7 @@ When the deck has nothing left, the done screen appears:
 +--------------------------------------+
 ```
 
+- **The app never goes Home by itself** after the last card. Go Back Home waits 0.3 seconds, because it sits where the last button was.
 - **Cards studied** counts every card of this deck graded today, once each.
 - **If nothing comes tomorrow**, the screen names the next due date instead: "Next cards: Fri 1 Jan".
 - **A new study day starts at 04:00**, also while the app is open.
@@ -461,6 +463,7 @@ Sound
 - **Each of these screens has a Back button** to Settings instead of the Menu button.
 - **Changes apply at once.** There is no Save button.
 - **A row without a value says why:** Reminder shows "Off", and Sync shows "Stopped" or "Not set up".
+- **The text size of answers** gets a setting too, decided by the owner on 2026-12-26. Its default is the [present calculation](#how-cards-look): 85% of the deck's size, then enlarged with the iOS text size. Its range, its look, and whether devices share it are settled when P1-M14 is planned.
 - **AI apps, templates and the word field** get a screen of their own here when that feature is planned.
 
 ## First use
@@ -478,11 +481,11 @@ The owner's 20 decks set no colours at all and a fixed text size of 20 pixels. T
 | Part | Rule |
 |---|---|
 | **Colours** | System text and background colours, in light and dark mode |
-| **Decks with their own colours** | In dark mode, cards carry [Anki's `nightMode` class](https://docs.ankiweb.net/manual/templates/styling.md). A deck that sets colours but has no `nightMode` rules is shown on a light page, so that black text never lands on black |
-| **Text size** | The deck's sizes at the normal iOS setting. They grow with the user's setting, up to double |
+| **Decks with their own colours** | In dark mode, cards carry [Anki's `nightMode` class](https://docs.ankiweb.net/manual/templates/styling.md). A deck that sets colours but has no `nightMode` rules is shown on a light page, so that black text never lands on black. Colours inside a single note do not count, so black text pasted into a note can be unreadable in dark mode |
+| **Text size** | The deck's sizes at the normal iOS setting. Answers are shown at 85% of them, so 20 pixels become 17, the usual iOS size. This becomes the default of a [setting](#settings). Both grow with the user's setting, up to double, and never shrink below its normal level |
 | **Play buttons** | Replace each `[sound:…]` tag. They use Anki's class name `replay-button`, which the owner's decks already style |
 | **Images** | Never wider than the screen |
-| **Something missing** | A card warning, one line above the card, says what. Tapping it shows the names |
+| **Something missing** | A card warning, one line above the card, says what. Tapping it shows the names. Scripts are mentioned only in the [import preview](#import), because many decks have them on every card |
 
 **One thing the app cannot fix:** answers in the English to Korean decks do not repeat the question at the top. The word is named only in the last line, which is off the screen at first on a long answer. Changing that belongs in ai-anki-deck-creator.
 
@@ -518,6 +521,9 @@ The owner's 20 decks set no colours at all and a fixed text size of 20 pixels. T
 | An app icon of one card cut in two | Cards that double in width, a card shaped like a D, a fan of cards, or a stack with one card knocked out | None found | Owner |
 | A blue background for the app icon | Orange, as before 2026-12-26 | None found | Owner |
 | A simple, abstract picture on the Menu button | A detailed stack of cards in colour, as before 2026-12-26 | It looks more like an ordinary menu button | Owner |
+| Selecting text on a card, without zoom | Zoom as well, or neither | Small images cannot be enlarged | Owner |
+| Answers at 85% of the deck's text size, later adjustable in Settings | The deck's own size, as before 2026-12-26, or one fixed size | Text that a deck already made small gets smaller still, and Settings gets one more row | Owner |
+| Typed answers left out completely | Showing the correct answer as text | A card whose answer is only the typed field has an empty answer | Owner |
 | Grades without times | Showing when the card would come back | The effect of a grade is not visible | Owner |
 | One Ask AI menu, at the top right | A button for each template | Two taps instead of one, and out of the thumb's reach | Owner |
 | Sound plays on silent | Following silent mode | The iPhone can speak out loud on a bus | Owner |
@@ -532,6 +538,7 @@ The owner's 20 decks set no colours at all and a fixed text size of 20 pixels. T
 | Four choices for other apps' sound, with "Lower music, pause talk" as the default | One fixed rule | One more setting | Owner |
 | Other apps' sound changes for all of study | Only while a clip plays | Goes against Apple's advice on lowering | Owner |
 | iPhone stays upright | Turning sideways | No wide view of long answers | Owner |
+| A done screen after the last card | Going Home at once | One more tap to leave | Owner |
 | The done screen names the next due date | Saying only that tomorrow is free | One more date to look up | Owner |
 | Going Home closes the card on iPhone | Keeping it open behind the deck list | Study starts again with the next card, not always the same one | Owner |
 | No Go Back Home button on the iPad's done screen | The same screen as on iPhone | None found | Owner |
@@ -539,12 +546,8 @@ The owner's 20 decks set no colours at all and a fixed text size of 20 pixels. T
 
 ## To check once coding starts
 
-Nothing on this page has been tried on a device or in the simulator. Check first, in this order:
+Checks 1 to 3, a real card in every look, the last line of a long answer, and opening at `id=answer`, passed in the simulator [in P1-M9](phase-1/milestone-09-showing-cards-overview.md#completion-checklist). Check 4, whether the play buttons look easy to hit, was confirmed by the owner on the iPhone. Still to check, in this order:
 
-1. A real card in the web view, in light mode, dark mode and the largest text size.
-2. The longest answer: does its last line scroll clear of the buttons?
-3. Opening a card at `id=answer` with JavaScript off.
-4. Whether play buttons in neighbouring lines are easy to hit.
 5. Whether the app can tell that a picked folder is really in iCloud Drive. Until then, only the [explanation](ux/messages.md#sync-and-settings) guides the user.
 6. The side menu over a long deck list, in light and dark mode: is its text easy to read?
 7. Each of the four Sound choices with music, a podcast, a video and Background Sounds: is a clip easy to understand, and does the other sound return after study?

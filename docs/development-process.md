@@ -28,10 +28,11 @@ A phase is done when every milestone is `Done` or `Dropped` and the phase's own 
 | [`docs/roadmap.md`](roadmap.md) | All phases and their status |
 | `docs/phase-N/phase-N.md` | The phase's goal, when it is finished, its milestones and its exemptions. [Phase 1](phase-1/phase-1.md) is the model |
 | `docs/phase-N/milestone-NN-<theme>-overview.md` | The milestone's goal, what is in and out of scope, and its completion checklist |
-| `docs/phase-N/milestone-NN-<theme>-execution-plan.md` | Affected modules, interfaces, approach and order of work |
+| `docs/phase-N/milestone-NN-<theme>-architecture.md` | The affected modules, the parts and their interfaces, and the technical decisions |
+| `docs/phase-N/milestone-NN-<theme>-execution-plan.md` | The approach, the order of work, and how each step is checked |
 | `docs/phase-N/changelog.md` | Changes of plan: milestones reordered or dropped, and departures from an execution plan. Newest first |
 
-**From P1-M5 on, every milestone needs an overview and an execution plan.** Write both before implementation starts, and link them from the phase page. P1-M1 to P1-M4 are exempt, decided by the owner on 2026-12-26.
+**From P1-M9 on, every milestone plan is three docs: overview, architecture and execution plan.** Write all three before implementation starts, and link them from the phase page. Earlier milestones stay as they are: P1-M5 to P1-M8 have no architecture doc, and P1-M1 to P1-M4 have no plan docs. Decided by the owner on 2026-12-26.
 
 ## Decisions
 

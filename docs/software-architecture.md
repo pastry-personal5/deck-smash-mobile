@@ -43,7 +43,7 @@ Arrows show who may import whom. Nothing points outward.
 
 ## Folders
 
-So far Home, Import, the package reader, and the log and database exist. The other folders inside `App/` and `Infrastructure/` come with the first feature that needs them.
+So far Home, Import, an early Study screen, the package reader, and the log and database exist. The other folders inside `App/` and `Infrastructure/` come with the first feature that needs them.
 
 ```text
 Makefile                     every command; run `make` to list them
@@ -57,6 +57,7 @@ App/                         iPhone and iPad app
   Library/ Study/ Settings/  one folder per area: views and view models
   Device/                    audio, card web view, reminders, expiry warning
 AppTests/                    tests that need the simulator
+assets/sample-decks/         made-up decks for the tests and for trying the app
 Packages/DeckSmashKit/
   Sources/
     Domain/
@@ -80,7 +81,7 @@ Packages/DeckSmashKit/
 | `Moment`, `StudyDay` | A time with its UTC offset, and the study day it belongs to. A day starts at 04:00 local time. The [fix for UTC days](research/cards-and-scheduling.md#scheduling) lives here and nowhere else. A review never counts as earlier than the one before it, even after a flight west |
 | `Schedule` | Whether a card is new, learning or in review, and when it is due. FSRS's separate state for relearning counts as learning |
 | `StudyQueue` | Chooses the next card of one deck, and counts what is left |
-| `CardRenderer` | Fills a template and adds the [page defaults](ux-design.md#how-cards-look) for light or dark mode and text size. Returns the HTML, the sounds in order, and a list of anything unsupported |
+| `CardRenderer` | Fills a template and adds the [page defaults](ux-design.md#how-cards-look) for light or dark mode and text size. Returns the HTML, the sounds in order, and a list of anything unsupported. [Details](phase-1/milestone-09-showing-cards-architecture.md#the-renderer) |
 | `Settings` | The current settings, taken from the log |
 | `PromptTemplate` | Cleans the word and fills it into an [AI prompt](research/ai-prompts.md) |
 
@@ -114,7 +115,7 @@ All changes go through one shared type, `Journal`. In a single database transact
 
 | Port | Offers | Implemented with |
 |---|---|---|
-| `PackageLibrary` | Keeps package files; reads their cards and media | `PackageFolder` and `PackageReader`, with ZIPFoundation, zstd and GRDB |
+| `PackageLibrary` | Keeps package files; reads their cards and media | `PackageFolder`, `PackageReader` and `MediaReader`, with ZIPFoundation, zstd and GRDB |
 | `Store` | Reads, and transactions that save entries and calculated tables | GRDB |
 | `Scheduler` | Turns a card's reviews into a `Schedule` | swift-fsrs |
 | `SyncFolder` | Lists, reads, writes and deletes files in the picked folder | Foundation, with the [file coordination Apple requires](https://developer.apple.com/documentation/uikit/providing-access-to-directories) for picked folders |
@@ -190,7 +191,7 @@ Studying continues whenever the card itself can be shown.
 
 ## Concurrency
 
-Swift 6 language mode. Domain types are `Sendable` values. Screens run on the main actor. Files, database and sync work run off it. Package reading is an actor, because an open ZIP archive cannot be shared between threads. Sync is an actor. A request that arrives while it is running makes it run once more afterwards, so new reviews are not left behind.
+Swift 6 language mode. Domain types are `Sendable` values. Screens run on the main actor. Files, database and sync work run off it. Reading media is an actor, because an open ZIP archive cannot be shared between threads. Sync is an actor. A request that arrives while it is running makes it run once more afterwards, so new reviews are not left behind.
 
 ## Testing
 
@@ -239,7 +240,7 @@ Run on a Mac on 2026-12-25 with throwaway code, against the owner's 20 decks whe
 | Domain importing a library it did not declare | Build fails |
 | Application importing Infrastructure, checked on 2026-12-26 | Build fails, both from scratch and after an earlier good build |
 
-The redirect and connection checks used `WKWebView`. SwiftUI's `WebPage` offers the same two controls in the iOS 27.3 SDK, but was not run.
+The redirect and connection checks used `WKWebView`. They were [repeated with SwiftUI's `WebPage`](phase-1/milestone-09-showing-cards-architecture.md#checked) in P1-M9, and automated tests now cover them.
 
 These tests ran on a Mac. Folder access, automatic audio and the AI links were [tested on an iPhone](research/research-items.md#still-open) separately.
 

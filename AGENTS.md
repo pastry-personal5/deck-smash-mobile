@@ -20,7 +20,7 @@
 
 ## Work on the active milestone
 
-- Follow the phase and milestone order in the [roadmap](docs/roadmap.md) and the [development process](docs/development-process.md). Read the milestone's plan and the design docs it needs first.
+- Follow the phase and milestone order in the [roadmap](docs/roadmap.md) and the [development process](docs/development-process.md). Read the milestone's plan and the design docs it needs first. A new plan is always [three docs](docs/development-process.md#plan-files): overview, architecture and execution plan.
 - Change code, tests and the affected docs together.
 - If a command cannot run, say so and leave its checklist item unchecked.
 - Give every commit a body that explains why. See [Commit messages](docs/contribution-guide.md#commit-messages).

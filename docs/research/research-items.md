@@ -57,6 +57,7 @@ Decided 2026-12-25, except where another date is given.
 | Which decks are studied | [One at a time](../ux-design.md#decisions), picked by the user. This replaces an earlier decision to always study all of them |
 | Undo | [None](../ux-design.md#decisions). A grade is final |
 | Other apps' sound | [Four choices in Settings](../ux-design.md#sound). At first, music gets quieter and talk pauses during study |
+| Text size of answers | [A setting](../ux-design.md#settings), built in P1-M14. At first, 85% of the deck's size. Decided 2026-12-26 |
 | Renamed decks | [Everything of the old name moves to the new one](../architecture/data-and-sync.md#renamed-decks), also from an old file imported later. Decided 2026-12-26 |
 | Damaged database | [A fresh start, after asking](../architecture/data-and-sync.md#damage). The damaged data is kept. Decided 2026-12-26 |
 | Backup | Deck files [stay out of the iPhone's backup](../architecture/data-and-sync.md#what-is-stored). Decided 2026-12-26 |
@@ -74,7 +75,7 @@ Decided 2026-12-25, except where another date is given.
 
 ## Still open
 
-One topic is postponed until its milestone starts: [how Settings lists AI apps](ai-prompts.md#decision).
+Two topics are postponed until their milestones start: [how Settings lists AI apps](ai-prompts.md#decision), and the [details of the answer text size setting](../ux-design.md#settings).
 
 The iPhone checks were done in [P1-M5](../phase-1/milestone-05-iphone-tests-overview.md), and all of them passed: the [iCloud Drive folder](icloud-sync.md#tested-on-an-iphone), the [AI prompt links](ai-prompts.md#tested-on-an-iphone) and automatic [audio](cards-and-scheduling.md#audio).
 

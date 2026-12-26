@@ -98,7 +98,8 @@ If every file is refused or already imported, the only button is Cancel.
 | The file uses an old name of the deck | Named *book-unit11* in this file. |
 | Deleted earlier | *71* cards. Your earlier progress comes back. |
 | Contains progress from Anki | Progress from Anki is not used. |
-| Unsupported features | *32* cards use *typed answers*, which Deck Smash cannot show. The rest of each card is shown. |
+| Unsupported features | *32* cards use *typed answers*, which Deck Smash cannot show. The rest of each card is shown. One line for each [feature](#unsupported-features) |
+| Scripts | *500* cards use scripts, which Deck Smash cannot run. |
 
 **Question about a renamed deck**
 
@@ -154,6 +155,23 @@ If the deck still has new cards, a second line can follow:
 | Missing media | Missing: *1 clip, 2 images* |
 | Unsupported feature | Not shown: *typed answer* |
 
+### Unsupported features
+
+The same names are used in the import preview and in the card warning.
+
+| Feature | Import preview | Card warning | What the card shows |
+|---|---|---|---|
+| `{{type:…}}` | typed answers | typed answer | Nothing in its place |
+| `{{tts …}}` | spoken text | spoken text | Nothing in its place |
+| `furigana:`, `kana:`, `kanji:` | furigana | furigana | The raw text |
+| MathJax | maths | maths | The raw text |
+| `[latex]` | LaTeX | LaTeX | The raw text |
+| Image occlusion | image occlusion | image occlusion | The image without its masks, if the note has one |
+| `{{Tags}}` | tags | tags | Nothing in its place |
+| Any other filter | unknown filters | unknown filter | The field without the filter |
+| Unknown field, or a condition that is not closed | broken templates | broken template | Whatever can be filled in |
+| More than 5 million characters on one side | very long text | very long text | The text up to the limit |
+
 **A grade cannot be saved** (alert). The card stays on screen with its answer.
 
 > **Your grade was not saved.**
@@ -167,7 +185,13 @@ If the deck still has new cards, a second line can follow:
 > Tomorrow: *8* due and up to *20* new
 > [Go Back Home]
 
-The last line of text is the [next cards](#next-cards) line. On iPad, beside the list, there is no button.
+Until P1-M11, nothing is recorded, so it says:
+
+> **This deck is done**
+> *13* cards shown
+> [Go Back Home]
+
+From P1-M11, the last line of text is the [next cards](#next-cards) line. On iPad, beside the list, there is no button.
 
 **The deck was deleted on another device** (the deleted screen, during study or on Ready)
 

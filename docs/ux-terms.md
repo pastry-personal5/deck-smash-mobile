@@ -39,6 +39,7 @@ The one name for each thing in Deck Smash. Used in the app, the [UX design](ux-d
 | **List** | On iPad, Home beside the card | Sidebar |
 | **Notice** | A message at the top of Home. It goes away when its cause does | Banner, warning |
 | **Alert** | An iOS alert. Only for deleting and for a failure to save | Popup, dialog |
+| **Next Card** | The button after an answer that shows the next card. Temporary: grades replace it in P1-M11 | Skip |
 | **Card warning** | The line above a card that says what is missing or not shown | Notice, error |
 
 ## Decks and cards
