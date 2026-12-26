@@ -1,6 +1,6 @@
 # P1-M17 overview: Install expiry
 
-Status: Active
+Status: Done
 
 Show when this install stops working, and let Problems open without a wait. The [architecture](milestone-17-install-expiry-architecture.md) describes the parts and the [execution plan](milestone-17-install-expiry-execution-plan.md) the order of work and its results.
 
@@ -50,5 +50,5 @@ As proposed in the plan. Accepted when the owner had it carried out on 2026-12-2
 - [x] With fixed dates, the notice and the mark appear from exactly 48 hours before expiry and stay after it. A later date removes them. Home shows no notice about it.
 - [x] Opening Problems starts no check. The button does. Leaving during a check keeps the old results and their time.
 - [x] The side menu, Problems and About were reviewed in the simulator on iPhone and iPad, in light and dark mode and at the largest text size, with a made-up profile.
-- [ ] On the owner's iPhone, About shows the installed version and the expiry date in the built app's profile.
+- [x] On the owner's iPhone, About shows the installed version and the expiry date in the built app's profile.
 - [x] `make check` passes and the affected docs are up to date.

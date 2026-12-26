@@ -34,7 +34,7 @@ Version 1.0.0 of Deck Smash, on the owner's iPhone and iPad. Decided by the owne
 | P1-M14 | Managing decks ([overview](milestone-14-managing-decks-overview.md), [architecture](milestone-14-managing-decks-architecture.md), [execution plan](milestone-14-managing-decks-execution-plan.md)): Manage Decks, Deck Details, decks deleted on another device, Today, the New Cards setting, the [answer text size](../ux-design.md#settings) setting, the [light or dark mode](../ux-design.md#settings) setting | Active | Required |
 | P1-M15 | Ask AI ([overview](milestone-15-ask-ai-overview.md), [architecture](milestone-15-ask-ai-architecture.md), [execution plan](milestone-15-ask-ai-execution-plan.md)), including its word-field settings | Active | Required |
 | P1-M16 | Sound choices during study ([overview](milestone-16-sound-overview.md), [architecture](milestone-16-sound-architecture.md), [execution plan](milestone-16-sound-execution-plan.md)) | Done | Required |
-| P1-M17 | Install expiry in About and Problems, and Problems without a wait ([overview](milestone-17-install-expiry-overview.md), [architecture](milestone-17-install-expiry-architecture.md), [execution plan](milestone-17-install-expiry-execution-plan.md)) | Active | Required |
+| P1-M17 | Install expiry in About and Problems, and Problems without a wait ([overview](milestone-17-install-expiry-overview.md), [architecture](milestone-17-install-expiry-architecture.md), [execution plan](milestone-17-install-expiry-execution-plan.md)) | Done | Required |
 | P1-M18 | Notifications for the daily reminder and expiry warning ([overview](milestone-18-notifications-overview.md), [architecture](milestone-18-notifications-architecture.md), [execution plan](milestone-18-notifications-execution-plan.md)) | Planned | Required |
 | P1-M19 | Grade buttons without blue, and long cards scrolling above them ([overview](milestone-19-grade-buttons-overview.md), [architecture](milestone-19-grade-buttons-architecture.md), [execution plan](milestone-19-grade-buttons-execution-plan.md)) | Done | Required |
 | P1-M20 | Polish Settings: a daily limit per deck or for all decks, and a shorter Appearance screen ([overview](milestone-20-polish-settings-overview.md), [architecture](milestone-20-polish-settings-architecture.md), [execution plan](milestone-20-polish-settings-execution-plan.md)) | Done | Required |
@@ -46,7 +46,7 @@ The owner set the order of the themes after P1-M4 on 2026-12-26. Each milestone 
 
 **P1-M14 and P1-M15** still have the [Files picker check](milestone-14-managing-decks-overview.md#completion-checklist) and the [Ask AI check on the owner's iPhone](milestone-15-ask-ai-overview.md#completion-checklist) open. The owner approved starting P1-M15 while the Files picker check remains open.
 
-**P1-M17** still has the [check of About on the owner's iPhone](milestone-17-install-expiry-overview.md#completion-checklist) open. **P1-M18** has a draft plan and uses the date from P1-M17 to schedule notifications.
+**P1-M18** has a draft plan and uses the date from P1-M17 to schedule notifications.
 
 - **The first real study is possible after P1-M11.** Sync comes right after it, because until then progress is only on the iPhone and in its backup.
 - **All tests in P1-M5 passed,** so P1-M12 keeps its plan of an iCloud Drive folder.

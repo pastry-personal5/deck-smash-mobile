@@ -1,6 +1,6 @@
 # P1-M17 architecture: Install expiry
 
-Status: Active
+Status: Done
 
 Problems, the side menu and About use one date from the current install. The [overview](milestone-17-install-expiry-overview.md) gives the scope and the [execution plan](milestone-17-install-expiry-execution-plan.md) the order of work.
 

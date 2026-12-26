@@ -1,6 +1,6 @@
 # P1-M17 execution plan: Install expiry
 
-Status: Active
+Status: Done
 
 Make sure that installing again moves the date, then build Problems, the mark and About. See the [overview](milestone-17-install-expiry-overview.md#completion-checklist) for the checklist and the [architecture](milestone-17-install-expiry-architecture.md) for the parts.
 
@@ -23,4 +23,4 @@ Checked on 2026-12-27.
 - **Simulator:** iPhone 18 Pro and iPad mini, in light mode at the normal text size and in dark mode at the largest. Without a profile, there is no notice, no mark and no "Works until". Leaving Problems during a check stopped it.
 - **Found in the review:** Check Decks was the last row, so a long list pushed it off the screen. It now stays at the bottom.
 - **`make check`:** 258 package tests and 105 app tests passed.
-- **Still open:** Deck Smash is installed on the owner's iPhone. About should show version 0.1.0 and Sunday 3 January at 01:52, Korean time.
+- **Owner's iPhone:** the owner confirmed that About shows version 0.1.0 and Sunday 3 January at 01:52, Korean time.
