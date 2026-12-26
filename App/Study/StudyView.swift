@@ -51,6 +51,10 @@ struct StudyView: View {
             VStack(spacing: 8) {
                 if model.kind == .question, let numbers = model.card?.numbers {
                     NumbersSum(numbers: numbers)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 4)
+                        // A long card scrolls behind them.
+                        .background(.background, in: .capsule)
                 }
                 StudyButton(title: model.kind == .question ? "Show Answer" : "Next Card") {
                     if model.kind == .question {

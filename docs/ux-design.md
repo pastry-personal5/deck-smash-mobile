@@ -174,7 +174,7 @@ Question                                 Answer
 
 ### Showing and grading
 
-- **The small numbers above Show Answer** are New, Learning and Due for this deck, in their colours. They appear only with the question.
+- **The small numbers above Show Answer** are New, Learning and Due for this deck, in their colours. They appear only with the question. Their background is white, or black in dark mode, so that a long card scrolling behind them does not hide them.
 - **Show Answer** covers the full width. The four grades then take its place.
 - **All four grades look the same** and show only their names.
 - **A grade cannot be taken back.** The grades therefore react only from 0.3 seconds after they appear, so that a double tap on Show Answer does not grade the card.
