@@ -34,7 +34,7 @@ Version 1.0.0 of Deck Smash, on the owner's iPhone and iPad. Decided by the owne
 | P1-M14 | Managing decks: Manage Decks, Deck Details, decks deleted on another device, Today, the New Cards setting | Planned | Required |
 | P1-M15 | Ask AI, starting with the design of its settings screen | Planned | Required |
 | P1-M16 | Sound choices and reminders: other apps' sound, the daily reminder, the 7-day expiry warning, About | Planned | Required |
-| P1-M17 | Version 1.0.0: go through the UX design on both devices and fix what is wrong. No new features | Planned | Required |
+| P1-M17 | Version 1.0.0: go through the UX design on both devices and fix what is wrong. This includes the owner's test that a deck sent by AirDrop opens the import preview, moved here from P1-M8 on 2026-12-26. No new features | Planned | Required |
 
 **P1-M4 is done when** an empty app runs on the iPhone, the [three layers](../software-architecture.md#layers) exist, and one command runs the tests, lint and format checks. It includes no feature, no library and no iCloud test. All of it is met: the layers exist, `make check` passes, and the owner confirmed on 2026-12-26 that the app opened on the iPhone.
 
