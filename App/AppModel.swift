@@ -36,7 +36,7 @@ final class AppModel {
     enum Screen { case home, importing, study }
 
     private(set) var state = State.starting
-    private(set) var decks: [Deck] = []
+    private(set) var decks: [BrowseLibrary.Entry] = []
     /// Leaving Study closes the card.
     var screen = Screen.home { didSet { if screen != .study { study = nil } } }
     private(set) var study: StudyModel?
@@ -45,6 +45,8 @@ final class AppModel {
     private let open: @Sendable () async throws -> Services
     private let startFresh: @Sendable () async throws -> Void
     private var services: Services?
+    /// So that a slow load does not replace the result of a later one.
+    private var loads = 0
 
     init(
         open: @escaping @Sendable () async throws -> Services,
@@ -87,20 +89,26 @@ final class AppModel {
         }
     }
 
-    private func loadDecks() async {
+    /// The numbers change with the time too, so Home asks for this whenever it appears.
+    func loadDecks(at now: Moment = .now) async {
         guard let services else { return }
+        loads += 1
+        let load = loads
         do {
-            decks = try await services.browse.decks()
+            let decks = try await services.browse.decks(at: now)
+            guard load == loads else { return }
+            self.decks = decks
             state = .ready
             imports.importDeck = services.importDeck
         } catch {
-            fail(error)
+            if load == loads { fail(error) }
         }
     }
 
     private func fail(_ error: any Error) {
         // A fresh start needs the database closed.
         services = nil
+        loads += 1
         imports.importDeck = nil
         screen = .home
         state = .failed(StartupProblem(error))

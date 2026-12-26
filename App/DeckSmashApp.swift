@@ -25,7 +25,8 @@ extension Services {
         let folder = try DataFolder(url)
         let store = try DatabaseStore(folder.database)
         let library = try PackageFolder(folder.packages)
-        let journal = try await Journal.open(store: store, library: library)
+        let journal = try await Journal.open(
+            store: store, library: library, scheduler: FSRSScheduler())
         return Services(
             browse: BrowseLibrary(store: store),
             importDeck: ImportDeck(store: store, library: library, journal: journal),

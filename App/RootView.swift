@@ -22,6 +22,7 @@ struct RootView: View {
 struct MainView: View {
     let model: AppModel
     @State private var isMenuOpen = false
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         ZStack {
@@ -31,6 +32,10 @@ struct MainView: View {
                     case .home:
                         HomeView(decks: model.decks, open: model.open) {
                             model.screen = .importing
+                        }
+                        // When Home appears, and when the app comes back to it.
+                        .task(id: scenePhase) {
+                            if scenePhase == .active { await model.loadDecks() }
                         }
                     case .importing:
                         ImportView { model.imports.open($0) }

@@ -20,10 +20,11 @@ final class SampleDeck {
 
     deinit { try? FileManager.default.removeItem(at: folder) }
 
+    /// Without the siblings of earlier cards.
     func cards(_ deck: String) async throws -> [StudyCard] {
         let session = services.study("Card features::\(deck)")
         var cards: [StudyCard] = []
-        while let card = try await session.next() { cards.append(card) }
+        while let card = try await session.next(at: .now) { cards.append(card) }
         return cards
     }
 }

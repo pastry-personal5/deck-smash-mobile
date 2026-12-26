@@ -40,7 +40,7 @@ import Testing
         #expect(!model.canSave)
         try await waitForPreview()
         #expect(model.preview?.rows.map(\.effect) == [.new, .new])
-        #expect(try await services.browse.decks().isEmpty)
+        #expect(try await services.browse.decks(at: .now).isEmpty)
 
         #expect(model.canSave)
         await model.save()
@@ -48,7 +48,9 @@ import Testing
         #expect(!model.isOpen)
         #expect(model.preview == nil)
         #expect(
-            try await services.browse.decks().map(\.name) == ["Sample::Cloze", "Sample::Words"])
+            try await services.browse.decks(at: .now).map(\.deck.name) == [
+                "Sample::Cloze", "Sample::Words",
+            ])
     }
 
     @Test func refusedAndRepeatedFilesDoNotStopTheOthers() async throws {
@@ -97,7 +99,7 @@ import Testing
         #expect(model.preview?.rows.count == 2)
         model.cancel()
         #expect(!model.isOpen && model.preview == nil)
-        #expect(try await services.browse.decks().isEmpty)
+        #expect(try await services.browse.decks(at: .now).isEmpty)
         #expect(FileManager.default.fileExists(atPath: try sample("legacy1.apkg").path))
     }
 

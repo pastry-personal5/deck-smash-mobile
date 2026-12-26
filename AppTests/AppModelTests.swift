@@ -16,6 +16,21 @@ import Testing
         #expect(model.decks.isEmpty)
     }
 
+    @Test func homeLoadsItsNumbersAgain() async throws {
+        let sample = try await SampleDeck()
+        let model = AppModel(open: { sample.services }, startFresh: {})
+        await model.start()
+        #expect(model.decks.map(\.numbers.new) == [12, 10, 8])
+        #expect(model.decks.allSatisfy { $0.numbers.learning == 0 && $0.numbers.due == 0 })
+        let url = try #require(Bundle(for: SampleDeck.self).resourceURL)
+            .appending(path: "Decks/legacy1.apkg")
+        let file = try await sample.services.importDeck.read(url)
+        try await sample.services.importDeck.save([file], renames: [:], at: .now)
+        #expect(model.decks.count == 3)
+        await model.loadDecks()
+        #expect(model.decks.count == 5)
+    }
+
     @Test func eachProblemHasItsScreen() {
         #expect(StartupProblem(StoreError.damaged) == .damaged)
         #expect(StartupProblem(StoreError.madeByNewerApp) == .madeByNewerApp)

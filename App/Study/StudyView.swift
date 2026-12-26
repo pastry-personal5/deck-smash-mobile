@@ -48,14 +48,19 @@ struct StudyView: View {
             }
         }
         .safeAreaInset(edge: .bottom) {
-            StudyButton(title: model.kind == .question ? "Show Answer" : "Next Card") {
-                if model.kind == .question {
-                    model.showAnswer()
-                } else {
-                    Task { await model.next() }
+            VStack(spacing: 8) {
+                if model.kind == .question, let numbers = model.card?.numbers {
+                    NumbersSum(numbers: numbers)
                 }
+                StudyButton(title: model.kind == .question ? "Show Answer" : "Next Card") {
+                    if model.kind == .question {
+                        model.showAnswer()
+                    } else {
+                        Task { await model.next() }
+                    }
+                }
+                .disabled(model.side == nil)
             }
-            .disabled(model.side == nil)
         }
     }
 }

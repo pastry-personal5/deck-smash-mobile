@@ -45,7 +45,7 @@ final class StudyModel {
         guard !isChangingCard else { return }
         isChangingCard = true
         do {
-            guard let next = try await session.next() else {
+            guard let next = try await session.next(at: .now) else {
                 isDone = true
                 return
             }

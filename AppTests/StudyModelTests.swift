@@ -22,6 +22,7 @@ import Testing
         #expect(model.side?.html.contains("Still this card") == true)
 
         let first = model.card?.id
+        #expect(model.card?.numbers == StudyNumbers(new: 8, learning: 0, due: 0))
         model.look = CardLook(isDark: true, textScale: 2)
         await model.finishRendering()
         #expect(model.card?.id == first && model.kind == .answer && model.side?.isDark == true)
@@ -45,6 +46,7 @@ import Testing
         }
         #expect(!model.isDone)
         #expect(model.kind == .question && model.card?.id != first)
+        #expect(model.card?.numbers == StudyNumbers(new: 1, learning: 0, due: 0))
         await model.next()
         #expect(model.isDone && model.cardsShown == 8)
     }
@@ -57,7 +59,7 @@ import Testing
         let sample = try await SampleDeck()
         let model = AppModel(open: { sample.services }, startFresh: {})
         await model.start()
-        model.open(try #require(model.decks.first))
+        model.open(try #require(model.decks.first).deck)
         #expect(model.screen == .study && model.study != nil)
         model.screen = .home
         #expect(model.study == nil)
