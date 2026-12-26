@@ -521,7 +521,7 @@ Sound
 
 - **Each of these screens has a Back button** to Settings instead of the Menu button.
 - **Changes apply at once**, except New Cards while typing. There is no Save button.
-- **So far Settings has New Cards, Appearance, Ask AI and Sync.** The others come with their milestones.
+- **So far Settings has New Cards, Appearance, Sound, Ask AI and Sync.** The others come with their milestones.
 - Reminder shows "Off" when disabled. Sync shows "Stopped" or "Not set up" when it has no time to show. Ask AI leads to a list of word fields.
 - **To keep light and dark mode right,** take it only from SwiftUI's `colorScheme` or from colours that adapt by themselves, never from the iOS setting directly.
 

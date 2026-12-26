@@ -1,6 +1,6 @@
 # P1-M16 overview: Sound
 
-Status: Draft
+Status: Active
 
 Choose what happens to other apps' sound during study. The [architecture](milestone-16-sound-architecture.md) follows the choice from Settings to the card, and the [execution plan](milestone-16-sound-execution-plan.md) covers the checks.
 
@@ -20,9 +20,10 @@ A choice made in [Settings](../ux-design.md#settings) applies when the user retu
 
 ## Completion checklist
 
-- [ ] The default is "Lower music, pause talk". All four choices set the right [session options](../software-architecture.md#app), including after a check for problems.
-- [ ] Changing the choice in Settings and returning to Study applies it to the same card and side without replaying a clip.
-- [ ] The choice survives a restart and reaches a second device in the sync test. A change received during study takes effect the next time Study appears.
-- [ ] If saving fails, the old choice stays and the [setting alert](../ux/messages.md#sync-and-settings) appears.
-- [ ] The Sound row and screen were reviewed in the simulator on iPhone and iPad, in light and dark mode and at the largest text size.
-- [ ] `make check` passes and the affected docs are up to date.
+- [x] The default is "Lower music, pause talk". All four choices set the right [session options](../software-architecture.md#app), including after a check for problems.
+- [x] The session starts before any clip, stays active between clips and while the menu is open, and ends on deck completion, leaving Study or backgrounding. Foregrounding on a card applies the latest choice silently.
+- [x] Changing the choice in Settings and returning to Study applies it to the same card and side without replaying a clip.
+- [x] The choice survives a restart and reaches a second device in the sync test. A change received during study takes effect the next time Study appears.
+- [x] If saving fails, the old choice stays and the [setting alert](../ux/messages.md#sync-and-settings) appears.
+- [ ] The row shows the saved choice. The screen shows one checkmark, the matching explanation and the Background Sounds note. Both were reviewed in the simulator on iPhone and iPad, in light and dark mode and at the largest text size.
+- [x] `make check` passes and the affected docs are up to date.

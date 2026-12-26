@@ -40,6 +40,7 @@ final class StudyModel {
     @ObservationIgnored var onDeckGone: () -> Void = {}
     let sound = CardSound()
     private let session: StudySession
+    private let soundModel: SoundModel
     private let askAI: AskAIModel
     private var askRequest = 0
     private let onFailure: (any Error) -> Void
@@ -57,10 +58,12 @@ final class StudyModel {
 
     init(
         session: StudySession, pause: Duration = .seconds(0.3), askAI: AskAIModel = AskAIModel(),
+        soundModel: SoundModel = SoundModel(),
         onFailure: @escaping (any Error) -> Void
     ) {
         self.session = session
         self.pause = pause
+        self.soundModel = soundModel
         self.askAI = askAI
         self.onFailure = onFailure
     }
@@ -207,7 +210,13 @@ final class StudyModel {
 
     // MARK: Sound
 
-    private func updateSound() { sound.isOn = isOnScreen && !isOver }
+    private func updateSound() {
+        if isOnScreen && !isOver {
+            sound.choice = sound.choice ?? soundModel.choice
+        } else {
+            sound.choice = nil
+        }
+    }
 
     private func playByItself(_ side: CardSide, of card: StudyCard) {
         guard card.autoplay, !isMenuOpen else { return }

@@ -1,15 +1,15 @@
 import AVFAudio
 import Application
+import Domain
 
-/// Plays the clips of one card at a time, also when the iPhone is on silent. Lowers other apps'
-/// sound while it is on.
+/// Plays the clips of one card at a time, also when the iPhone is on silent.
 @MainActor
 final class CardSound: NSObject, AVAudioPlayerDelegate {
     /// On during study. Turning it off gives other apps their sound back.
-    var isOn = false {
+    var choice: OtherSound? {
         didSet {
-            guard isOn != oldValue else { return }
-            if !isOn { stop() }
+            guard choice != oldValue else { return }
+            if choice == nil { stop() }
             changeSession()
         }
     }
@@ -37,7 +37,7 @@ final class CardSound: NSObject, AVAudioPlayerDelegate {
     /// Plays these clips in order, in place of any other. Skips what cannot be played.
     func play(_ files: [String], from media: PackageMedia) {
         stop()
-        guard isOn, !files.isEmpty else { return }
+        guard choice != nil, !files.isEmpty else { return }
         // A phone call has turned the session off.
         changeSession()
         playing = Task { [session] in
@@ -89,14 +89,23 @@ final class CardSound: NSObject, AVAudioPlayerDelegate {
         if let player, ObjectIdentifier(player) == id { end() }
     }
 
+    func waitForSession() async { await session?.value }
+
     private func changeSession() {
-        session = Task { [isOn, session] in
+        session = Task { [choice, session] in
             await session?.value
             let audio = AVAudioSession.sharedInstance()
             // If this fails, for example during a call, the card is silent.
-            if isOn {
+            if let choice {
+                let options: AVAudioSession.CategoryOptions =
+                    switch choice {
+                    case .pause: []
+                    case .lowerMusic: [.duckOthers, .interruptSpokenAudioAndMixWithOthers]
+                    case .lower: [.duckOthers]
+                    case .leaveAlone: [.mixWithOthers]
+                    }
                 try? audio.setCategory(
-                    .playback, options: [.duckOthers, .interruptSpokenAudioAndMixWithOthers])
+                    .playback, options: options)
                 _ = try? await audio.activate()
             } else {
                 _ = try? await audio.deactivate(options: .notifyOthersOnDeactivation)

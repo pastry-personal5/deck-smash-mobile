@@ -33,7 +33,7 @@ Version 1.0.0 of Deck Smash, on the owner's iPhone and iPad. Decided by the owne
 | P1-M13 | iPad layout ([overview](milestone-13-ipad-layout-overview.md), [architecture](milestone-13-ipad-layout-architecture.md), [execution plan](milestone-13-ipad-layout-execution-plan.md)): the deck list beside the card | Done | Required |
 | P1-M14 | Managing decks ([overview](milestone-14-managing-decks-overview.md), [architecture](milestone-14-managing-decks-architecture.md), [execution plan](milestone-14-managing-decks-execution-plan.md)): Manage Decks, Deck Details, decks deleted on another device, Today, the New Cards setting, the [answer text size](../ux-design.md#settings) setting, the [light or dark mode](../ux-design.md#settings) setting | Active | Required |
 | P1-M15 | Ask AI ([overview](milestone-15-ask-ai-overview.md), [architecture](milestone-15-ask-ai-architecture.md), [execution plan](milestone-15-ask-ai-execution-plan.md)), including its word-field settings | Active | Required |
-| P1-M16 | Sound choices during study ([overview](milestone-16-sound-overview.md), [architecture](milestone-16-sound-architecture.md), [execution plan](milestone-16-sound-execution-plan.md)) | Planned | Required |
+| P1-M16 | Sound choices during study ([overview](milestone-16-sound-overview.md), [architecture](milestone-16-sound-architecture.md), [execution plan](milestone-16-sound-execution-plan.md)) | Active | Required |
 | P1-M17 | Install expiry in About and on Home ([overview](milestone-17-install-expiry-overview.md), [architecture](milestone-17-install-expiry-architecture.md), [execution plan](milestone-17-install-expiry-execution-plan.md)) | Planned | Required |
 | P1-M18 | Notifications for the daily reminder and expiry warning ([overview](milestone-18-notifications-overview.md), [architecture](milestone-18-notifications-architecture.md), [execution plan](milestone-18-notifications-execution-plan.md)) | Planned | Required |
 | P1-M64 | Version 1.0.0: go through the UX design on both devices and fix what is wrong. This includes the owner's test that a deck sent by AirDrop opens the import preview, moved here from P1-M8 on 2026-12-26, and the owner's test of the [sample deck](milestone-09-showing-cards-overview.md#out-of-scope) on the iPhone, moved here from P1-M9 on the same day. It also includes the [real-device study audio checks](#p1-m64-real-device-study-audio-checks) deferred from P1-M11. No new features | Planned | Required |
@@ -44,7 +44,7 @@ The owner set the order of the themes after P1-M4 on 2026-12-26. Each milestone 
 
 **P1-M14 and P1-M15** still have the [Files picker check](milestone-14-managing-decks-overview.md#completion-checklist) and the [Ask AI check on the owner's iPhone](milestone-15-ask-ai-overview.md#completion-checklist) open. The owner approved starting P1-M15 while the Files picker check remains open.
 
-**P1-M16 to P1-M18** have draft plans. Sound can be checked independently. P1-M17 verifies the expiry date on the owner's iPhone before P1-M18 uses it to schedule notifications.
+**P1-M16** needs the [simulator review](milestone-16-sound-overview.md#completion-checklist). **P1-M17 and P1-M18** have draft plans. P1-M17 verifies the expiry date on the owner's iPhone before P1-M18 uses it to schedule notifications.
 
 - **The first real study is possible after P1-M11.** Sync comes right after it, because until then progress is only on the iPhone and in its backup.
 - **All tests in P1-M5 passed,** so P1-M12 keeps its plan of an iCloud Drive folder.

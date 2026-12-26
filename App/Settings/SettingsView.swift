@@ -4,6 +4,7 @@ import SwiftUI
 struct SettingsView: View {
     let newCards: NewCardsModel
     let askAI: AskAIModel
+    let sound: SoundModel
     let syncing: SyncModel
     /// Whether one of its screens is open.
     @Binding var isDetailOpen: Bool
@@ -14,6 +15,7 @@ struct SettingsView: View {
         List {
             row("New Cards", value: newCards.limit.formatted()) { NewCardsView(model: newCards) }
             row("Appearance", value: appearance.name) { AppearanceView() }
+            row("Sound", value: sound.choice.title) { SoundView(model: sound) }
             row("Ask AI") { AskAIView(model: askAI) }
             row("Sync", value: Words.syncValue(syncing.status)) { SyncView(model: syncing) }
         }
@@ -31,7 +33,18 @@ struct SettingsView: View {
                 .onDisappear { isDetailOpen = false }
         } label: {
             if let value {
-                LabeledContent(title, value: value)
+                ViewThatFits(in: .horizontal) {
+                    HStack {
+                        Text(title).fixedSize()
+                        Spacer()
+                        Text(value).foregroundStyle(.secondary).fixedSize()
+                    }
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(title)
+                        Text(value).foregroundStyle(.secondary).fixedSize(
+                            horizontal: false, vertical: true)
+                    }
+                }
             } else {
                 Text(title)
             }

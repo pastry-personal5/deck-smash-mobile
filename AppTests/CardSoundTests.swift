@@ -51,10 +51,16 @@ import Testing
         model.studyNow()
         let study = try #require(model.study)
         #expect(study.isOnScreen)
+        #expect(study.sound.choice == .lowerMusic)
+        try await sample.services.changeSetting.change(.otherSound(.lower), at: .now)
+        await model.sound.load()
+        #expect(study.sound.choice == .lowerMusic)
         model.screen = .settings
+        #expect(study.sound.choice == nil)
         #expect(!study.isOnScreen)
         model.screen = .study
         #expect(study.isOnScreen)
+        #expect(study.sound.choice == .lower)
         model.moved(toFront: false)
         #expect(!study.isOnScreen)
         model.moved(toFront: true)
@@ -63,24 +69,44 @@ import Testing
         #expect(!study.isOnScreen)
     }
 
+    @Test func choices() async throws {
+        let audio = AVAudioSession.sharedInstance()
+        CardSound.mixWithOthers()
+        let cases: [(OtherSound, AVAudioSession.CategoryOptions)] = [
+            (.lowerMusic, [.duckOthers, .interruptSpokenAudioAndMixWithOthers]), (.pause, []),
+            (.lower, [.duckOthers]), (.leaveAlone, [.mixWithOthers]),
+        ]
+        for (choice, options) in cases {
+            sound.choice = choice
+            await sound.waitForSession()
+            #expect(audio.category == .playback)
+            #expect(
+                audio.categoryOptions.subtracting(.mixWithOthers)
+                    == options.subtracting(.mixWithOthers))
+            #expect(audio.categoryOptions.isSuperset(of: options))
+            sound.choice = nil
+            await sound.waitForSession()
+        }
+    }
+
     @Test func playsInOrderAndSkipsWhatItCannot() async throws {
-        sound.isOn = true
-        defer { sound.isOn = false }
+        sound.choice = .lowerMusic
+        defer { sound.choice = nil }
         sound.play(["a", "broken", "gone", "b"], from: media)
         #expect(try await heard() == ["a", "b"])
         #expect(CardSound.canPlay(tone) && !CardSound.canPlay(Data("not a clip".utf8)))
     }
 
     @Test func stops() async throws {
-        sound.isOn = true
-        defer { sound.isOn = false }
+        sound.choice = .lowerMusic
+        defer { sound.choice = nil }
         try await start(["a", "b"])
         sound.stop()
         #expect(sound.file == nil)
         // Another clip takes its place.
         try await start(["a", "a"])
         try await start(["b"])
-        sound.isOn = false
+        sound.choice = nil
         #expect(sound.file == nil)
         // Off, nothing plays.
         sound.play(["a"], from: media)
@@ -89,8 +115,8 @@ import Testing
     }
 
     @Test func aClipThatIsStillReadDoesNotStart() async throws {
-        sound.isOn = true
-        defer { sound.isOn = false }
+        sound.choice = .lowerMusic
+        defer { sound.choice = nil }
         sound.play(["slow"], from: media)
         try await Task.sleep(for: .milliseconds(50))
         sound.stop()
@@ -101,8 +127,8 @@ import Testing
     }
 
     @Test func stopsForCallsAndUnpluggedHeadphones() async throws {
-        sound.isOn = true
-        defer { sound.isOn = false }
+        sound.choice = .lowerMusic
+        defer { sound.choice = nil }
         let unplugged = AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue
         for (name, info) in [
             (AVAudioSession.didBecomeInactiveNotification, [:]),

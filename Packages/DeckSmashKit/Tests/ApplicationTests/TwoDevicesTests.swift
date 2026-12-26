@@ -53,6 +53,26 @@ import Testing
         #expect(left == nil && group.decks.isDisjoint(with: decks))
     }
 
+    @Test func soundChoiceAndReset() async throws {
+        let folder = try SharedFolder()
+        let first = try await TestDevice()
+        let second = try await TestDevice()
+        let devices = [first, second]
+        for device in devices { try await device.sync.choose(folder.url) }
+        try await first.record(.setting(.otherSound(.leaveAlone)), at: 1)
+        try await settle(devices, folder)
+        for device in devices {
+            let change = ChangeSetting(store: device.library.store, journal: device.journal)
+            #expect(try await change.settings().otherSound == .leaveAlone)
+        }
+        try await second.record(.setting(.otherSound(nil)), at: 2)
+        try await settle(devices, folder)
+        for device in devices {
+            let change = ChangeSetting(store: device.library.store, journal: device.journal)
+            #expect(try await change.settings().otherSound == .lowerMusic)
+        }
+    }
+
     @Test(arguments: 0..<20)
     func agreeAfterStudyingOffline(seed: UInt64) async throws {
         var order = Order(state: seed)

@@ -264,7 +264,7 @@ import Testing
         #expect(!study.isDeckDeleted && model.hasOpenCard)
         await grade(study)
         #expect(study.isDeckDeleted && study.done == nil && model.screen == .study)
-        #expect(!model.hasOpenCard && !study.sound.isOn)
+        #expect(!model.hasOpenCard && study.sound.choice == nil)
         #expect(try await sample.services.browse.today(at: .now).total == 0)
         // Like the done screen, it closes with any other screen.
         model.screen = .today
@@ -283,5 +283,32 @@ import Testing
         try await deleteElsewhere()
         #expect(model.manage.openDeck == nil && model.manage.selection == nil)
         #expect(model.manage.contents?.decks.isEmpty == true)
+    }
+}
+
+extension SyncModelTests {
+    @Test func soundSyncWhileStudying() async throws {
+        let other = try await SampleDeck()
+        let peer = AppModel(open: { other.services }, startFresh: {})
+        await peer.start()
+        await choose(folder)
+        peer.syncing.choose(folder.url)
+        await peer.syncing.finish()
+        model.moved(toFront: true)
+        let card = try await study(0)
+        defer { model.screen = .home }
+        #expect(card.sound.choice == .lowerMusic)
+        await peer.sound.choose(.leaveAlone)
+        await peer.syncing.finish()
+        model.syncing.request()
+        await model.syncing.finish()
+        #expect(model.sound.choice == .leaveAlone)
+        #expect(card.sound.choice == .lowerMusic)
+        model.screen = .settings
+        await model.sound.choose(.pause)
+        model.screen = .study
+        #expect(model.study === card)
+        #expect(card.sound.choice == .pause)
+        await model.syncing.finish()
     }
 }

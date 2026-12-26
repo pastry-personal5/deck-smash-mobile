@@ -22,6 +22,10 @@ final class SampleDeck {
         try await services.importDeck.save([file], renames: [:], at: .now)
     }
 
+    func reopen() async throws -> Services {
+        try await Services.open(in: folder)
+    }
+
     /// Keeps the app from reading and saving, as a failing disk would.
     func lock(_ isLocked: Bool) throws {
         if other == nil {

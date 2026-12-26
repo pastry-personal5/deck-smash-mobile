@@ -220,7 +220,8 @@ struct MainView: View {
                     ProblemsView(problems: model.problems) { await model.checkForProblems() }
                 case .settings:
                     SettingsView(
-                        newCards: model.newCards, askAI: model.askAI, syncing: model.syncing,
+                        newCards: model.newCards, askAI: model.askAI, sound: model.sound,
+                        syncing: model.syncing,
                         isDetailOpen: $isSettingOpen)
                 case .study:
                     if let study = model.study {

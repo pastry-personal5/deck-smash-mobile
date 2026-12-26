@@ -133,7 +133,7 @@ All changes go through one shared type, `Journal`. In a single database transact
 
 - **View models** are `@Observable`, run on the main actor, and call use cases. Views hold no study logic.
 - **Audio** plays through `AVAudioPlayer` from memory, one clip after another. Showing the answer, grading, opening the side menu or leaving the card stops it. It starts by itself unless the deck turns autoplay off. The `playback` category makes it play on silent.
-- **Other apps' sound** follows the [user's choice](ux-design.md#sound). The app activates its audio session at Study Now, not at the first clip. When the deck is done, or the user leaves the Study screen or the app, it stops its own clip, then deactivates the session with `notifyOthersOnDeactivation`, so that other apps can continue. Each choice is a set of session options:
+- **Other apps' sound** follows the [user's choice](ux-design.md#sound). [StudyModel](phase-1/milestone-16-sound-architecture.md#when-the-choice-takes-effect) reads it on entry and keeps it through clip changes. The app activates its audio session at Study Now, not at the first clip. When the deck is done, or the user leaves the Study screen or the app, it stops its own clip, then deactivates the session with `notifyOthersOnDeactivation`, so that other apps can continue. Each choice is a set of session options:
 
   | Choice | Options |
   |---|---|
