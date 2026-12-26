@@ -4,8 +4,10 @@ import WebKit
 
 /// One card after another: the question, then its answer. The done screen follows the last one.
 struct StudyView: View {
-    @Bindable var model: StudyModel
-    let goHome: () -> Void
+    let model: StudyModel
+    /// Nothing beside the list.
+    let goHome: (() -> Void)?
+    @State private var id = UUID()
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
@@ -30,18 +32,13 @@ struct StudyView: View {
         .onChange(of: scenePhase == .background ? nil : look, initial: true) { _, look in
             if let look { model.look = look }
         }
-        .onChange(of: scenePhase != .background, initial: true) { model.isOnScreen = $1 }
-        .onDisappear { model.isOnScreen = false }
-        .alert("Your grade was not saved.", isPresented: $model.hasGradeFailed) {
-        } message: {
-            Text(
-                "Deck Smash could not save to \(Words.thisDevice). Free some space, then grade "
-                    + "the card again.")
-        }
         .task {
             model.openLink = { openURL($0) }
             await model.start()
         }
+        // When the width of the window changes, two of these views exist for a moment.
+        .onChange(of: model.pageHolder, initial: true) { model.takePage(id) }
+        .onDisappear { model.leavePage(id) }
     }
 
     private var card: some View {
@@ -49,11 +46,16 @@ struct StudyView: View {
             if let warning = Words.warning(for: model.side, missing: model.missing) {
                 CardWarning(warning: warning)
             }
-            if let page = model.page?.page {
-                CardView(page: page, isDark: model.side?.isDark ?? look.isDark)
-            } else {
-                Color.clear
+            let isDark = model.side?.isDark ?? look.isDark
+            Group {
+                if model.pageHolder == id, let page = model.page?.page {
+                    CardView(page: page, isDark: isDark).readableWidth()
+                } else {
+                    Color.clear
+                }
             }
+            // The page's own colour, so that nothing flashes between two cards.
+            .background(isDark ? .black : .white)
         }
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 8) {
@@ -73,13 +75,14 @@ struct StudyView: View {
             .disabled(model.side == nil)
             .padding(.horizontal)
             .padding(.bottom, 8)
+            .readableWidth()
         }
     }
 }
 
 private struct DoneView: View {
     let summary: DeckSummary
-    let goHome: () -> Void
+    let goHome: (() -> Void)?
     @State private var isReady = false
 
     var body: some View {
@@ -93,9 +96,11 @@ private struct DoneView: View {
         // In the middle, unless large text needs more than the screen.
         .defaultScrollAnchor(.center, for: .alignment)
         .safeAreaInset(edge: .bottom) {
-            StudyButton(title: "Go Back Home") { if isReady { goHome() } }
-                .padding(.horizontal)
-                .padding(.bottom, 8)
+            if let goHome {
+                StudyButton(title: "Go Back Home") { if isReady { goHome() } }
+                    .padding(.horizontal)
+                    .padding(.bottom, 8)
+            }
         }
         .task {
             // It sits where the grades were, so a double tap would skip this screen.
@@ -117,8 +122,6 @@ private struct CardView: View {
             .webViewBackForwardNavigationGestures(.disabled)
             .webViewElementFullscreenBehavior(.disabled)
             .webViewContentBackground(.hidden)
-            // The page's own colour, so that nothing flashes between two cards.
-            .background(isDark ? .black : .white)
             .environment(\.colorScheme, isDark ? .dark : .light)
     }
 }

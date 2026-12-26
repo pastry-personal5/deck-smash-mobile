@@ -4,7 +4,9 @@ import SwiftUI
 
 struct HomeView: View {
     let model: AppModel
-    @State private var isChoosingFolder = false
+    /// Highlighted beside its card.
+    let openDeck: String?
+    let chooseFolder: () -> Void
     @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
@@ -23,13 +25,17 @@ struct HomeView: View {
                 } label: {
                     DeckRow(entry: entry)
                 }
-                .buttonStyle(RowStyle())
+                .buttonStyle(RowStyle(isOpen: entry.deck.name == openDeck))
+                .accessibilityAddTraits(entry.deck.name == openDeck ? .isSelected : [])
                 .listRowInsets(EdgeInsets())
                 // The headings have their own line.
                 .listSectionSeparator(.hidden, edges: .top)
             }
         }
         .listStyle(.plain)
+        // Beside the card, iOS would show glass, on which the numbers are harder to read.
+        .scrollContentBackground(.hidden)
+        .background(Color(.systemBackground))
         // Above the list, so that the headings stay while it scrolls.
         .safeAreaInset(edge: .top, spacing: 0) {
             VStack(spacing: 0) {
@@ -44,20 +50,17 @@ struct HomeView: View {
         }
         .navigationTitle("Deck Smash")
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(isPresented: $isChoosingFolder) {
-            ChooseSyncFolder(choose: model.syncing.choose)
-        }
     }
 
     private var emptyHome: some View {
         EmptyHome(
             status: model.syncing.status, importDecks: { model.screen = .importing },
-            chooseFolder: { isChoosingFolder = true })
+            chooseFolder: chooseFolder)
     }
 
     private var notices: some View {
         ForEach(model.notices, id: \.self) { notice in
-            NoticeView(notice: notice) { isChoosingFolder = true }
+            NoticeView(notice: notice, chooseFolder: chooseFolder)
         }
     }
 }
@@ -134,14 +137,19 @@ private struct DeckRow: View {
     }
 }
 
-/// On the usual grey of a tapped row, the numbers would be too pale.
+/// On the usual grey of a tapped or selected row, the numbers would be too pale.
 private struct RowStyle: ButtonStyle {
+    let isOpen: Bool
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .padding(.horizontal)
             .padding(.vertical, 11)
             .frame(minHeight: 44)
-            .background(configuration.isPressed ? Color(light: 0xF2F2F7, dark: 0x2C2C2E) : .clear)
+            .background(
+                configuration.isPressed || isOpen
+                    ? Color(light: 0xF2F2F7, dark: 0x2C2C2E) : .clear
+            )
             .contentShape(.rect)
     }
 }

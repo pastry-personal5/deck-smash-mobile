@@ -13,6 +13,12 @@ enum Words {
         "\(number.formatted()) \(word)\(number == 1 ? "" : "s")"
     }
 
+    /// Until a deck is tapped. Nothing while the first decks are still coming.
+    static func besideTheList(hasDecks: Bool, waiting: Int) -> String? {
+        if hasDecks { return "Choose a deck to study" }
+        return waiting > 0 ? nil : "Import a deck to begin"
+    }
+
     static func reason(_ error: DeckFileError?) -> String {
         switch error {
         case .damaged: "This file is damaged."

@@ -6,6 +6,10 @@ Changes of plan in [Phase 1](phase-1.md), newest first: milestones reordered or 
 
 ## 2026-12-26
 
+- **P1-M13, the open card's page:** the plan hoped to move it between the layouts, or else to load the card again. Moving it directly crashes the app, so the old view [hands it over](milestone-13-ipad-layout-architecture.md#the-page-moves) first. Nothing is loaded again.
+- **P1-M13, wide windows:** they start at 695 points, not where iOS reports a regular width, because the card would get less than 320 points there. The overview had allowed for this.
+- **P1-M13, text size on large iPads:** not in the plan. The review found that cards on a 13-inch iPad [ignored the text size](milestone-13-ipad-layout-architecture.md#text-size-on-large-ipads), and it was fixed here.
+- **P1-M13, quick grading:** the plan checks it with the owner's decks. It was checked only with the sample deck in the simulator.
 - **P1-M12, step 8:** the owner [exempted the tests on a real device](phase-1.md#exempt). P1-M12 closed after the automated checks and the simulator review.
 - **P1-M17 is now P1-M64:** the owner renumbered the Version 1.0.0 milestone. It stays last and its scope is unchanged. The numbers P1-M17 to P1-M63 are unused.
 - **P1-M12, who prevents two syncs at once:** the plan made `SyncWithFolder` an actor. It is a plain value, and `SyncModel` runs one sync at a time, because an actor alone would not have ensured it.

@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import UIKit
 
 /// Checks the built app, because these settings live in project.yml, not in code.
 @Suite struct AppConfigurationTests {
@@ -9,7 +10,9 @@ import Testing
         #expect(Bundle.main.bundleIdentifier == "com.unidentifiedstealthstartup.DeckSmash")
     }
 
-    @Test func iPhoneStaysUpright() {
+    /// On an iPad, iOS reports the four orientations of the iPad.
+    @Test(.enabled { await UIDevice.current.userInterfaceIdiom == .phone })
+    func iPhoneStaysUpright() {
         let orientations = info["UISupportedInterfaceOrientations"] as? [String]
         #expect(orientations == ["UIInterfaceOrientationPortrait"])
     }

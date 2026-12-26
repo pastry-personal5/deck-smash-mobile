@@ -38,7 +38,10 @@ The one name for each thing in Deck Smash. Used in the app, the [UX design](ux-d
 | **Back** | The arrow at the top left that returns to the screen before | Close |
 | **Problems button** | The warning triangle to the left of the Settings button | |
 | **Settings button** | The gear at the bottom right of the side menu | Corner strip |
-| **List** | On iPad, Home beside the card | Sidebar |
+| **Wide window** | A window with room for the list beside the card. [How wide](phase-1/milestone-13-ipad-layout-architecture.md#sizes) | Landscape, full screen |
+| **Narrow window** | Any other window: always on iPhone, and on iPad when the window is made small | Compact, portrait |
+| **List** | In a wide window, Home beside the card | Sidebar |
+| **List button** | The picture of a window with a column, at the top left of the right side. Hides the list and shows it again | Sidebar button |
 | **Notice** | A message at the top of Home. It goes away when its cause does | Banner, warning |
 | **Alert** | An iOS alert. Only for deleting and for a failure to save | Popup, dialog |
 | **Card warning** | The line above a card that says what is missing or not shown | Notice, error |

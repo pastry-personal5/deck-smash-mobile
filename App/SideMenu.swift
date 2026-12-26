@@ -24,6 +24,8 @@ struct SideMenu: View {
                 }
             }
             .padding(.horizontal)
+            // Beside the buttons that iOS puts in the corner of an iPad's window.
+            .containerCornerOffset(.leading, sizeToFit: true)
             // Like the bar of the screen behind, which does not grow further.
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
 

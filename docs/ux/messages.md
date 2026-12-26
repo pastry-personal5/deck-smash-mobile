@@ -46,12 +46,13 @@ If a folder is chosen but its decks have not arrived yet:
 | Another device wrote entries this version does not know | **Update Deck Smash on this iPhone.** Some changes from another device are waiting for a newer version. | None |
 | There are decks but no sync folder | **Your progress is only on this iPhone.** Choose a folder in iCloud Drive to keep a copy and to sync. | Choose Sync Folder |
 
-**iPad, before a deck is tapped**, beside the list:
+**In a wide window, before a deck is tapped**, beside the list:
 
 | When | Text |
 |---|---|
 | There are decks | Choose a deck to study |
 | No decks | Import a deck to begin |
+| No decks yet, and deck files are still waiting for iCloud | Nothing. "Import a deck to begin" would contradict "Waiting for your decks" in the list |
 
 ## Today
 
@@ -185,7 +186,7 @@ The same names are used in the import preview and in the card warning.
 > Tomorrow: *8* due and up to *20* new
 > [Go Back Home]
 
-The last line of text is the [next cards](#next-cards) line. On iPad, beside the list, there is no button.
+The last line of text is the [next cards](#next-cards) line. In a wide window, beside the list, there is no button.
 
 **The deck was deleted on another device** (the deleted screen, during study or on Ready)
 
@@ -193,7 +194,7 @@ The last line of text is the [next cards](#next-cards) line. On iPad, beside the
 > It was deleted on another device. Your progress is kept, and importing the deck again brings it back.
 > [Go Back Home]
 
-On iPad, beside the list, there is no button.
+In a wide window, beside the list, there is no button.
 
 ## Problems
 

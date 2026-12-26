@@ -118,12 +118,12 @@ The same three numbers appear on Home, Ready, Study and Today, always with these
 | **Problems button** | A warning triangle to the left of the Settings button. Opens [Problems](#problems) |
 | **Settings button** | A gear floating over the menu at its bottom right, within thumb reach |
 
-- **Each item has the name of the screen it opens.** The current screen is highlighted. On iPad, Ready counts as Home.
-- **Study appears only while a card is open.** It returns to the same card on the same side, silently, for example after a look at Today. It is the last item, so the others never move.
-- **On iPhone, going Home closes the card**, and the Study item goes with it. Every grade is already saved. [On iPad](#ipad), Home shows the card.
+- **Each item has the name of the screen it opens.** The current screen is highlighted. Ready counts as Home, and in a [wide window](#ipad) the card does too.
+- **Study appears only while a card is open, and only in a narrow window.** It returns to the same card on the same side, silently, for example after a look at Today. It is the last item, so the others never move.
+- **In a narrow window, as on the iPhone, going Home closes the card**, and the Study item goes with it. Every grade is already saved. In a [wide window](#ipad), Home shows the card.
 - **To close the menu without choosing**, tap the Close button or swipe left anywhere. The swipe needs no reach to the top.
 - **Opening the menu during study stops the sound.** Closing it returns to the same card, silently.
-- **Swiping in from the left edge also opens it**, because the top left corner is hard to reach with one hand. On a screen with a Back button, that swipe goes back instead, as everywhere in iOS. On a screen with Cancel, it does nothing.
+- **Swiping in from the left edge also opens it**, because the top left corner is hard to reach with one hand. On a screen with a Back button, that swipe goes back instead, as everywhere in iOS. On a screen with Cancel, it does nothing. In a wide window, it first [shows a hidden list](#ipad).
 
 ## Ready
 
@@ -266,7 +266,7 @@ If the open deck was deleted on another device, this screen appears. During stud
 ```
 
 - **During study, the card on screen stays until it is graded**, and that grade is saved.
-- **On iPad, beside the list, there is no button**, as on the done screen.
+- **In a wide window, beside the list, there is no button**, as on the done screen.
 
 ## iPad
 
@@ -286,16 +286,21 @@ If the open deck was deleted on another device, this screen appears. During stud
 +-----------------------------------+-----------------------------------------+
 ```
 
-- **The list is the Home screen**, and can be hidden to give the card the full width. The same button brings it back. It stays beside the card in both orientations.
+This is a **wide window**, one [with room for both](phase-1/milestone-13-ipad-layout-architecture.md#sizes). Every full-screen iPad window is wide, in both orientations.
+
+- **The list is the Home screen**, and can be hidden to give the card the full width. The same button brings it back. It also comes back by itself when no Ready screen and no card is open any more.
 - **Tapping a deck shows its Ready screen on the right**, and Study Now replaces that with the card. The deck's row stays highlighted.
 - **Tapping a deck during study**, the same one or another, leaves the current card and shows that deck's Ready screen. Grades already given are saved.
-- **Until a deck is tapped**, the right side asks to choose one.
+- **If a grade is still being saved**, the tap waits for it. If saving fails, the card stays open with its message.
+- **After each grade**, the numbers in the list follow.
+- **Until a deck is tapped**, the right side asks to choose one. It is [empty while deck files are waiting](ux/messages.md#home).
 - **The Menu button is above the list.** When the list is hidden, it moves to the top left of the card.
+- **Swiping in from the left edge** on Home and Study shows the list if it is hidden. Otherwise it opens the side menu, also on Ready, which has no Back there.
 - **Ready has no Back button** beside the list. In a narrow window it does.
 - **The side menu** covers the whole window, as on the iPhone. Today, Manage Decks, Import and Settings fill the window and stop the sound. Going Home shows the same card again, so there is no Study item.
-- **The card and its buttons keep a readable width** in the middle. The owner's decks already limit their own text width.
-- **The done screen has no Go Back Home button**, because the list is already there. If the list is hidden, the screen shows it again.
-- **A narrow window** shows one screen at a time, exactly like the iPhone, with the Study item.
+- **Ready, the card and its buttons are at most 700 points wide**, in the middle. The owner's decks already limit their own text width.
+- **The done screen has no Go Back Home button**, because the list is already there.
+- **A narrow window** shows one screen at a time, exactly like the iPhone, with the Study item. Changing the width keeps the deck, the card and its side.
 
 The iPhone app stays upright and does not turn sideways.
 
@@ -571,7 +576,7 @@ The owner's 20 decks set no colours at all and a fixed text size of 20 pixels. T
 | iPhone stays upright | Turning sideways | No wide view of long answers | Owner |
 | A done screen after the last card | Going Home at once | One more tap to leave | Owner |
 | The done screen names the next due date | Saying only that tomorrow is free | One more date to look up | Owner |
-| Going Home closes the card on iPhone | Keeping it open behind the deck list | Study starts again with the next card, not always the same one | Owner |
+| Going Home closes the card in a narrow window | Keeping it open behind the deck list | Study starts again with the next card, not always the same one | Owner |
 | No Go Back Home button on the iPad's done screen | The same screen as on iPhone | None found | Owner |
 | A screen that says the deck was deleted on another device | Going Home without a message | None found | Owner |
 

@@ -145,6 +145,7 @@ All changes go through one shared type, `Journal`. In a single database transact
 - **Play buttons inside a card** are ordinary links such as `play:2`. The app catches the tap, so the card needs no script.
 - **AI prompts:** each template is paired with one AI app. The app builds that app's link and opens it. All link formats sit in one file, because they can change without notice. The Settings screen for AI apps is [planned later](research/ai-prompts.md#decision).
 - **Reminders and the 7-day expiry warning** are local notifications. iOS runs no code when one appears, so the app cannot check for cards at that moment. Each time the user leaves it, the app schedules one reminder a day from the next day with cards until the expiry date.
+- **Two layouts.** A wide window shows Home and Study in a `NavigationSplitView`. Everything else, and every narrow window, uses a `NavigationStack`. The state is the same for both, and the open card's `WebPage` [moves between them](phase-1/milestone-13-ipad-layout-architecture.md#the-page-moves).
 - **One window on iPad.** Two windows could show the same card twice.
 
 These have no ports, because no inner layer needs them.

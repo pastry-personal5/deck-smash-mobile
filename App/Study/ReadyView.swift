@@ -50,11 +50,13 @@ struct ReadyView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding()
+            .readableWidth()
         }
         .safeAreaInset(edge: .bottom) {
             StudyButton(title: "Study Now", action: study)
                 .padding(.horizontal)
                 .padding(.bottom, 8)
+                .readableWidth()
                 .disabled(model.isDone)
         }
         .navigationBarTitleDisplayMode(.inline)

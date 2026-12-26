@@ -42,6 +42,27 @@ import Testing
         try #require(sound.file == files.first)
     }
 
+    @Test func followsTheScreenAndTheBackground() async throws {
+        let sample = try await SampleDeck()
+        let model = AppModel(open: { sample.services }, startFresh: {})
+        await model.start()
+        model.moved(toFront: true)
+        model.open(try #require(model.decks.last))
+        model.studyNow()
+        let study = try #require(model.study)
+        #expect(study.isOnScreen)
+        model.screen = .settings
+        #expect(!study.isOnScreen)
+        model.screen = .study
+        #expect(study.isOnScreen)
+        model.moved(toFront: false)
+        #expect(!study.isOnScreen)
+        model.moved(toFront: true)
+        #expect(study.isOnScreen)
+        model.screen = .home
+        #expect(!study.isOnScreen)
+    }
+
     @Test func playsInOrderAndSkipsWhatItCannot() async throws {
         sound.isOn = true
         defer { sound.isOn = false }

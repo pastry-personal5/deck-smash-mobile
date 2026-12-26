@@ -90,7 +90,7 @@ Tried on 2026-12-26 in the iOS 27.0 simulator, on iPhone and iPad.
 |---|---|
 | A page with 11 kinds of web requests, in `WebPage` | Without protection, 9 connections. With all of it, none |
 | Each protection alone | The content policy still let the redirect through, and opened one more connection. The content rule alone stopped all requests, but scripts still ran. The navigation rule alone let images and styles load |
-| `-webkit-text-size-adjust` at 200% | Text of 20 pixels becomes 40, also on iPad |
+| `-webkit-text-size-adjust` at 200% | Text of 20 pixels becomes 40, also on iPad. Corrected in P1-M13: a 13-inch iPad ignored it until the app [asked for mobile pages](milestone-13-ipad-layout-architecture.md#text-size-on-large-ipads) |
 | A page address that ends in `#answer`, with scripts off | The page opens there |
 
 ## When something fails

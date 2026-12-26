@@ -1,6 +1,6 @@
 # P1-M13 execution plan: iPad layout
 
-Status: Draft
+Status: Done
 
 The order of work for the iPad layout, and how each step is checked. The goal and the checklist are in the [overview](milestone-13-ipad-layout-overview.md), the parts in the [architecture](milestone-13-ipad-layout-architecture.md).
 
@@ -19,7 +19,7 @@ P1-M12 is done, and its tests on the iPhone are [exempt](phase-1.md#exempt). The
    - **The edge swipe:** what the split view's own swipe does with the list hidden and shown, also over the card, and when it changes the list compared with the end of ours.
    - **Window controls:** where they lie over the Menu button, the list button and the side menu's Close button.
 
-   If the page does not survive, first try to remove the old view completely, with a layout pass in between, before the new one is made. If that fails too, give the new layout a new page and [load the card again](milestone-13-ipad-layout-overview.md#proposed). Update the architecture and the overview's proposals with the results before step 2.
+   If the page does not survive, first try to remove the old view completely, with a layout pass in between, before the new one is made. If that fails too, give the new layout a new page and load the card again. The [results](milestone-13-ipad-layout-architecture.md#the-layout-test) are in the architecture.
 2. **`AppModel` and `StudyModel`,** tests first, in a new suite `WideWindowTests` in `AppTests`: the Home item at both widths, tapping the same and another deck on Ready and during study, a tap while a grade is being saved and when that fails, a late answer from a closed card, a saved and a cancelled import, a deck that is gone, a second start of the same card, sound by screen and background, and loading the numbers only when wide, also after the last grade of a deck. `make test-app ONLY='WideWindowTests AppModelTests StudyModelTests CardSoundTests SyncModelTests'` passes.
 3. **The layout:** the split view, the right side, the list button and the Menu button. Check every row of the [table of states](milestone-13-ipad-layout-architecture.md#what-is-open) in the simulator, wide and narrow.
 4. **The details:** highlight, solid background, readable width, no Back, no Go Back Home, the edge swipe, the hidden list that comes back, the Close button. Check their checklist items on the iPad mini and the 13-inch iPad.

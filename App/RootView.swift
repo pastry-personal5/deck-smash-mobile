@@ -18,84 +18,242 @@ struct RootView: View {
     }
 }
 
-/// The current screen, with the side menu over it.
+/// The current screen, with the side menu over it. In a wide window, the list is beside the card.
 struct MainView: View {
-    let model: AppModel
+    @Bindable var model: AppModel
     @State private var isMenuOpen = false
     @State private var isSettingOpen = false
+    @State private var isChoosingFolder = false
+    @State private var isListHidden = false
+    /// The last swipe, and whether the list was hidden when it began.
+    @State private var swipe: (start: CGPoint, isListHidden: Bool)?
+    /// Not known before the first layout.
+    @State private var windowWidth = CGFloat.infinity
+    /// The layout to keep in the background, where iOS can try other sizes.
+    @State private var frozenIsWide: Bool?
+    @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.scenePhase) private var scenePhase
+
+    private static let listWidth: CGFloat = 375
+    private static let leastCardWidth: CGFloat = 320
+
+    private var isWide: Bool {
+        frozenIsWide
+            ?? (sizeClass == .regular && windowWidth >= Self.listWidth + Self.leastCardWidth)
+    }
+    private var isSplit: Bool { isWide && (model.screen == .home || model.screen == .study) }
 
     private var isReadyOpen: Binding<Bool> {
         Binding(get: { model.ready != nil }, set: { if !$0 { model.ready = nil } })
     }
 
+    private var columns: Binding<NavigationSplitViewVisibility> {
+        Binding(
+            get: { isListHidden ? .detailOnly : .all },
+            // Only our own button hides it. iOS says so too while it builds or resizes this view.
+            set: { if $0 != .detailOnly { isListHidden = false } })
+    }
+
+    private var hasGradeFailed: Binding<Bool> {
+        Binding(
+            get: { model.screen == .study && model.study?.hasGradeFailed == true },
+            set: { model.study?.hasGradeFailed = $0 })
+    }
+
     var body: some View {
         ZStack {
-            NavigationStack {
-                Group {
-                    switch model.screen {
-                    case .home:
-                        HomeView(model: model)
-                            // When Home appears, and when the app comes back to it.
-                            .task(id: scenePhase) {
-                                if scenePhase == .active { await model.loadDecks() }
-                            }
-                            .navigationDestination(isPresented: isReadyOpen) {
-                                if let ready = model.ready {
-                                    ReadyView(model: ready) { model.studyNow() }
-                                }
-                            }
-                    case .importing:
-                        ImportView { model.imports.open($0) }
-                    case .problems:
-                        ProblemsView(problems: model.problems) { await model.checkForProblems() }
-                    case .settings:
-                        SettingsView(syncing: model.syncing, isDetailOpen: $isSettingOpen)
-                    case .study:
-                        if let study = model.study {
-                            StudyView(model: study) { model.screen = .home }
-                        }
-                    }
-                }
-                .toolbar {
-                    ToolbarItem(placement: .topBarLeading) {
-                        Button {
-                            isMenuOpen = true
-                        } label: {
-                            Image(.menuButton)
-                        }
-                        .accessibilityLabel("Menu")
-                    }
-                }
+            Group {
+                if isSplit { split } else { stack }
             }
+            // The old layout must be gone at once, because it has the card's page.
+            .transaction(value: isSplit) { $0.animation = nil }
             // Beside the scrolling of a list, and only from the left edge.
             .simultaneousGesture(
-                DragGesture(minimumDistance: 20, coordinateSpace: .global).onEnded {
-                    // On Ready and on a screen of Settings, this swipe goes back.
-                    let isFromLeft = $0.startLocation.x < 30 && $0.translation.width > 0
-                    let hasBack = model.ready != nil || isSettingOpen
-                    if !hasBack, isFromLeft, $0.isSwipe { isMenuOpen = true }
-                }
+                DragGesture(minimumDistance: 20, coordinateSpace: .global)
+                    .onChanged {
+                        if swipe?.start != $0.startLocation {
+                            swipe = ($0.startLocation, isListHidden)
+                        }
+                    }
+                    .onEnded(endSwipe)
             )
             .accessibilityHidden(isMenuOpen)
             .blur(radius: isMenuOpen ? 3 : 0)
 
             if isMenuOpen {
-                SideMenu(screen: model.screen, hasOpenCard: model.hasOpenCard) { screen in
-                    if let screen { model.screen = screen }
+                SideMenu(
+                    screen: isSplit ? .home : model.screen,
+                    hasOpenCard: model.hasOpenCard && !isWide
+                ) { screen in
+                    if let screen { model.screen = screen == .home ? model.home : screen }
                     isMenuOpen = false
                 }
                 .transition(.move(edge: .leading))
             }
         }
         .animation(.snappy, value: isMenuOpen)
+        .onGeometryChange(for: CGFloat.self) {
+            $0.size.width
+        } action: {
+            windowWidth = $0
+        }
+        .onChange(of: isWide, initial: true) { model.isWide = isWide }
         .onChange(of: scenePhase, initial: true) { _, phase in
+            frozenIsWide = phase == .background ? isWide : nil
             if phase != .inactive { model.moved(toFront: phase == .active) }
         }
         .onChange(of: isMenuOpen) { model.study?.isMenuOpen = isMenuOpen }
+        // Also after the done screen and an import, where the list can be hidden with nothing open.
+        .onChange(
+            of: [
+                model.ready != nil || model.hasOpenCard, model.openDeck != nil,
+                model.imports.isOpen,
+            ]
+        ) {
+            if !$1[0] { isListHidden = false }
+        }
+        // Here, so that both stay when the layout changes.
+        .sheet(isPresented: $isChoosingFolder) {
+            ChooseSyncFolder(choose: model.syncing.choose)
+        }
+        .alert("Your grade was not saved.", isPresented: hasGradeFailed) {
+        } message: {
+            Text(
+                "Deck Smash could not save to \(Words.thisDevice). Free some space, then grade "
+                    + "the card again.")
+        }
         .fullScreenCover(isPresented: .constant(model.imports.isOpen)) {
             ImportPreviewView(model: model.imports)
         }
+    }
+
+    private func endSwipe(_ value: DragGesture.Value) {
+        let wasListHidden = swipe?.isListHidden ?? isListHidden
+        swipe = nil
+        // On Ready in a narrow window and on a screen of Settings, this swipe goes back.
+        let hasBack = isSettingOpen || (!isWide && model.screen == .home && model.ready != nil)
+        guard !hasBack, value.startLocation.x < 30, value.translation.width > 0, value.isSwipe
+        else { return }
+        // iOS may have shown the list during this swipe.
+        if isSplit, wasListHidden {
+            withAnimation { isListHidden = false }
+        } else {
+            isMenuOpen = true
+        }
+    }
+
+    private var split: some View {
+        NavigationSplitView(columnVisibility: columns) {
+            home(openDeck: model.openDeck)
+                // Solid colours as on the iPhone, instead of those for a column of glass.
+                .environment(\.backgroundMaterial, nil)
+                .toolbar { menuButton }
+                .toolbar(removing: .sidebarToggle)
+                // Both sides have the same colour.
+                .overlay(alignment: .trailing) { HStack { Divider() }.ignoresSafeArea() }
+                // Last, or iOS ignores it.
+                .navigationSplitViewColumnWidth(Self.listWidth)
+        } detail: {
+            NavigationStack {
+                beside
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        if isListHidden { menuButton }
+                        listButton
+                    }
+            }
+            // Without a minimum, iOS puts the list over the card in portrait.
+            .navigationSplitViewColumnWidth(
+                min: Self.leastCardWidth, ideal: Self.leastCardWidth)
+        }
+        .navigationSplitViewStyle(.balanced)
+    }
+
+    /// The right side.
+    @ViewBuilder private var beside: some View {
+        if model.screen == .study, let study = model.study {
+            StudyView(model: study, goHome: nil)
+        } else if let ready = model.ready {
+            readyView(ready)
+        } else {
+            // Empty while the first decks are still coming.
+            Text(
+                Words.besideTheList(
+                    hasDecks: !model.decks.isEmpty, waiting: model.syncing.status.waiting) ?? ""
+            )
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.center)
+            .padding()
+        }
+    }
+
+    private var stack: some View {
+        NavigationStack {
+            Group {
+                switch model.screen {
+                case .home:
+                    home(openDeck: nil)
+                        .navigationDestination(isPresented: isReadyOpen) {
+                            if let ready = model.ready { readyView(ready) }
+                        }
+                case .importing:
+                    ImportView { model.imports.open($0) }
+                case .problems:
+                    ProblemsView(problems: model.problems) { await model.checkForProblems() }
+                case .settings:
+                    SettingsView(syncing: model.syncing, isDetailOpen: $isSettingOpen)
+                case .study:
+                    if let study = model.study {
+                        StudyView(model: study) { model.screen = .home }
+                    }
+                }
+            }
+            .toolbar { menuButton }
+        }
+    }
+
+    private func home(openDeck: String?) -> some View {
+        HomeView(model: model, openDeck: openDeck) { isChoosingFolder = true }
+            // When Home appears, and when the app comes back to it.
+            .task(id: scenePhase) {
+                if scenePhase == .active { await model.loadDecks() }
+            }
+    }
+
+    private func readyView(_ ready: ReadyModel) -> some View {
+        ReadyView(model: ready) { model.studyNow() }
+            // Another deck beside the list is a new screen, which loads its numbers.
+            .id(ObjectIdentifier(ready))
+    }
+
+    private var menuButton: some ToolbarContent {
+        ToolbarItem(placement: .topBarLeading) {
+            Button {
+                isMenuOpen = true
+            } label: {
+                Image(.menuButton)
+            }
+            .accessibilityLabel("Menu")
+        }
+    }
+
+    private var listButton: some ToolbarContent {
+        ToolbarItem(placement: .topBarLeading) {
+            Button {
+                withAnimation { isListHidden.toggle() }
+            } label: {
+                Image(systemName: "sidebar.leading")
+            }
+            .accessibilityLabel(isListHidden ? "Show List" : "Hide List")
+        }
+    }
+}
+
+extension View {
+    /// Lines that are easy to read, in the middle of a wide window.
+    func readableWidth() -> some View {
+        frame(maxWidth: 700).frame(maxWidth: .infinity)
     }
 }
 

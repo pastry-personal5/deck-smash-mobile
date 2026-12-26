@@ -1,10 +1,8 @@
 # P1-M13 architecture: iPad layout
 
-Status: Draft
+Status: Done
 
 How one app model serves two layouts. Only the app layer changes. The goal is in the [overview](milestone-13-ipad-layout-overview.md).
-
-**Not tested yet:** whether an open card survives the move between the two layouts, and how wide the list and the card really get. [Step 1](milestone-13-ipad-layout-execution-plan.md#order-of-work) answers it, and this page may change with the result.
 
 ## Two layouts
 
@@ -19,9 +17,9 @@ flowchart TD
 ```
 
 - **The split view is used only for Home and Study.** Import, Problems and Settings keep the present `NavigationStack` at every width, so they fill the window without new code.
-- **The style is `balanced`,** which makes the card narrower instead of covering it, and the list starts as shown, not as `automatic`. iOS treats both as preferences, so step 1 checks that the list stays beside the card in portrait.
-- **The list asks for 375 points** with `navigationSplitViewColumnWidth`, because the [two-line deck names](../ux-design.md#home) were measured at that width. iOS may give it another width.
-- **The list keeps Home's solid background.** The [colours of the numbers](../ux-design.md#the-numbers) were chosen on white and black, but iOS makes such a column of glass.
+- **The style is `balanced`,** which makes the card narrower instead of covering it, and the list starts as shown, not as `automatic`. Only our own button hides it: iOS also reports it as hidden while it builds or resizes the split view, and those reports are ignored.
+- **The list asks for 375 points** with `navigationSplitViewColumnWidth`, because the [two-line deck names](../ux-design.md#home) were measured at that width. The modifier must be the last one on the column, or iOS uses 320.
+- **The list keeps Home's solid background.** The [colours of the numbers](../ux-design.md#the-numbers) were chosen on white and black, but iOS makes such a column of glass. Setting `backgroundMaterial` to nothing also keeps the greys of its notices as on the iPhone.
 
 ## Parts
 
@@ -33,8 +31,26 @@ All in the app layer. No use case, table or log entry changes.
 | `MainView` | Chooses the layout. Holds whether the list is hidden, and shows it again when neither Ready nor a card is open any more, at every width. Owns what must survive a change of width: the sheet for the sync folder and the alert for a grade that was not saved |
 | `HomeView` | Highlights the open deck, on a solid background. Its sheet moves to `MainView`. Its task that loads the numbers stays with it in both layouts |
 | `ReadyView`, `StudyView` | No Back or Go Back Home beside the list, and a readable width. `StudyView` loses its alert and its two lines about sound |
-| `StudyModel` | Reports a saved grade once it knows what follows: the next card, the done screen or a deck that is gone. Lets a tap wait for the saving. Starts only once, although two views can ask for it |
-| `SideMenu` | Its Close button stays clear of iOS's window controls, for example with `containerCornerOffset`. Otherwise `MainView` only passes other values |
+| `StudyModel` | Reports a saved grade once it knows what follows: the next card, the done screen or a deck that is gone. Lets a tap wait for the saving. Starts only once, although two views can ask for it. Knows which view has the [page](#the-page-moves) |
+| `SideMenu` | Its Close button stays clear of iOS's window controls, with `containerCornerOffset`. Otherwise `MainView` only passes other values |
+
+## Sizes
+
+A window is wide if iOS reports a regular width and it has at least 695 points: 375 for the list and 320 for the card. iOS reports a regular width from about 670 points, which would leave the card too little.
+
+| Full-screen window, upright | Window | Card beside the list |
+|---|---|---|
+| iPad mini | 744 | 369 |
+| 11-inch iPad | 834 | 459 |
+| 13-inch iPad | 1032 | 657 |
+
+The right side asks for a minimum of 320 points. Without it, iOS lays the list over the card on an upright iPad mini.
+
+In the background, iOS can try other sizes for its pictures of the app. `MainView` therefore keeps its layout until the app comes back.
+
+## The page moves
+
+WebKit stops the app if a second web view takes a `WebPage` before the first has left it. When the layout changes, the new view appears 2 to 10 milliseconds before the old one disappears. So `StudyModel` knows which `StudyView` holds the page. A new view shows only the background until the old one has disappeared and let go. The card keeps its scroll position and open hints, and does not load again.
 
 ## What is open
 
@@ -61,9 +77,28 @@ All in the app layer. No use case, table or log entry changes.
 
 After every saved grade in a wide window, the list loads its numbers once it is known what follows. The last grade of a deck counts too, although no card comes after it. The existing counter in `loadDecks` drops results that are out of date. When the window becomes wide, `HomeView` appears, and its own task loads the numbers.
 
-The next card does not wait for this, but a grade given during the reading does, because the database does one thing at a time. Step 5 checks that it cannot be noticed with the owner's decks.
+The next card does not wait for this, but a grade given during the reading does, because the database does one thing at a time. With the sample deck in the simulator this cannot be noticed. The owner's much larger decks were not tried.
 
 A failure to read shows the startup problem, as it does on Home today.
+
+## Text size on large iPads
+
+A 13-inch iPad asks for pages made for a Mac, and WebKit then ignores `-webkit-text-size-adjust`. Cards there followed neither the text size of iOS nor the smaller size of answers. `CardPage` now asks for mobile pages on every device.
+
+## The layout test
+
+Step 1, in a throwaway app on iOS 27.0 simulators on 2026-12-26.
+
+| Question | Result |
+|---|---|
+| Does the page survive the move? | Moved directly, or one layout pass later, the app crashes. [Handed over](#the-page-moves), it survived 100 changes of layout by code, 50 of them while the page loaded, and a drag of the window's corner. Scroll position and open hint stayed |
+| Does leaving the app change the width? | Not seen on the iPad mini. The layout is kept in the background anyway |
+| Does removing the stack report Ready as closed? | No. Home does not flash either, and an alert and a sheet of the outer view stay |
+| Does hiding the list change the card? | No. Our own button can replace the system's |
+| What does iOS's own edge swipe do? | Nothing, with the list hidden or shown. Ours shows it |
+| Where are the window controls? | At the top left. The toolbar's buttons move aside by themselves, the side menu's Close button does not |
+
+iOS's window buttons were not used to change the width, and the 11-inch iPad's window was not dragged.
 
 ## Decisions
 

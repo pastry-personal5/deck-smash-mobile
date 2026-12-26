@@ -43,6 +43,7 @@ Decided 2026-12-25, except where another date is given.
 | First better feature | [AI prompt buttons](ai-prompts.md): prompt templates with a slot for the word, opened in an AI app such as ChatGPT or Claude. The user taps Send there |
 | AI prompt templates | [Each belongs to one AI app](ai-prompts.md#decision). ChatGPT is the only one for now, a prompt can hold the word and the selected text, and the templates are [files in the project](../../assets/templates/README.md). Decided 2026-12-26 |
 | iPad list and imports, deleting with a waiting file, Appearance per device, expiry warning | In the plans of [P1-M13](../phase-1/milestone-13-ipad-layout-overview.md#decided-by-the-owner), [P1-M14](../phase-1/milestone-14-managing-decks-overview.md#decided-by-the-owner) and [P1-M16](../phase-1/milestone-16-sound-and-reminders-overview.md#decided-by-the-owner). Decided 2026-12-26 |
+| iPad layout: wide windows, readable width, the edge swipe, taps while a grade is saved | [As proposed in the plan of P1-M13](../phase-1/milestone-13-ipad-layout-overview.md#decided-for-this-milestone). Accepted when the owner had the plan carried out on 2026-12-26 |
 | Users | Only the owner at first |
 | Apple's paid program | No. Reinstall the app from Xcode every 7 days |
 | Sync | [A folder in iCloud Drive](icloud-sync.md) that the user picks |

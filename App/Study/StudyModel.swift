@@ -18,11 +18,20 @@ final class StudyModel {
     var hasGradeFailed = false
     var look = CardLook() { didSet { if look != oldValue { render() } } }
 
+    /// While a grade is being saved.
+    private(set) var isSaving = false
+    /// The view that shows the page. WebKit stops the app if a second one takes it too early.
+    private(set) var pageHolder: UUID?
+
     /// Other apps' sound changes only while Study is on screen.
     var isOnScreen = false { didSet { updateSound() } }
     var isMenuOpen = false { didSet { if isMenuOpen { sound.stop() } } }
 
     @ObservationIgnored var openLink: (URL) -> Void = { _ in }
+    /// Whether the grade was saved. Comes before the next card.
+    @ObservationIgnored var onSaved: (Bool) -> Void = { _ in }
+    /// After a saved grade, once it is known what follows.
+    @ObservationIgnored var onGraded: () async -> Void = {}
     @ObservationIgnored var onDone: () -> Void = {}
     /// Another device renamed or deleted the deck.
     @ObservationIgnored var onDeckGone: () -> Void = {}
@@ -31,6 +40,7 @@ final class StudyModel {
     private let onFailure: (any Error) -> Void
     /// How long a new side ignores taps, so that a double tap does not count for the next button.
     private let pause: Duration
+    private var starting: Task<Void, Never>?
     private var rendering: Task<Void, Never>?
     private var pausing: Task<Void, Never>?
     /// Until a new side is on screen. Then its sound starts.
@@ -46,17 +56,28 @@ final class StudyModel {
         self.onFailure = onFailure
     }
 
+    /// Only once, also if the view that asked first goes away meanwhile.
     func start() async {
-        guard page == nil else { return }
-        do {
-            page = try await CardPage(
-                openLink: { [weak self] in self?.openLink($0) },
-                play: { [weak self] in self?.playSound($0) })
-            await next()
-        } catch {
-            onFailure(error)
-        }
+        let task =
+            starting
+            ?? Task {
+                do {
+                    page = try await CardPage(
+                        openLink: { [weak self] in self?.openLink($0) },
+                        play: { [weak self] in self?.playSound($0) })
+                    await next()
+                } catch {
+                    onFailure(error)
+                }
+            }
+        starting = task
+        await task.value
     }
+
+    /// Does nothing until the view that has the page has left it.
+    func takePage(_ view: UUID) { if pageHolder == nil { pageHolder = view } }
+
+    func leavePage(_ view: UUID) { if pageHolder == view { pageHolder = nil } }
 
     func showAnswer() {
         guard kind == .question, isReady else { return }
@@ -67,15 +88,21 @@ final class StudyModel {
     func grade(_ grade: Grade) async {
         guard kind == .answer, isReady else { return }
         isReady = false
+        isSaving = true
         sound.stop()
         do {
             try await session.grade(grade, at: .now)
         } catch {
+            isSaving = false
             isReady = true
             hasGradeFailed = true
+            onSaved(false)
             return
         }
+        isSaving = false
+        onSaved(true)
         await next()
+        await onGraded()
     }
 
     private func next() async {
