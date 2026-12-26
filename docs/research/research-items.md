@@ -42,7 +42,7 @@ Decided 2026-12-25, except where another date is given.
 | Goal | Build it, for better features than AnkiMobile |
 | First better feature | [AI prompt buttons](ai-prompts.md): prompt templates with a slot for the word, opened in an AI app such as ChatGPT or Claude. The user taps Send there |
 | AI prompt templates | [Each belongs to one AI app](ai-prompts.md#decision). ChatGPT is the only one for now, a prompt can hold the word and the selected text, and the templates are [files in the project](../../assets/templates/README.md). Decided 2026-12-26 |
-| iPad list and imports, deleting with a waiting file, Appearance per device, expiry warning | In the plans of [P1-M13](../phase-1/milestone-13-ipad-layout-overview.md#decided-by-the-owner), [P1-M14](../phase-1/milestone-14-managing-decks-overview.md#decided-by-the-owner) and [P1-M16](../phase-1/milestone-16-sound-and-reminders-overview.md#decided-by-the-owner). Decided 2026-12-26 |
+| iPad list and imports, deleting with a waiting file, Appearance per device, expiry warning | In the plans of [P1-M13](../phase-1/milestone-13-ipad-layout-overview.md#decided-by-the-owner), [P1-M14](../phase-1/milestone-14-managing-decks-overview.md#decided-by-the-owner) and [P1-M18](../phase-1/milestone-18-notifications-overview.md#decided-by-the-owner). Decided 2026-12-26 |
 | iPad layout: wide windows, readable width, the edge swipe, taps while a grade is saved | [As proposed in the plan of P1-M13](../phase-1/milestone-13-ipad-layout-overview.md#decided-for-this-milestone). Accepted when the owner had the plan carried out on 2026-12-26 |
 | Managing decks: Appearance, saving the daily limit, files not ready, renamed or deleted decks | [As proposed in the plan of P1-M14](../phase-1/milestone-14-managing-decks-overview.md#decided-for-this-milestone). Accepted when the owner had the plan carried out on 2026-12-26 |
 | Users | Only the owner at first |
@@ -74,7 +74,7 @@ Decided 2026-12-25, except where another date is given.
 | Stack and license | Swift and SwiftUI, Apache-2.0 |
 | Libraries | [Four approved](publishing.md#licenses), each added when first needed. Decided 2026-12-26 |
 | Version 1.0.0 | [What it holds and when it is finished](../phase-1/phase-1.md#goal). Decided 2026-12-26 |
-| Milestones after P1-M4 | [Thirteen themes, in this order](../phase-1/phase-1.md#milestones). Decided 2026-12-26 |
+| Milestones after P1-M4 | [Order of the themes](../phase-1/phase-1.md#milestones) decided 2026-12-26. The [split of P1-M16](../phase-1/changelog.md#2026-12-27) keeps that order |
 | Tests of P1-M12 on a real device | [Exempt in version 1.0.0](../phase-1/phase-1.md#exempt). Decided 2026-12-26 |
 | Tests that need 7 real days | [Exempt in version 1.0.0](../phase-1/phase-1.md#exempt). Decided 2026-12-26 |
 | Bundle ID | `com.unidentifiedstealthstartup.DeckSmash`. Never change it: iOS would treat it as a new app with empty data. Decided 2026-12-26 |

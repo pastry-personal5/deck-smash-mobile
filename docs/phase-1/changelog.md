@@ -4,6 +4,10 @@ Status: Active
 
 Changes of plan in [Phase 1](phase-1.md), newest first: milestones reordered or dropped, and departures from an execution plan.
 
+## 2026-12-27
+
+- **P1-M16 split into [three milestones](phase-1.md#milestones).** P1-M16 covers Sound independently of the signing profile. P1-M17 verifies the expiry date on the iPhone and shows it in About and on Home. P1-M18 uses that date for the daily reminder and the expiry warning, which share permission and scheduling. The [original draft](../archive/milestone-16-sound-and-reminders-overview.md) is archived. The scope of version 1.0.0 and the P1-M64 device checks are unchanged.
+
 ## 2026-12-26
 
 - **P1-M15, order of work:** the owner approved implementation with the P1-M14 Files picker check and M15 phone probe results still open.
@@ -16,7 +20,7 @@ Changes of plan in [Phase 1](phase-1.md), newest first: milestones reordered or 
 - **P1-M13, text size on large iPads:** not in the plan. The review found that cards on a 13-inch iPad [ignored the text size](milestone-13-ipad-layout-architecture.md#text-size-on-large-ipads), and it was fixed here.
 - **P1-M13, quick grading:** the plan checks it with the owner's decks. It was checked only with the sample deck in the simulator.
 - **P1-M12, step 8:** the owner [exempted the tests on a real device](phase-1.md#exempt). P1-M12 closed after the automated checks and the simulator review.
-- **P1-M17 is now P1-M64:** the owner renumbered the Version 1.0.0 milestone. It stays last and its scope is unchanged. The numbers P1-M17 to P1-M63 are unused.
+- **Version 1.0.0 moved from P1-M17 to P1-M64.** The owner renumbered the last milestone without changing its scope. This freed the numbers P1-M17 to P1-M63.
 - **P1-M12, who prevents two syncs at once:** the plan made `SyncWithFolder` an actor. It is a plain value, and `SyncModel` runs one sync at a time, because an actor alone would not have ensured it.
 - **P1-M12, database errors during a sync:** the plan showed the full screen for startup problems. The Sync screen says "Sync did not finish" instead, so that a failed sync never closes the card on screen.
 - **P1-M12, one commit:** the plan made each step a commit. The steps were built together and are one commit, because only the finished state was tested as a whole.

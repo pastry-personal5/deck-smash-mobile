@@ -1,0 +1,53 @@
+# P1-M18 overview: Notifications
+
+Status: Draft
+
+Remind the user to study and warn when the install is about to expire. The [architecture](milestone-18-notifications-architecture.md) covers both notifications and the [execution plan](milestone-18-notifications-execution-plan.md) gives the checks.
+
+## Goal
+
+With permission, the user can get the [two notifications](../ux/messages.md#notifications) while the app is closed. Both use the expiry date from [P1-M17](milestone-17-install-expiry-overview.md). This is the last feature milestone before [P1-M64](phase-1.md#milestones).
+
+## Decided by the owner
+
+On 2026-12-26, for the original P1-M16 plan.
+
+| Topic | Decision |
+|---|---|
+| Expiry warning while the daily reminder is off | Still sent, if notifications were allowed earlier. Without permission, the [notice on Home](../ux/messages.md#home) remains |
+
+## Proposed
+
+These proposals await review. They are accepted if the owner asks to carry out the plan unchanged.
+
+| Topic | Proposal |
+|---|---|
+| Initial reminder time | 08:00 |
+| Reminder turned on, but notifications not allowed | The switch stays on and the [message with Open iPhone Settings](../ux/messages.md#notifications) appears. The Settings row shows "Off" until permission is granted |
+| Time of the expiry warning | Exactly 48 hours before expiry |
+| No expiry date, as in the simulator | Skip the warning and plan reminders 7 days ahead |
+| Expiry far away, as with a paid account | Plan reminders at most 30 days ahead |
+
+## In scope
+
+- [Reminder in Settings](../ux-design.md#settings) on both layouts, including the switch, time and notification permission.
+- Finding the first study day with cards across all decks on this device.
+- Scheduling and replacing both kinds of local notification.
+
+## Out of scope
+
+- Reading the signing profile, About and the Home notice belong to [P1-M17](milestone-17-install-expiry-overview.md).
+- Card counts in the reminder, an app icon badge and buttons in notifications.
+- Automatic reinstall and [tests that take 7 real days](phase-1.md#exempt).
+
+## Completion checklist
+
+- [ ] The reminder starts off. Only turning it on asks for permission, once. The screen and Settings row reflect permission being granted, refused or changed later in iOS.
+- [ ] The switch and time survive a restart. Changing them on one device leaves the other device's settings alone.
+- [ ] With fixed dates, reminders start on the first study day with cards, come once per calendar day and stop before expiry. Tests cover a time before 04:00, summer time, a deck done for today, no cards, and the proposed limits with missing or distant expiry dates.
+- [ ] Turning the reminder off or changing its time replaces the pending reminders. Leaving the app while the permission prompt is open cannot restore an old plan.
+- [ ] The warning is planned 48 hours before expiry and never in the past. It follows the [owner's decision](#decided-by-the-owner) even with no cards.
+- [ ] After a reinstall, opening and leaving the app once replaces the old warning. A missing expiry date leaves no warning.
+- [ ] The Reminder row and screen were reviewed in the simulator on iPhone and iPad, in light and dark mode and at the largest text size.
+- [ ] On the owner's iPhone, one reminder arrives at the chosen time with the app closed.
+- [ ] `make check` passes and the affected docs are up to date.

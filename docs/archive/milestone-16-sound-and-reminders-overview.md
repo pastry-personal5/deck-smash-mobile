@@ -1,6 +1,8 @@
 # P1-M16 overview: Sound and reminders
 
-Status: Draft
+Status: Archived
+
+The [P1-M16 to P1-M18 plans](../phase-1/phase-1.md#milestones) replace this draft.
 
 Choose what other apps' sound does during study, get a daily reminder, and hear in time that the weekly install ends. The parts are in the [architecture](milestone-16-sound-and-reminders-architecture.md), the steps in the [execution plan](milestone-16-sound-and-reminders-execution-plan.md).
 
@@ -41,8 +43,8 @@ Waiting for the owner. Accepted if the owner has the plan carried out without ch
 
 ## Out of scope
 
-- Listening to the four choices with real music, podcasts and calls, which belongs to the [audio checks in P1-M64](phase-1.md#p1-m64-real-device-study-audio-checks).
-- Waiting 7 real days for the warning, which is [exempt](phase-1.md#exempt).
+- Listening to the four choices with real music, podcasts and calls, which belongs to the [audio checks in P1-M64](../phase-1/phase-1.md#p1-m64-real-device-study-audio-checks).
+- Waiting 7 real days for the warning, which is [exempt](../phase-1/phase-1.md#exempt).
 - The number of cards in the reminder's text, a badge on the app icon, and buttons in notifications.
 - Installing the app again automatically.
 

@@ -1,6 +1,8 @@
 # P1-M16 architecture: Sound and reminders
 
-Status: Draft
+Status: Archived
+
+The [P1-M16 to P1-M18 plans](../phase-1/phase-1.md#milestones) replace this draft.
 
 The parts that follow the sound choice, plan notifications and read the expiry date. It adds detail to the [software architecture](../software-architecture.md#app). The goal is in the [overview](milestone-16-sound-and-reminders-overview.md).
 

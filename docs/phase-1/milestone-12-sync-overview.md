@@ -38,7 +38,7 @@ Proposed in this plan, and accepted when the owner had it carried out on 2026-12
 
 - Sync between two real devices, and the owner's tests on the iPhone. Both are [exempt](phase-1.md#exempt).
 - The sync line on Today, "Files not ready" with Import Again and Delete, deleting decks, and the deleted screen (P1-M14). Until then, the Sync screen only counts files that are waiting.
-- The other Settings rows (P1-M14 to P1-M16), and the notice about the app's expiry (P1-M16).
+- The other Settings rows (P1-M14 to P1-M18) and the notice about the app's expiry (P1-M17).
 - The iPad layout (P1-M13). Until then, the iPad shows the iPhone's screens.
 - Replacing a damaged deck file in the sync folder with a good copy from another device.
 - Sync while the app is closed.

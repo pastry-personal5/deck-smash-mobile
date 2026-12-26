@@ -50,7 +50,7 @@ Proposed in this plan, and accepted when the owner had it carried out on 2026-12
 ## Out of scope
 
 - Today, Manage Decks, the deleted screen and the Appearance setting (P1-M14). Until then, Today and Manage Decks stay dimmed. If the open deck is gone after a sync, the right side asks to choose a deck.
-- Ask AI (P1-M15), sound choices and reminders (P1-M16).
+- Ask AI (P1-M15), Sound (P1-M16), install expiry (P1-M17) and notifications (P1-M18).
 - The pass over the whole UX design on both devices (P1-M64). A look at the owner's iPad before that is welcome but not required.
 - Several windows, keyboard shortcuts and a layout for iPhone Duo.
 

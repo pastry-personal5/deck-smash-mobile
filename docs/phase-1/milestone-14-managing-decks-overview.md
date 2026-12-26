@@ -57,7 +57,7 @@ Proposed in this plan, and accepted when the owner had it carried out on 2026-12
 - Recognizing a deleted deck that is imported under a new name. It starts as new, because there is no deck left to compare it with.
 - Repairing a damaged file in the sync folder. Import Again repairs it only on this device. Deleting it and then importing it repairs it for all.
 - Pausing, renaming or merging decks.
-- Ask AI (P1-M15), Sound, Reminder and About (P1-M16).
+- Ask AI (P1-M15), Sound (P1-M16), About (P1-M17) and Reminder (P1-M18).
 
 ## Completion checklist
 

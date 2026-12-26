@@ -39,9 +39,15 @@ Every doc, one line each. Read only the one you need. The rules for writing docs
 | [P1-M15 overview](phase-1/milestone-15-ask-ai-overview.md) | What Ask AI must do, what was decided for it, and the checklist |
 | [P1-M15 architecture](phase-1/milestone-15-ask-ai-architecture.md) | How a word or a selection becomes a prompt for ChatGPT |
 | [P1-M15 execution plan](phase-1/milestone-15-ask-ai-execution-plan.md) | The order of work, and how each step is checked |
-| [P1-M16 overview](phase-1/milestone-16-sound-and-reminders-overview.md) | What sound choices and reminders must do, what is proposed for them, and the checklist |
-| [P1-M16 architecture](phase-1/milestone-16-sound-and-reminders-architecture.md) | How notifications are planned and the expiry date is read |
-| [P1-M16 execution plan](phase-1/milestone-16-sound-and-reminders-execution-plan.md) | The order of work, and how each step is checked |
+| [P1-M16 overview](phase-1/milestone-16-sound-overview.md) | The four choices for other apps' sound and the checklist |
+| [P1-M16 architecture](phase-1/milestone-16-sound-architecture.md) | How the saved choice reaches the audio session |
+| [P1-M16 execution plan](phase-1/milestone-16-sound-execution-plan.md) | How to check sync, playback and the Sound screen |
+| [P1-M17 overview](phase-1/milestone-17-install-expiry-overview.md) | The expiry date in About and on Home, proposals and the checklist |
+| [P1-M17 architecture](phase-1/milestone-17-install-expiry-architecture.md) | How the app reads the date from the signing profile |
+| [P1-M17 execution plan](phase-1/milestone-17-install-expiry-execution-plan.md) | How to verify the date on the iPhone and check both screens |
+| [P1-M18 overview](phase-1/milestone-18-notifications-overview.md) | The daily reminder and expiry warning, decisions, proposals and the checklist |
+| [P1-M18 architecture](phase-1/milestone-18-notifications-architecture.md) | How the app plans and replaces both notifications |
+| [P1-M18 execution plan](phase-1/milestone-18-notifications-execution-plan.md) | How to check dates, permission and delivery |
 | [Phase 1 changelog](phase-1/changelog.md) | Changes of plan, and departures from execution plans |
 | [Development process](development-process.md) | Phases, milestones, plan files, and what each status means |
 | [Contribution guide](contribution-guide.md) | Setup, checks and commit messages |
@@ -76,3 +82,6 @@ Not maintained. Do not rely on these.
 |---|---|
 | [Feasibility](archive/feasibility.md) | The first study of building the app |
 | [Alternatives](archive/competitors.md) | Existing apps and their prices in December 2026 |
+| [Original P1-M16 overview](archive/milestone-16-sound-and-reminders-overview.md) | Combined scope of Sound, install expiry and notifications before the split |
+| [Original P1-M16 architecture](archive/milestone-16-sound-and-reminders-architecture.md) | Original design for sound choices and reminders |
+| [Original P1-M16 execution plan](archive/milestone-16-sound-and-reminders-execution-plan.md) | Original order of work for the combined milestone |

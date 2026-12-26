@@ -1,6 +1,8 @@
 # P1-M16 execution plan: Sound and reminders
 
-Status: Draft
+Status: Archived
+
+The [P1-M16 to P1-M18 plans](../phase-1/phase-1.md#milestones) replace this draft.
 
 The order of work for sound and reminders, and how each step is checked. The goal and the checklist are in the [overview](milestone-16-sound-and-reminders-overview.md), the parts in the [architecture](milestone-16-sound-and-reminders-architecture.md).
 
@@ -23,7 +25,7 @@ Tests come before code in steps 2 to 5.
 - [UX design](../ux-design.md#settings) and [Messages](../ux/messages.md#notifications): the accepted proposals. Remove the line that some Settings rows are still missing.
 - [Software architecture](../software-architecture.md#app): the new parts.
 - [Cost, name and licenses](../research/publishing.md#cost): the result of step 1.
-- [Phase 1](phase-1.md), the README, and the [changelog](changelog.md) if the work departs from this plan.
+- [Phase 1](../phase-1/phase-1.md), the README, and the [changelog](../phase-1/changelog.md) if the work departs from this plan.
 
 ## Easy to get wrong
 
