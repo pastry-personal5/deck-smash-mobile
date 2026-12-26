@@ -14,9 +14,15 @@ public struct ImportPreview: Sendable {
         public let status: Status
         /// The present names of its decks, by the names in the file.
         public let deckNames: [String: String]
+        /// What is unsupported in each card, by its place in `contents.cards`.
+        public let features: [Int: Set<CardFeature>]
 
-        public init(contents: PackageContents, status: Status, deckNames: [String: String]) {
+        public init(
+            contents: PackageContents, status: Status, deckNames: [String: String],
+            features: [Int: Set<CardFeature>] = [:]
+        ) {
             self.contents = contents
+            self.features = features
             self.status = status
             self.deckNames = deckNames
         }
@@ -39,6 +45,8 @@ public struct ImportPreview: Sendable {
         /// Names this deck has in the files, if they are not its present one.
         public let otherNames: [String]
         public let hasProgress: Bool
+        /// How many cards use each unsupported feature.
+        public let features: [CardFeature: Int]
     }
 
     /// A deck in the files, with everything they hold of it.
@@ -47,6 +55,7 @@ public struct ImportPreview: Sendable {
         var notes: Set<String> = []
         var cards: Set<CardID> = []
         var hasProgress = false
+        var features: [CardFeature: Set<CardID>] = [:]
     }
 
     private struct Match {
@@ -70,15 +79,20 @@ public struct ImportPreview: Sendable {
         for file in files {
             let guids = Dictionary(
                 uniqueKeysWithValues: file.contents.notes.map { ($0.id, $0.guid) })
-            for (name, cards) in Dictionary(grouping: file.contents.cards, by: \.deck) {
+            let decks = Dictionary(grouping: file.contents.cards.enumerated(), by: \.element.deck)
+            for (name, cards) in decks {
                 let present = file.deckNames[name] ?? name
                 var deck = fileDecks[file.status]?[present] ?? FileDeck()
                 deck.names.insert(name)
                 deck.hasProgress = deck.hasProgress || file.contents.hasProgress
-                for card in cards {
+                for (index, card) in cards {
                     guard let guid = guids[card.noteID] else { continue }
+                    let id = CardID(deck: present, guid: guid, number: card.number)
                     deck.notes.insert(guid)
-                    deck.cards.insert(CardID(deck: present, guid: guid, number: card.number))
+                    deck.cards.insert(id)
+                    for feature in file.features[index] ?? [] {
+                        deck.features[feature, default: []].insert(id)
+                    }
                 }
                 fileDecks[file.status, default: [:]][present] = deck
             }
@@ -165,7 +179,8 @@ public struct ImportPreview: Sendable {
                     Row(
                         deck: name, effect: effect, cards: deck.cards.count,
                         otherNames: deck.names.subtracting([name]).sorted(),
-                        hasProgress: deck.hasProgress && status != .imported))
+                        hasProgress: deck.hasProgress && status != .imported,
+                        features: status == .imported ? [:] : deck.features.mapValues(\.count)))
             }
         }
         return rows.sorted {

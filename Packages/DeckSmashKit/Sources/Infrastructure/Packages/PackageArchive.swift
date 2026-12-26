@@ -104,6 +104,24 @@ struct PackageArchive {
     }
 }
 
+extension PackageArchive {
+    /// Follows `meta`, because newer files also hold a decoy database for old apps.
+    func version() throws -> (database: String, isLatest: Bool) {
+        guard contains("meta") else {
+            if contains("collection.anki21") { return ("collection.anki21", false) }
+            guard contains("collection.anki2") else { throw DeckFileError.notADeck }
+            return ("collection.anki2", false)
+        }
+        switch try ProtobufMessage(data("meta", isZstd: false, limit: 1_000)).number(1) {
+        case 0: throw DeckFileError.damaged
+        case 1: return ("collection.anki2", false)
+        case 2: return ("collection.anki21", false)
+        case 3: return ("collection.anki21b", true)
+        default: throw DeckFileError.tooNew
+        }
+    }
+}
+
 private final class ZstdStream {
     private let stream = ZSTD_createDStream()
     private var buffer = [UInt8](repeating: 0, count: ZSTD_DStreamOutSize())

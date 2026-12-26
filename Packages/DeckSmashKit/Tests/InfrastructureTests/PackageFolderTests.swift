@@ -31,6 +31,18 @@ import Testing
         #expect(try library.kept().isEmpty)
     }
 
+    @Test(arguments: TestDecks.all)
+    func readsMediaOfAKeptFile(name: String) async throws {
+        let file = try await library.open(TestDecks.url(name))
+        #expect(await library.media(of: file.hash).data("pic.png") == nil)
+        try library.keep(file)
+        let media = library.media(of: file.hash)
+        #expect(await media.data("사과 소리.mp3") == Data("clip:apple".utf8))
+        #expect(await media.data("missing.mp3") == nil)
+        try Data("no ZIP".utf8).write(to: folder.appending(path: "\(file.hash).apkg"))
+        #expect(await library.media(of: file.hash).data("pic.png") == nil)
+    }
+
     @Test func keepsAReadOnlyFile() async throws {
         let original = root.url.appending(path: "read-only.apkg")
         try FileManager.default.copyItem(at: TestDecks.url("legacy1.apkg"), to: original)

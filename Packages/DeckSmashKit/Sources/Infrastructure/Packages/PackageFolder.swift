@@ -35,6 +35,11 @@ public struct PackageFolder: PackageLibrary {
         return reader.contents
     }
 
+    public func media(of hash: String) -> PackageMedia {
+        let reader = try? MediaReader(url(hash))
+        return PackageMedia { await reader?.data(named: $0) }
+    }
+
     /// Replaces a file with the same hash, which may be damaged.
     public func keep(_ file: DeckFile) throws {
         let partial = folder.appending(path: "\(UUID().uuidString).\(Self.partial)")

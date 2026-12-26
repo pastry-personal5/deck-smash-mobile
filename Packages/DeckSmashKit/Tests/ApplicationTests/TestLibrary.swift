@@ -36,12 +36,16 @@ final class TestLibrary {
     func file(for hash: String) -> URL { url.appending(path: "packages/\(hash).apkg") }
 
     /// Writes a deck file in the oldest format and opens it.
-    func deckFile(_ words: [Word], autoplay: Bool = true) async throws -> DeckFile {
+    /// `front` is the front of the forward card.
+    func deckFile(
+        _ words: [Word], autoplay: Bool = true, front: String = ""
+    ) async throws -> DeckFile {
         let database = url.appending(path: "\(UUID().uuidString).db")
         let queue = try DatabaseQueue(path: database.path)
         let names = Set(words.map(\.deck) + words.compactMap(\.backwardDeck)).sorted()
         let decks = names.enumerated().map { #""\#($0 + 1)":{"name":"\#($1)","conf":1}"# }
-        let templates = #"[{"name":"F","qfmt":"","afmt":""},{"name":"B","qfmt":"","afmt":""}]"#
+        let templates =
+            #"[{"name":"F","qfmt":"\#(front)","afmt":""},{"name":"B","qfmt":"","afmt":""}]"#
         try await queue.write { database in
             try database.execute(
                 sql: """

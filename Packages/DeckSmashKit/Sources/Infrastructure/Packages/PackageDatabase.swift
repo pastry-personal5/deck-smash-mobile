@@ -136,7 +136,9 @@ struct PackageDatabase {
             let number: Int = try value(row, 2)
             guard let deck = decks[try value(row, 1)],
                 let type = types[noteID].flatMap({ noteTypes[$0] }),
-                number >= 0, type.isCloze ? !type.templates.isEmpty : number < type.templates.count
+                // Cloze numbers have no template to limit them, and the app adds 1 to them.
+                (0...Int(Int32.max)).contains(number),
+                type.isCloze ? !type.templates.isEmpty : number < type.templates.count
             else { throw DeckFileError.damaged }
             if try value(row, 3) != 0 { hasGrades = true }
             return Card(deck: deck.name, noteID: noteID, number: number)

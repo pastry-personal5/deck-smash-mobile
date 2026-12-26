@@ -6,10 +6,30 @@ public struct ImportDeck: Sendable {
     public struct ChosenFile: Sendable {
         public let name: String
         public let file: DeckFile
+        /// What is unsupported in each card, by its place in the file.
+        let features: [Int: Set<CardFeature>]
 
         public init(name: String, file: DeckFile) {
             self.name = name
             self.file = file
+            features = Self.features(of: file.contents)
+        }
+
+        private static func features(of contents: PackageContents) -> [Int: Set<CardFeature>] {
+            let notes = Dictionary(uniqueKeysWithValues: contents.notes.map { ($0.id, $0) })
+            let types = Dictionary(uniqueKeysWithValues: contents.noteTypes.map { ($0.id, $0) })
+            var features: [Int: Set<CardFeature>] = [:]
+            for (index, card) in contents.cards.enumerated() {
+                // The user cancelled. Nobody will see the result.
+                if Task.isCancelled { break }
+                guard let note = notes[card.noteID], let type = types[note.noteTypeID] else {
+                    continue
+                }
+                let id = CardID(deck: card.deck, guid: note.guid, number: card.number)
+                let found = CardRenderer(note: note, type: type, card: id).features
+                if !found.isEmpty { features[index] = found }
+            }
+            return features
         }
     }
 
@@ -24,6 +44,7 @@ public struct ImportDeck: Sendable {
     }
 
     /// Throws `DeckFileError` if the file is refused.
+    @concurrent
     public func read(_ url: URL) async throws -> ChosenFile {
         ChosenFile(name: url.lastPathComponent, file: try await library.open(url))
     }
@@ -41,7 +62,7 @@ public struct ImportDeck: Sendable {
                 files.map { file in
                     ImportPreview.File(
                         contents: file.file.contents, status: present.status(of: file.file.hash),
-                        deckNames: present.deckNames(of: file.file))
+                        deckNames: present.deckNames(of: file.file), features: file.features)
                 },
                 existing: Dictionary(uniqueKeysWithValues: decks), answers: answers)
         }

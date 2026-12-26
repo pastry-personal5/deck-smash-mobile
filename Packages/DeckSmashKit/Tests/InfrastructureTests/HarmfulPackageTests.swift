@@ -1,7 +1,8 @@
 import Domain
 import Foundation
-import Infrastructure
 import Testing
+
+@testable import Infrastructure
 
 /// Each file is refused with the right reason and leaves nothing behind.
 @Suite struct HarmfulPackageTests {
@@ -145,7 +146,7 @@ import Testing
         limits.mediaFile = clip.count
         let url = try sample("latest.apkg") { $0["0"] = packed }
         let reader = try await PackageReader.open(url, limits: limits)
-        #expect(await reader.media(named: "사과 소리.mp3") == clip)
+        #expect(await reader.media.data(named: "사과 소리.mp3") == clip)
     }
 
     /// The list says 10 bytes, but the clip unpacks to 11 million.
@@ -153,8 +154,8 @@ import Testing
         let bomb = TestDecks.zstd(Data(count: 11_000_000))
         let url = try sample("latest.apkg") { $0["0"] = bomb }
         let reader = try await PackageReader.open(url)
-        #expect(await reader.media(named: "사과 소리.mp3") == nil)
-        #expect(await reader.media(named: "pic.png") != nil)
+        #expect(await reader.media.data(named: "사과 소리.mp3") == nil)
+        #expect(await reader.media.data(named: "pic.png") != nil)
     }
 
     // MARK: Media
@@ -168,14 +169,14 @@ import Testing
         }
         let reader = try await PackageReader.open(url)
         for name in ["../up.mp3", "up.mp3", "a\\b.mp3", ".."] {
-            #expect(await reader.media(named: name) == nil)
+            #expect(await reader.media.data(named: name) == nil)
         }
-        #expect(await reader.media(named: "pic.png") != nil)
+        #expect(await reader.media.data(named: "pic.png") != nil)
     }
 
     @Test func mediaFileMissingFromTheZip() async throws {
         let reader = try await PackageReader.open(try sample("latest.apkg") { $0["1"] = nil })
-        #expect(await reader.media(named: "pic.png") == nil)
+        #expect(await reader.media.data(named: "pic.png") == nil)
     }
 
     @Test(arguments: ["legacy1.apkg", "latest.apkg"])
@@ -186,7 +187,7 @@ import Testing
 
     @Test func truncatedZstdMediaCountsAsMissing() async throws {
         let url = try sample("latest.apkg") { $0["1"] = $0["1"]!.dropLast(5) }
-        #expect(try await PackageReader.open(url).media(named: "pic.png") == nil)
+        #expect(try await PackageReader.open(url).media.data(named: "pic.png") == nil)
     }
 
     // MARK: Database
@@ -233,6 +234,15 @@ import Testing
             + "ALTER TABLE notes ADD COLUMN data GENERATED ALWAYS AS (zeroblob(100000000))",
     ])
     func brokenDatabase(sql: String) async throws {
+        await expect(.damaged, from: try TestDecks.changed(by: sql, in: folder.url))
+    }
+
+    /// Adding 1 to it would crash the app.
+    @Test func hugeClozeNumber() async throws {
+        let sql = """
+            UPDATE cards SET ord = 9223372036854775807
+            WHERE ord = 0 AND nid = (SELECT id FROM notes WHERE guid = 'guid-cloze')
+            """
         await expect(.damaged, from: try TestDecks.changed(by: sql, in: folder.url))
     }
 

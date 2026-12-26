@@ -7,9 +7,19 @@ public protocol PackageLibrary: Sendable {
     func open(_ file: URL) async throws -> DeckFile
     /// Reads a kept file again. Throws `DeckFileError` if its content has changed.
     func contents(of hash: String) throws -> PackageContents
+    /// The media of a kept file, or none if the file is missing or damaged.
+    func media(of hash: String) -> PackageMedia
     func keep(_ file: DeckFile) throws
     func delete(_ hash: String) throws
     func kept() throws -> Set<String>
+}
+
+/// The sounds and images of one deck file.
+public struct PackageMedia: Sendable {
+    /// Nothing if the file is missing, damaged or over the size limit.
+    public let data: @Sendable (_ name: String) async -> Data?
+
+    public init(data: @escaping @Sendable (_ name: String) async -> Data?) { self.data = data }
 }
 
 /// A deck file that was read, but not kept yet.

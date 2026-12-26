@@ -5,7 +5,8 @@ import Testing
     /// Decks by name, each with the guids of its notes. Every note has one card.
     private func file(
         _ decks: [String: [String]], _ status: ImportPreview.Status = .new,
-        names: [String: String] = [:], hasProgress: Bool = false
+        names: [String: String] = [:], hasProgress: Bool = false,
+        features: [Int: Set<CardFeature>] = [:]
     ) -> ImportPreview.File {
         var notes: [Note] = []
         var cards: [Card] = []
@@ -19,7 +20,8 @@ import Testing
         let contents = PackageContents(
             decks: decks.keys.sorted().map { Deck(name: $0, autoplay: true) }, noteTypes: [],
             notes: notes, cards: cards, hasProgress: hasProgress)
-        return .init(contents: contents, status: status, deckNames: names)
+        return .init(
+            contents: contents, status: status, deckNames: names, features: features)
     }
 
     private func texts(_ preview: ImportPreview) -> [String] {
@@ -158,5 +160,15 @@ import Testing
         #expect(texts(preview) == ["O>N", "P>Q"])
         #expect(!preview.isAnswered)
         #expect(preview.renames == ["O": "N"])
+    }
+
+    @Test func countsUnsupportedFeaturesOncePerCard() {
+        let features: [Int: Set<CardFeature>] = [0: [.tags, .maths], 2: [.maths]]
+        let deck = ["A": ["a", "b", "c"]]
+        let preview = ImportPreview(
+            [file(deck, features: features), file(deck, features: features)], existing: [:])
+        #expect(preview.rows.map(\.features) == [[.tags: 1, .maths: 2]])
+        let imported = ImportPreview([file(deck, .imported, features: features)], existing: [:])
+        #expect(imported.rows.map(\.features) == [[:]])
     }
 }

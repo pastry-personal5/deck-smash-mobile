@@ -171,4 +171,14 @@ import Testing
         #expect(try library.snapshot() == before)
         #expect(try entries().count == 1)
     }
+
+    @Test func previewNamesUnsupportedFeatures() async throws {
+        let (importDeck, _) = try await open()
+        let words = [Word(guid: "a", text: "\\(x\\)"), Word(guid: "b"), Word(guid: "c", deck: "B")]
+        let front = "{{W}}{{type:W}}"
+        let file = ImportDeck.ChosenFile(
+            name: "f.apkg", file: try await library.deckFile(words, front: front))
+        let rows = try await importDeck.preview([file]).rows
+        #expect(rows.map(\.features) == [[.typedAnswer: 2, .maths: 1], [.typedAnswer: 1]])
+    }
 }

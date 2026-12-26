@@ -1,8 +1,9 @@
 import CryptoKit
 import Domain
 import Foundation
-import Infrastructure
 import Testing
+
+@testable import Infrastructure
 
 @Suite struct PackageReaderTests {
     @Test(arguments: TestDecks.all)
@@ -77,12 +78,12 @@ import Testing
     @Test(arguments: TestDecks.all)
     func readsMediaByName(name: String) async throws {
         let reader = try await PackageReader.open(TestDecks.url(name))
-        #expect(await reader.media(named: "사과 소리.mp3") == Data("clip:apple".utf8))
+        #expect(await reader.media.data(named: "사과 소리.mp3") == Data("clip:apple".utf8))
         // The same name with its Korean letters split up, as macOS can write it.
         let split = "사과 소리.mp3".decomposedStringWithCanonicalMapping
-        #expect(await reader.media(named: split) == Data("clip:apple".utf8))
-        #expect(await reader.media(named: "pic.png")?.count == 70)
-        #expect(await reader.media(named: "missing.mp3") == nil)
+        #expect(await reader.media.data(named: split) == Data("clip:apple".utf8))
+        #expect(await reader.media.data(named: "pic.png")?.count == 70)
+        #expect(await reader.media.data(named: "missing.mp3") == nil)
     }
 
     @Test func hashIsOfTheWholeFile() async throws {
@@ -97,7 +98,7 @@ import Testing
         var reader: PackageReader? = try await PackageReader.open(
             TestDecks.url("latest.apkg"), temporaryFolder: folder.url)
         #expect(!folder.isEmpty)
-        #expect(await reader?.media(named: "pic.png") != nil)
+        #expect(await reader?.media.data(named: "pic.png") != nil)
         reader = nil
         #expect(folder.isEmpty)
     }
