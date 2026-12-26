@@ -29,11 +29,18 @@ Waiting for the owner. Accepted if the owner has the plan carried out without ch
 |---|---|
 | Light or dark mode, and answer text size | One screen, "Appearance", below New Cards. Its row shows Auto, Dark or Light |
 | Range of the answer text size | 70% to 100% of the deck's size in steps of 5, 85% at first. The [iOS text size](../ux-design.md#how-cards-look) still enlarges it. A line of sample text shows the result |
-| New cards a day | Saved when editing ends or the screen closes, not at each digit. Every change stays in the log forever |
-| A deck that came from several files | Deck Details lists every file, and the date of the latest import |
-| Deck renamed on another device | Still goes Home, as now. Only a deleted deck gets the deleted screen |
+| New cards a day | Saved when editing ends, the screen closes or the user leaves the app, not at each digit. Every change stays in the log forever. The number pad has no Return key, so a Done button sits above it. An empty field brings the old value back, and more than three digits cannot be typed |
+| A deck that came from several files | Deck Details lists every file, and the date of the latest import. The heading becomes "Also in these files". Decks that go only because of another deck are listed under "Also deleted with it" |
+| Deck renamed on another device | Still goes Home, as now. This includes a name that another deck has taken over. Only a deleted deck gets the deleted screen, also if it was renamed first |
+| Deleted screen on Ready in a narrow window | Keeps Ready's Back button instead of the Menu button in the [sketch](../ux-design.md#deleted-on-another-device), because it still lies over Home |
 | Deleting a file that is not ready and whose decks are unknown | New title: **Delete "*unit11.apkg*"?** The text is the one for a deck |
+| Deleting a file that is not ready, but whose decks are here or wait for it | The question for those decks, which are selected in the list behind it. They [go with the file](milestone-14-managing-decks-architecture.md#which-decks-go-together) |
+| The question, if a replacement that has not arrived is deleted too | One more sentence: "A newer file that has not arrived yet is deleted too." Its other decks cannot be named |
+| Other reasons why a file is not ready | "*unit11.apkg*: not enough space", and "*unit11.apkg*: missing on this iPhone" without a working sync folder, where "waiting for iCloud" would be wrong |
+| Manage Decks without decks, but with files that are not ready | Only the list of files, without "No decks yet" |
+| After deleting | Manage Decks stays open, with nothing selected. Deck Details goes back to it |
 | Sync line on Today after a failed sync | The words of the Sync screen: "Sync did not finish. Deck Smash will try again." Before the first sync: "Not synced yet" |
+| Several sync lines apply on Today | Only the first is shown: working, stopped, no folder, not enough space, waiting, did not finish, not synced yet, finished |
 
 ## In scope
 
@@ -47,21 +54,24 @@ Waiting for the owner. Accepted if the owner has the plan carried out without ch
 ## Out of scope
 
 - Deleting progress, and undoing a deletion other than by importing again.
+- Recognizing a deleted deck that is imported under a new name. It starts as new, because there is no deck left to compare it with.
+- Repairing a damaged file in the sync folder. Import Again repairs it only on this device. Deleting it and then importing it repairs it for all.
 - Pausing, renaming or merging decks.
 - Ask AI (P1-M15), Sound, Reminder and About (P1-M16).
 
 ## Completion checklist
 
 - [ ] Deleting one or several decks removes all of their files in one step, or none. After a sync, they are gone on the second device too.
-- [ ] Decks that share a file, directly or through another deck, are selected together. The question counts and names all of them.
+- [ ] Decks that share a file, directly or through another deck, are selected together, and deselected together. The question counts all of them, and the screen behind it shows their names.
 - [ ] Importing a deleted deck brings its progress back, and the import preview says so.
-- [ ] A deleted deck stays deleted when a replacement file arrives later.
-- [ ] Deleting the deck being studied closes its card and Ready, on both layouts.
+- [ ] A deleted deck stays deleted when a replacement file arrives later. Deleting only the waiting replacement never makes a deck disappear without naming it.
+- [ ] Deleting the deck being studied closes its card and Ready, on both layouts. It never shows the deleted screen on the device that deleted it.
 - [ ] A deck deleted on another device shows the deleted screen after the current grade, which is saved. A renamed one goes Home.
-- [ ] Files not ready lists waiting and damaged files. Import Again and Delete work for both.
+- [ ] Files not ready lists every file with the right reason: waiting, damaged, no space, or missing. Import Again and Delete work for all.
+- [ ] A sync while Today, Manage Decks or Deck Details is open updates it. Decks that are gone are no longer selected, and the details of a deck that is gone close.
 - [ ] Today's numbers count a pair of directions and the daily limit once. They are tested against decks where the sum on Home is higher.
-- [ ] New cards a day accepts 0 to 999 and changes Home, Ready, Study and Today at once. One edit adds one log entry.
-- [ ] If a deletion or a setting cannot be saved, nothing changes and the right alert appears.
+- [ ] New cards a day accepts 0 to 999 and changes Home, Ready and Today at once. The open card keeps its numbers, and Study follows from the next card on. One edit adds one log entry.
+- [ ] If a deletion or a setting cannot be saved, nothing changes and the right alert appears, also if the screen has closed meanwhile.
 - [ ] Appearance changes every screen and the open card, and survives a restart. Auto follows iOS.
 - [ ] Every new screen was reviewed in the simulator on iPhone and iPad, in light and dark mode and at the largest text size.
 - [ ] `make check` passes, and the affected docs are up to date.
