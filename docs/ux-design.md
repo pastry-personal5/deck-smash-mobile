@@ -464,6 +464,9 @@ Sound
 - **Changes apply at once.** There is no Save button.
 - **A row without a value says why:** Reminder shows "Off", and Sync shows "Stopped" or "Not set up".
 - **The text size of answers** gets a setting too, decided by the owner on 2026-12-26. Its default is the [present calculation](#how-cards-look): 85% of the deck's size, then enlarged with the iOS text size. Its range, its look, and whether devices share it are settled when P1-M14 is planned.
+- **Light or dark mode** gets a setting too, decided by the owner on 2026-12-26: Auto, Dark or Light. Auto follows iOS, as the app does now, and is the default. It is built in P1-M14. Its name, its look, and whether devices share it are settled when that milestone is planned.
+  - **The present code is ready for it.** `preferredColorScheme` on `RootView` in `DeckSmashApp` is enough: `nil` for Auto, or `.dark` or `.light`. Tried in the simulator on 2026-12-26 against the opposite iOS mode: Home, the side menu and the question side of a card all followed it.
+  - **To keep it so,** take light or dark only from SwiftUI's `colorScheme` or from colours that adapt by themselves, never from the iOS setting directly.
 - **AI apps, templates and the word field** get a screen of their own here when that feature is planned.
 
 ## First use

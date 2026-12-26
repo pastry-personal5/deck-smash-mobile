@@ -31,7 +31,7 @@ Version 1.0.0 of Deck Smash, on the owner's iPhone and iPad. Decided by the owne
 | P1-M11 | Studying: Ready, Study with sound and grades, the done screen | Planned | Required |
 | P1-M12 | Sync: the sync folder, its Settings screen, the "Two devices agree" test | Planned | Required |
 | P1-M13 | iPad layout: the deck list beside the card | Planned | Required |
-| P1-M14 | Managing decks: Manage Decks, Deck Details, decks deleted on another device, Today, the New Cards setting, the [answer text size](../ux-design.md#settings) setting | Planned | Required |
+| P1-M14 | Managing decks: Manage Decks, Deck Details, decks deleted on another device, Today, the New Cards setting, the [answer text size](../ux-design.md#settings) setting, the [light or dark mode](../ux-design.md#settings) setting | Planned | Required |
 | P1-M15 | Ask AI, starting with the design of its settings screen | Planned | Required |
 | P1-M16 | Sound choices and reminders: other apps' sound, the daily reminder, the 7-day expiry warning, About | Planned | Required |
 | P1-M17 | Version 1.0.0: go through the UX design on both devices and fix what is wrong. This includes the owner's test that a deck sent by AirDrop opens the import preview, moved here from P1-M8 on 2026-12-26, and the owner's test of the [sample deck](milestone-09-showing-cards-overview.md#out-of-scope) on the iPhone, moved here from P1-M9 on the same day. No new features | Planned | Required |
