@@ -52,6 +52,21 @@ import WebKit
         }
     }
 
+    /// Large iPads ask for pages made for a Mac, which ignore it.
+    @Test func textSizeWorksOnEveryDevice() async throws {
+        let card = try #require(try await SampleDeck().cards("1 Supported").first)
+        let page = try await CardPage(openLink: { _ in }, play: { _ in })
+        var heights: [Double] = []
+        for scale in [1.0, 2] {
+            let side = await card.render(.answer, look: CardLook(textScale: scale))
+            await page.show(side.html, media: card.media)
+            let height = try await value(
+                "document.querySelector('#qa').offsetHeight", on: page.page)
+            heights.append(try #require(Double(height)))
+        }
+        #expect(heights[0] > 0 && heights[1] > 1.5 * heights[0])
+    }
+
     /// Proves that the servers would notice.
     @Test func theSameCardsWithoutProtection() async throws {
         var pages: [WebPage] = []

@@ -23,6 +23,8 @@ final class CardPage {
         var configuration = WebPage.Configuration()
         configuration.websiteDataStore = .nonPersistent()
         configuration.defaultNavigationPreferences.allowsContentJavaScript = false
+        // As websites for a Mac, which large iPads ask for, cards would ignore their text size.
+        configuration.defaultNavigationPreferences.preferredContentMode = .mobile
         configuration.userContentController.add(try await Self.blockingRules())
         images = CardImages()
         configuration.urlSchemeHandlers[URLScheme("deck")!] = images
