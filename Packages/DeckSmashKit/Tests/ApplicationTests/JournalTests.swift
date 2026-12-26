@@ -231,7 +231,7 @@ import Testing
         let now = try library.snapshot()
         #expect(now.cards.map(\.sibling) == ["a", "a"])
         // The old name has none left, which would count twice.
-        #expect(now.studied == StudiedToday(started: 1, siblings: ["a"]))
+        #expect(now.studied == StudiedToday(started: ["B": 1], siblings: ["a"]))
     }
 
     // MARK: Time

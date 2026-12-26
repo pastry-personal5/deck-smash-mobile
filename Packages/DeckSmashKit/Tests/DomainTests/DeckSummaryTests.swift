@@ -5,7 +5,7 @@ import Testing
     /// Noon in Seoul.
     private let now = Moment(time: 1_798_254_000_000, offset: 540)
     private var today: StudyDay { StudyDay(now) }
-    private let nobody = StudiedToday(started: 0, siblings: [])
+    private let nobody = StudiedToday(started: [:], siblings: [])
 
     private func card(
         _ name: String, due days: Int? = nil, studied: Int = -9, sibling: String? = nil
@@ -21,11 +21,14 @@ import Testing
     }
 
     private func summary(
-        _ cards: [DeckCard], newPerDay: Int = 20, today: StudiedToday? = nil,
-        tomorrow: StudiedToday? = nil
+        _ cards: [DeckCard], newPerDay: Int = 20, limit: NewCardsLimit = .perDeck,
+        today: StudiedToday? = nil, tomorrow: StudiedToday? = nil
     ) -> DeckSummary {
         DeckSummary(
-            cards, at: now, newPerDay: newPerDay, studiedToday: today ?? nobody,
+            cards, at: now,
+            settings: Settings().applying(.newCardsPerDay(newPerDay))
+                .applying(.newCardsLimit(limit)),
+            studiedToday: today ?? nobody,
             studiedTomorrow: tomorrow ?? nobody)
     }
 
@@ -48,7 +51,7 @@ import Testing
     @Test func siblingsWaitAnotherDay() {
         // Held back today, so both directions wait for tomorrow, which takes only one of them.
         let pair = [card("a", due: 0, sibling: "word"), card("b", due: 0, sibling: "word")]
-        let held = StudiedToday(started: 0, siblings: ["word"])
+        let held = StudiedToday(started: [:], siblings: ["word"])
         let waiting = summary(pair, today: held)
         #expect(waiting.numbers == StudyNumbers(new: 0, learning: 0, due: 0))
         #expect(waiting.nextCards == .tomorrow(due: 1, new: 0))
@@ -58,10 +61,13 @@ import Testing
     }
 
     @Test func newCards() {
-        let used = StudiedToday(started: 20, siblings: [])
+        let used = StudiedToday(started: ["A": 20], siblings: [])
         #expect(summary([card("a")], today: used).newCards == .usedUp(20))
         #expect(summary([card("a")]).newCards == .available)
         #expect(summary([card("a")], newPerDay: 0).newCards == .off)
+        let other = StudiedToday(started: ["B": 20], siblings: [])
+        #expect(summary([card("a")], today: other).newCards == .available)
+        #expect(summary([card("a")], limit: .allDecks, today: other).newCards == .usedUp(20))
         // Without new cards, the limit does not matter.
         #expect(summary([card("a", due: 3)], newPerDay: 0, today: used).newCards == .available)
     }

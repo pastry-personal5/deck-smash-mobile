@@ -1,4 +1,14 @@
+import Domain
 import SwiftUI
+
+extension NewCardsLimit {
+    var title: String {
+        switch self {
+        case .perDeck: "Per deck"
+        case .allDecks: "All decks together"
+        }
+    }
+}
 
 struct NewCardsView: View {
     let model: NewCardsModel
@@ -23,8 +33,18 @@ struct NewCardsView: View {
                 }
                 .contentShape(.rect)
                 .onTapGesture { isFocused = true }
+            }
+            Section {
+                ForEach(NewCardsLimit.allCases, id: \.self) { option in
+                    ChoiceRow(title: option.title, isChosen: model.counting == option) {
+                        Task { await model.choose(option) }
+                    }
+                    .disabled(model.isChoosing)
+                }
+            } header: {
+                Text("Daily limit")
             } footer: {
-                Text("Shared by all decks.")
+                Text(Words.dailyLimit(model.limit, model.counting))
             }
         }
         .navigationTitle("New Cards")

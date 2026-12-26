@@ -112,6 +112,16 @@ enum Words {
         return lines
     }
 
+    /// Below the choice of what the daily limit counts.
+    static func dailyLimit(_ limit: Int, _ counting: NewCardsLimit) -> String {
+        guard limit > 0 else { return "New cards are off." }
+        let cards = limit == 1 ? "1 new card" : "\(limit.formatted()) new cards"
+        return switch counting {
+        case .perDeck: "Each deck gives up to \(cards) a day."
+        case .allDecks: "All decks together give up to \(cards) a day."
+        }
+    }
+
     /// A study day has no time zone, so it is written as the UTC day with the same number.
     private static func date(_ day: StudyDay, from today: StudyDay) -> String {
         var style = Date.FormatStyle(timeZone: .gmt)

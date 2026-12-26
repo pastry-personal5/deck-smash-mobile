@@ -53,8 +53,9 @@ A review takes about 200 bytes, so 200 reviews a day make about 15 MB a year.
 
 Times lie between 1970 and the year 9999. `package` and the values in `replacedBy` are always 64 lowercase hexadecimal digits, because they become file names.
 
-**Setting keys:** `newCardsPerDay`, `otherSound` and `wordField/<note type id>`. A `null` value removes the setting.
+**Setting keys:** `newCardsPerDay`, `newCardsLimit`, `otherSound` and `wordField/<note type id>`. A `null` value removes the setting.
 
+- **`newCardsLimit`** says what `newCardsPerDay` counts: `deck` or `all`. Without an entry it is `deck`.
 - **`otherSound`** is `pause`, `lowerMusic`, `lower` or `leave`. Without an entry it is `lowerMusic`.
 - **`wordField`** holds a field name. A note type without that field uses its first field, because two decks can use the same note type ID for different things.
 
@@ -127,7 +128,7 @@ A `remove` entry takes one package out of use. It is written in two cases:
 | `deck` | name, autoplay on or off | Yes |
 | `card` | deck, `guid`, card number, position, the package and note that won, and the [sibling key](../phase-1/milestone-10-scheduling-architecture.md#siblings) | Yes |
 | `review` | entry ID, card, time, grade | Yes |
-| `schedule` | card; when a learning card is due, or the due day; the days of the first and the last grade. Kept for cards of deleted decks too, which still count for the daily limit | Yes |
+| `schedule` | card; when a learning card is due, or the due day; the days of the first and the last grade. Kept for cards of deleted decks too, which still count for a daily limit that all decks share | Yes |
 
 A rebuild of the tables leaves `install` alone. Settings have no table, because the log holds few of them.
 

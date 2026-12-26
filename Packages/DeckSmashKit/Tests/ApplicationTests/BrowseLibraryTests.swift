@@ -12,7 +12,9 @@ import Testing
     init() throws { library = try TestLibrary() }
 
     /// As in the owner's decks: the same words in both, with another guid in each.
-    private func start(words: Int) async throws -> (Journal, [DeckFile]) {
+    private func start(
+        words: Int, limit: NewCardsLimit = .allDecks
+    ) async throws -> (Journal, [DeckFile]) {
         let journal = try await library.openJournal()
         var files: [DeckFile] = []
         for deck in decks {
@@ -21,7 +23,9 @@ import Testing
                     (0..<words).map { Word(guid: "\(deck) \($0)", text: "word \($0)", deck: deck) }
                 ))
         }
-        try await journal.record(files.map { $0.imported() }, files: files, at: moment(0))
+        try await journal.record(
+            files.map { $0.imported() } + [.setting(.newCardsLimit(limit))], files: files,
+            at: moment(0))
         return (journal, files)
     }
 
@@ -80,6 +84,36 @@ import Testing
         #expect(StudyDay(landed) < StudyDay(moment(noon)))
         let entries = try await BrowseLibrary(store: library.store).decks(at: landed)
         #expect(entries.map(\.numbers.new) == [0, 0])
+
+        try await journal.record([.setting(.newCardsLimit(.perDeck))], at: moment(noon + 1_000))
+        let perDeck = try await BrowseLibrary(store: library.store).decks(at: landed)
+        #expect(perDeck.map(\.numbers.new) == [0, 10])
+    }
+
+    @Test func aLimitForEachDeck() async throws {
+        let (journal, files) = try await start(words: 50, limit: .perDeck)
+        let browse = BrowseLibrary(store: library.store)
+        let session = StudySession(
+            deck: decks[1], store: library.store, library: library.packages, journal: journal)
+        #expect(try await numbers(at: 0).map(\.new) == [20, 20])
+        // Each deck gives other words, because the two directions are held apart.
+        #expect(try await browse.today(at: moment(0)).new == 40)
+
+        try await grade(12, of: decks[0], .easy, in: journal, at: 0)
+        #expect(try await numbers(at: 100).map(\.new) == [8, 20])
+        #expect(try await browse.today(at: moment(100)).new == 28)
+        #expect(try await session.next(at: moment(100))?.numbers.new == 20)
+
+        // Changed in the middle of a day, and back.
+        try await journal.record([.setting(.newCardsLimit(.allDecks))], at: moment(200))
+        #expect(try await numbers(at: 300).map(\.new) == [8, 8])
+        #expect(try await browse.today(at: moment(300)).new == 8)
+        #expect(try await session.next(at: moment(300))?.numbers.new == 8)
+        try await journal.record([.setting(.newCardsLimit(.perDeck))], at: moment(400))
+        #expect(try await numbers(at: 500).map(\.new) == [8, 20])
+
+        try await journal.record([.removePackage(hash: files[0].hash)], at: moment(600))
+        #expect(try await numbers(at: 700).map(\.new) == [20])
     }
 
     @Test func todayCountsPairsAndTheLimitOnce() async throws {

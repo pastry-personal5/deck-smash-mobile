@@ -272,6 +272,16 @@ Under an open entry: "In these decks" and "Files", each with its names.
 | Sync failed, but not because access was lost | Sync did not finish. Deck Smash will try again. |
 | Lines that cannot be read | *3* entries in the sync folder cannot be read. They were skipped. |
 
+**New Cards screen**, under the heading "Daily limit". One text for the current choice, with the saved number:
+
+| Choice | Text |
+|---|---|
+| Per deck | Each deck gives up to *20* new cards a day. |
+| All decks together | All decks together give up to *20* new cards a day. |
+| Either, with a limit of 0 | New cards are off. |
+
+With a limit of 1, they say "1 new card".
+
 **Sound screen**, under the heading "Other apps during study". One text for each choice:
 
 | Choice | Text |

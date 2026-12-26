@@ -31,7 +31,7 @@ public actor StudySession {
             // Before the queue, because another deck can have this name now.
             guard try deckState(tables, state) == .here else { return nil }
             let queue = StudyQueue(
-                try tables.cards(in: deck), at: now, newPerDay: state.settings.newCardsPerDay,
+                try tables.cards(in: deck), at: now, settings: state.settings,
                 studied: try tables.studied(on: StudyDay.counted(at: now)))
             guard let card = queue.next, let (note, type) = try tables.note(of: card) else {
                 return nil
@@ -97,7 +97,7 @@ public actor StudySession {
             let state = LogState(try tables.changes())
             _ = try deckState(tables, state)
             return DeckSummary(
-                try tables.cards(in: deck), at: now, newPerDay: state.settings.newCardsPerDay,
+                try tables.cards(in: deck), at: now, settings: state.settings,
                 studiedToday: try tables.studied(on: StudyDay.counted(at: now)),
                 studiedTomorrow: try tables.studied(on: StudyDay.counted(at: now.nextDay)))
         }

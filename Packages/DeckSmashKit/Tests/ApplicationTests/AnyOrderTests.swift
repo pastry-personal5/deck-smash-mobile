@@ -34,7 +34,7 @@ import Testing
         #expect(expected.reviews.joined().count == 9)
         #expect(expected.cards.compactMap(\.schedule).count == 5)
         // With the card of the removed deck.
-        #expect(expected.studied.started == 6)
+        #expect(expected.studied.started.values.reduce(0, +) == 6)
 
         let other = try TestLibrary()
         let journal = try await other.openJournal()

@@ -352,9 +352,10 @@ extension DatabaseTables {
     func studied(on days: ClosedRange<StudyDay>) throws -> StudiedToday {
         let days: StatementArguments = [days.lowerBound.number, days.upperBound.number]
         return StudiedToday(
-            started: try Int.fetchOne(
-                database, sql: "SELECT count(*) FROM schedule WHERE started_day BETWEEN ? AND ?",
-                arguments: days) ?? 0,
+            started: try String.fetchAll(
+                database, sql: "SELECT deck FROM schedule WHERE started_day BETWEEN ? AND ?",
+                arguments: days
+            ).reduce(into: [:]) { $0[$1, default: 0] += 1 },
             siblings: try String.fetchSet(
                 database,
                 sql: """
@@ -396,5 +397,4 @@ extension DatabaseTables {
                 moment: Moment(time: row["time"], offset: row["utc_offset"]), grade: grade)
         }
     }
-
 }

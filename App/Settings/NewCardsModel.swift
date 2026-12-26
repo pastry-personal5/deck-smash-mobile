@@ -2,12 +2,15 @@ import Application
 import Domain
 import Observation
 
-/// The daily limit, and what the user is typing.
+/// The daily limit, what it counts, and what the user is typing.
 @MainActor @Observable
 final class NewCardsModel {
     /// The value in force.
     private(set) var limit = Settings().newCardsPerDay
     private(set) var text = "\(Settings().newCardsPerDay)"
+    private(set) var counting = Settings().newCardsLimit
+    /// While a choice is being saved.
+    private(set) var isChoosing = false
     /// Whether the user is typing. Until that ends, nothing is saved or replaced.
     private var isEditing = false
     /// So that a load that began before a save does not bring the old value back.
@@ -22,7 +25,28 @@ final class NewCardsModel {
         let before = saves
         guard let settings = try? await setting?.settings(), before == saves else { return }
         limit = settings.newCardsPerDay
+        counting = settings.newCardsLimit
         if !isEditing { text = "\(limit)" }
+    }
+
+    func choose(_ new: NewCardsLimit) async {
+        guard let setting, !isChoosing, new != counting else { return }
+        isChoosing = true
+        defer { isChoosing = false }
+        // Before waiting, because a sync can hold up the save.
+        let old = counting
+        counting = new
+        saves += 1
+        do {
+            try await setting.change(.newCardsLimit(new), at: .now)
+            saves += 1
+            // A load can have brought the old one back meanwhile.
+            counting = new
+            onSaved()
+        } catch {
+            counting = old
+            onNotSaved()
+        }
     }
 
     /// Three digits at most. Nothing is saved yet, because every entry stays in the log forever.

@@ -21,9 +21,9 @@ import Testing
     private func lines(_ cards: [DeckCard], limit: Int = 20, started: Int = 0) -> [String] {
         Words.doneLines(
             for: DeckSummary(
-                cards, at: now, newPerDay: limit,
-                studiedToday: StudiedToday(started: started, siblings: []),
-                studiedTomorrow: StudiedToday(started: 0, siblings: [])), at: now)
+                cards, at: now, settings: Settings().applying(.newCardsPerDay(limit)),
+                studiedToday: StudiedToday(started: ["A": started], siblings: []),
+                studiedTomorrow: StudiedToday(started: [:], siblings: [])), at: now)
     }
 
     @Test func nextCards() {
@@ -40,6 +40,13 @@ import Testing
                     "0 cards studied",
                     "New cards are off. Turn them on in Settings, under New Cards.",
                 ])
+    }
+
+    @Test func dailyLimit() {
+        #expect(Words.dailyLimit(20, .perDeck) == "Each deck gives up to 20 new cards a day.")
+        #expect(
+            Words.dailyLimit(1, .allDecks) == "All decks together give up to 1 new card a day.")
+        #expect(Words.dailyLimit(0, .perDeck) == "New cards are off.")
     }
 
     /// The order of day and month follows the region.

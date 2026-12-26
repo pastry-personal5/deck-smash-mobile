@@ -6,6 +6,7 @@ Changes of plan in [Phase 1](phase-1.md), newest first: milestones reordered or 
 
 ## 2026-12-27
 
+- **P1-M20 added:** the owner asked for a choice of what the daily limit counts, and for a shorter Appearance screen. It does not depend on P1-M18.
 - **P1-M19 added, and done before P1-M18:** the owner asked for grade buttons without blue and for long answers that do not scroll behind them. It does not depend on P1-M18.
 - **P1-M17, the notice moved to Problems:** the owner wants it there and not on Home. The same request made Problems open without checking the decks, and put a mark on its button.
 - **P1-M17, no throwaway app:** the draft tried reading the date in one first. The date in the built Deck Smash was readable on the Mac, so Deck Smash itself was used.

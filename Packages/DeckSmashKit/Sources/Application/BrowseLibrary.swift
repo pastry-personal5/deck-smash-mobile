@@ -57,24 +57,25 @@ public struct BrowseLibrary: Sendable {
     @concurrent
     public func decks(at now: Moment) async throws -> [Entry] {
         try store.read { tables in
-            let newPerDay = LogState(try tables.changes()).settings.newCardsPerDay
+            let settings = LogState(try tables.changes()).settings
             let studied = try tables.studied(on: StudyDay.counted(at: now))
             return try sortedDecks(tables).map { deck in
                 let queue = StudyQueue(
-                    try tables.cards(in: deck.name), at: now, newPerDay: newPerDay,
+                    try tables.cards(in: deck.name), at: now, settings: settings,
                     studied: studied)
                 return Entry(deck: deck, numbers: queue.numbers)
             }
         }
     }
 
-    /// What is left in all decks together. A pair of directions and the daily limit count once.
+    /// What is left in all decks together. A pair of directions counts once, and so does a
+    /// daily limit that all decks share.
     @concurrent
     public func today(at now: Moment) async throws -> StudyNumbers {
         try store.read { tables in
             StudyQueue(
                 try sortedDecks(tables).flatMap { try tables.cards(in: $0.name) }, at: now,
-                newPerDay: LogState(try tables.changes()).settings.newCardsPerDay,
+                settings: LogState(try tables.changes()).settings,
                 studied: try tables.studied(on: StudyDay.counted(at: now))
             ).numbers
         }

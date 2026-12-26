@@ -54,7 +54,7 @@ Decided 2026-12-25, except where another date is given.
 | Deck files | [Size limits, and one broken card refuses the file](../phase-1/milestone-06-reading-deck-files-overview.md#decided-by-the-owner). Decided 2026-12-26 |
 | Repeated words | [A separate card for each unit](study-experience.md#repeated-words), with its own progress |
 | Answer audio | [Play every clip in order](study-experience.md#audio-length) |
-| New cards a day | [20 by default](study-experience.md#daily-workload), across all decks |
+| New cards a day | [20 by default](study-experience.md#daily-workload), [per deck or for all decks together](../phase-1/milestone-20-polish-settings-overview.md#decided-by-the-owner). Per deck by default since 2026-12-27, for all decks before |
 | Both directions of a word | [On different days](study-experience.md#daily-workload) |
 | Scheduling | [FSRS-6 now, FSRS-7 later](cards-and-scheduling.md#why-not-fsrs-7). Decided 2026-12-26 |
 | Scheduling until there are grades, pairing decks by name, flights west | [As proposed in the plan of P1-M10](../phase-1/milestone-10-scheduling-overview.md#decided-for-this-milestone). Accepted when the owner had the plan carried out on 2026-12-26 |

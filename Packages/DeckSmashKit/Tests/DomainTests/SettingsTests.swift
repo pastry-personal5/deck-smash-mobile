@@ -15,6 +15,7 @@ import Testing
     @Test func startsWithTheDefaults() {
         let settings = settings()
         #expect(settings.newCardsPerDay == 20)
+        #expect(settings.newCardsLimit == .perDeck)
         #expect(settings.otherSound == .lowerMusic)
         #expect(settings.wordFields.isEmpty)
     }
@@ -32,6 +33,7 @@ import Testing
     @Test func removingASettingRestoresTheDefault() {
         let settings = settings(
             (1, .newCardsPerDay(5)), (2, .newCardsPerDay(nil)),
+            (1, .newCardsLimit(.allDecks)), (2, .newCardsLimit(nil)),
             (1, .wordField(noteType: 1, "Word")), (2, .wordField(noteType: 1, nil)))
         #expect(settings == Settings())
     }

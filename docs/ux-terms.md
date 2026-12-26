@@ -88,7 +88,7 @@ Always these names, in this order.
 | **Due date** | The day a card comes back | Interval, next review |
 | **Today** | The study day, from 04:00 to 04:00. Also the name of a screen | |
 | **Done for today** | A deck whose three numbers are all 0 | Finished, complete |
-| **Daily limit** | How many new cards all decks together may give in a day. The setting is called "New cards a day" | Limit per deck |
+| **Daily limit** | How many new cards may start in a day, per deck or for all decks together. The number is called "New cards a day" | Quota |
 | **Open card** | The card on screen, or the one the Study item returns to | Current card |
 
 ## Importing and deleting
@@ -139,7 +139,7 @@ These differ on purpose. Do not rename them to match.
 | Other direction | One kind of sibling. Cards of the same note are siblings too |
 | Learning | Learning; in FSRS, also relearning |
 | Due | In review, and due |
-| Daily limit | `newCardsPerDay` |
+| Daily limit | `newCardsPerDay`, and `newCardsLimit` for what it counts |
 | Other apps' sound | `otherSound` |
 | Template | `PromptTemplate` |
 | Home, Manage Decks and Today | `BrowseLibrary` |

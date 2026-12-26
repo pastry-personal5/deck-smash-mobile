@@ -11,14 +11,22 @@ public struct StudyNumbers: Hashable, Sendable {
 
 /// What was studied today in all decks.
 public struct StudiedToday: Equatable, Sendable {
-    /// How many cards were graded for the first time.
-    public var started: Int
+    /// How many cards were graded for the first time, by deck.
+    public var started: [String: Int]
     /// The sibling keys of all graded cards.
     public var siblings: Set<String>
 
-    public init(started: Int, siblings: Set<String>) {
+    public init(started: [String: Int], siblings: Set<String>) {
         self.started = started
         self.siblings = siblings
+    }
+
+    /// How many of them count for the daily limit of this deck.
+    func started(for deck: String, _ limit: NewCardsLimit) -> Int {
+        switch limit {
+        case .perDeck: started[deck, default: 0]
+        case .allDecks: started.values.reduce(0, +)
+        }
     }
 }
 
@@ -32,8 +40,8 @@ public struct StudyQueue: Sendable {
     public let next: DeckCard?
     public let numbers: StudyNumbers
 
-    /// `cards` are all cards of the deck, in deck order.
-    public init(_ cards: [DeckCard], at now: Moment, newPerDay: Int, studied: StudiedToday) {
+    /// `cards` are all cards of one or more decks, in deck order.
+    public init(_ cards: [DeckCard], at now: Moment, settings: Settings, studied: StudiedToday) {
         let today = StudyDay(now)
         var learning: [(card: DeckCard, until: Int64)] = []
         var due: [(card: DeckCard, day: StudyDay)] = []
@@ -53,10 +61,13 @@ public struct StudyQueue: Sendable {
         // A started card must be finished, so learning cards block others but are never blocked.
         var blocked = studied.siblings.union(learning.map(\.card.sibling))
         due = due.filter { blocked.insert($0.card.sibling).inserted }
-        var left = max(0, newPerDay - studied.started)
+        var counted = studied
         new = new.filter { card in
-            guard left > 0, blocked.insert(card.sibling).inserted else { return false }
-            left -= 1
+            let deck = card.id.deck
+            guard counted.started(for: deck, settings.newCardsLimit) < settings.newCardsPerDay,
+                blocked.insert(card.sibling).inserted
+            else { return false }
+            counted.started[deck, default: 0] += 1
             return true
         }
 

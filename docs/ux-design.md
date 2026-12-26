@@ -87,7 +87,7 @@ The same three numbers appear on Home, Ready, Study and Today, always with these
 - **Size:** 15 points on Home, bold unless zero, each centred under its 11-point heading. 11 points on Study. They grow with the iOS text size, but Home's columns stop growing at `xLarge`, so that two lines have room for a long name.
 - **These are not iOS's standard colours.** On white, the standard green has a contrast of only 2.2 to 1, too pale for such small text. All colours above reach at least 4.5 to 1 on white and on black.
 - **A highlighted row must not break that.** Its background is no darker than `#F2F2F7` in light mode and no lighter than `#2C2C2E` in dark mode. On the usual iOS grey, `#D1D1D6`, the numbers drop to between 3.3 and 3.8 to 1.
-- **New can drop in every deck at once.** The daily limit of 20 new cards is shared by all decks. Once it is used up, New becomes a grey 0 everywhere.
+- **The daily limit of new cards** is 20 for each deck at first. [Settings](#settings) can make it one limit for all decks together. New then drops in every deck at once, and becomes a grey 0 everywhere once the limit is used up.
 - **Studying one direction can lower the numbers of the other.** Both directions of a word stay on [different days](research/study-experience.md#daily-workload).
 
 ## Side menu
@@ -412,7 +412,7 @@ Import                                   Import preview
 +--------------------------------------+
 ```
 
-- **All decks together.** This is not the sum of the numbers on Home, because the daily limit is shared and both directions of a word stay on different days.
+- **All decks together.** This is not the sum of the numbers on Home, because both directions of a word stay on different days, and the daily limit can be [shared by all decks](#settings).
 - **Same names, colours and order as on Ready.**
 - **The last line** also says when sync is working, waiting or stopped. If several apply, it shows [the first](ux/messages.md#today).
 
@@ -473,8 +473,12 @@ New Cards                                Reminder
 |                                   |    |                                   |
 | New cards a day                20 |    | Daily reminder               [on] |
 |                                   |    | Time                        08:00 |
-| Shared by all decks.              |    |                                   |
-|                                   |    | Only on this iPhone.              |
+| Daily limit                       |    |                                   |
+|   Per deck                    (x) |    | Only on this iPhone.              |
+|   All decks together              |    |                                   |
+|                                   |    |                                   |
+| Each deck gives up to 20 new      |    |                                   |
+| cards a day.                      |    |                                   |
 +-----------------------------------+    +-----------------------------------+
 ```
 
@@ -490,9 +494,7 @@ Appearance
 |                                   |
 | Answers                           |
 |   Text size          85%  [-][+]  |
-|   She hung a lantern by the door. |
 |                                   |
-| 100% is the deck's own size.      |
 | Appearance is only for this       |
 | iPhone.                           |
 +-----------------------------------+
@@ -517,8 +519,8 @@ Sound
 
 | Screen | Holds |
 |---|---|
-| **New Cards** | New cards a day: a whole number from 0 to 999. 0 stops new cards. Tapping it selects the number, so typing replaces it. It is saved when editing ends, the screen closes or the user leaves the app. An empty field brings the old value back |
-| **Appearance** | Auto, Dark or Light. Auto follows iOS and is the default. Also the text size of answers: 70% to 100% of the deck's size in steps of 5, 85% at first, with a line of sample text. Each device keeps its own |
+| **New Cards** | New cards a day: a whole number from 0 to 999. 0 stops new cards. Tapping it selects the number, so typing replaces it. It is saved when editing ends, the screen closes or the user leaves the app. An empty field brings the old value back. Below it, whether the limit is per deck, as at first, or for all decks together. A [text](ux/messages.md#sync-and-settings) explains the current choice. Both are shared by the user's devices |
+| **Appearance** | Auto, Dark or Light. Auto follows iOS and is the default. Also the text size of answers: 70% to 100% of the deck's size in steps of 5, 85% at first. Each device keeps its own |
 | **Ask AI** | The word field for each kind of note in the library. Tapping a field opens its choices. The first field is used by default. Shared by the user's devices |
 | **Sound** | What happens to [sound from other apps](#sound) during study: one of four choices, "Lower music, pause talk" at first. The text below explains the current choice. Shared by the user's devices |
 | **Reminder** | On or off, and the time. Off at first. Turning it on asks for permission to send notifications. It is skipped on a day when this device has nothing left to study, as far as the app knew when it was last open |
@@ -583,6 +585,8 @@ The owner's 20 decks set no colours at all and a fixed text size of 20 pixels. T
 | Manage Decks as the name in the menu too | "Decks" in the menu | None found | Owner |
 | Deck names in full, on up to two lines | One line, shortened | Fewer decks fit on the screen at once | Owner |
 | A separate screen for each group of settings | One long Settings screen | One more tap to change something | Owner |
+| A daily limit per deck, or for all decks together | One limit for all decks, as before 2026-12-27 | With many decks, far more new cards a day unless the limit is changed | Owner |
+| No sample text for the text size of answers | A sample sentence, and the line "100% is the deck's own size", as before 2026-12-27 | The effect shows only on a card | Owner |
 | Delete several decks at once | One at a time | None found | Owner |
 | Four grade buttons, no swipes | Two buttons, or swiping to grade | None for one hand; the buttons are within reach | Owner |
 | Grade buttons without blue | Blue like Show Answer, as before 2026-12-27 | None found | Owner |

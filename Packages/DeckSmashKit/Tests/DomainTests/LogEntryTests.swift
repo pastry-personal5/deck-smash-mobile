@@ -18,6 +18,8 @@ import Testing
         .removePackage(hash: hash, replacedBy: [String(repeating: "c", count: 64), hash]),
         .setting(.newCardsPerDay(0)),
         .setting(.newCardsPerDay(nil)),
+        .setting(.newCardsLimit(.perDeck)),
+        .setting(.newCardsLimit(nil)),
         .setting(.otherSound(.lower)),
         .setting(.wordField(noteType: -5, "Headword")),
         .setting(.wordField(noteType: 7, nil)),
@@ -49,6 +51,12 @@ import Testing
             event(#""kind":"setting","key":"newCardsPerDay","value":20"#)
                 == .setting(.newCardsPerDay(20)))
         #expect(
+            event(#""kind":"setting","key":"newCardsLimit","value":"all""#)
+                == .setting(.newCardsLimit(.allDecks)))
+        #expect(
+            event(#""kind":"setting","key":"newCardsLimit","value":"deck""#)
+                == .setting(.newCardsLimit(.perDeck)))
+        #expect(
             event(#""kind":"setting","key":"otherSound","value":null"#)
                 == .setting(.otherSound(nil)))
     }
@@ -78,6 +86,7 @@ import Testing
         line(#""kind":"setting","key":"theme","value":"dark""#),
         line(#""kind":"setting","key":"newCardsPerDay","value":-1"#),
         line(#""kind":"setting","key":"newCardsPerDay","value":"many""#),
+        line(#""kind":"setting","key":"newCardsLimit","value":"week""#),
         line(#""kind":"setting","key":"otherSound","value":"louder""#),
         line(#""kind":"remove","package":"\#(hash)","replacedBy":["new.apkg"]"#),
         // The hash becomes a file name.

@@ -97,7 +97,7 @@ The user picks one deck at a time. Its cards come in this order:
 
 1. Learning cards that are due now.
 2. Review cards due today or earlier, most overdue first.
-3. New cards, until the daily limit is reached. The limit counts across all decks and includes new cards from the other device, once synced. Two devices used offline on the same day can each reach it.
+3. New cards, until the daily limit is reached. The user chooses whether it counts for each deck or for all decks together. It includes new cards from the other device, once synced. Two devices used offline on the same day can each reach it.
 4. If nothing else is left, learning cards due within the next 20 minutes, as Anki does. Otherwise study would end with cards still waiting.
 
 New cards come in deck order.
@@ -106,7 +106,7 @@ In steps 2 and 3, skip a card if a **sibling** in any deck was already studied t
 
 **Today includes grades dated tomorrow,** for the limit and for siblings. That happens after a flight west. [Details](phase-1/milestone-10-scheduling-architecture.md#the-queue)
 
-**Counts use the same rules**, so the [three numbers](ux-design.md#the-numbers) always match the cards that follow. The totals for all decks count a pair of siblings once and the daily limit once, so they can be lower than the sum of the decks. Tomorrow's counts include cards skipped today because of a sibling.
+**Counts use the same rules**, so the [three numbers](ux-design.md#the-numbers) always match the cards that follow. The totals for all decks count a pair of siblings once, and a daily limit for all decks once, so they can be lower than the sum of the decks. Tomorrow's counts include cards skipped today because of a sibling.
 
 ## Application
 
@@ -117,7 +117,7 @@ In steps 2 and 3, skip a card if a **sibling** in any deck was already studied t
 | `StudySession` | For one deck: gives the next card, the three numbers, tomorrow's counts and the next due date. Says when the deck is done, or was renamed or deleted on another device. Records a grade, which is final |
 | `FindProblems` | Looks through all decks for missing media, clips that cannot be played and unsupported features. [Details](phase-1/milestone-11-studying-architecture.md#problems) |
 | `SyncWithFolder` | Exchanges entries and packages with the iCloud Drive folder |
-| `ChangeSetting` | Records a new daily limit, choice for other apps' sound or word field. The reminder time is not one of these: each device keeps its own |
+| `ChangeSetting` | Records a new daily limit, what it counts, a choice for other apps' sound or word field. The reminder time is not one of these: each device keeps its own |
 | `BrowseLibrary` | Lists decks with their three numbers, the totals for all decks, the details of a deck, the files that are not ready, and the note types used by cards. Sorts decks by the numbers in the name, then by the name, because sorting as text would put `unit-31` before `unit11` |
 
 All changes go through one shared type, `Journal`. In a single database transaction it saves the entries, updates the tables they affect, and recalculates the affected cards. Grading, import and sync therefore cannot disagree about what an entry means. It is an actor, and no change contains an `await`, so changes run one at a time.

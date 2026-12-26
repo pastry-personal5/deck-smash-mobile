@@ -211,6 +211,7 @@ private struct Fields: Codable {
             value =
                 switch setting {
                 case .newCardsPerDay(let count): count.map(Value.number) ?? .nothing
+                case .newCardsLimit(let limit): limit.map { .text($0.rawValue) } ?? .nothing
                 case .otherSound(let sound): sound.map { .text($0.rawValue) } ?? .nothing
                 case .wordField(_, let field): field.map(Value.text) ?? .nothing
                 }
@@ -255,6 +256,9 @@ private struct Fields: Codable {
         case ("newCardsPerDay", nil): return .newCardsPerDay(nil)
         case ("newCardsPerDay", .number(let count)) where count >= 0:
             return .newCardsPerDay(count)
+        case ("newCardsLimit", nil): return .newCardsLimit(nil)
+        case ("newCardsLimit", .text(let name)):
+            return NewCardsLimit(rawValue: name).map { .newCardsLimit($0) }
         case ("otherSound", nil): return .otherSound(nil)
         case ("otherSound", .text(let name)):
             return OtherSound(rawValue: name).map { .otherSound($0) }

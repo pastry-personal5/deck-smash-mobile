@@ -8,10 +8,10 @@ import Testing
     private var today: StudyDay { StudyDay(now) }
 
     private func card(
-        _ name: String, _ state: Schedule.State? = nil, sibling: String? = nil
+        _ name: String, _ state: Schedule.State? = nil, sibling: String? = nil, deck: String = "A"
     ) -> DeckCard {
         DeckCard(
-            id: CardID(deck: "A", guid: name, number: 0), package: "p", noteID: 0,
+            id: CardID(deck: deck, guid: name, number: 0), package: "p", noteID: 0,
             sibling: sibling ?? name,
             schedule: state.map {
                 Schedule(
@@ -28,10 +28,13 @@ import Testing
     }
 
     private func queue(
-        _ cards: [DeckCard], newPerDay: Int = 20, started: Int = 0, siblings: Set<String> = []
+        _ cards: [DeckCard], newPerDay: Int = 20, limit: NewCardsLimit = .perDeck,
+        started: [String: Int] = [:], siblings: Set<String> = []
     ) -> StudyQueue {
         StudyQueue(
-            cards, at: now, newPerDay: newPerDay,
+            cards, at: now,
+            settings: Settings().applying(.newCardsPerDay(newPerDay))
+                .applying(.newCardsLimit(limit)),
             studied: StudiedToday(started: started, siblings: siblings))
     }
 
@@ -63,12 +66,29 @@ import Testing
     @Test func dailyLimit() {
         let cards = (1...30).map { card("\($0)") }
         #expect(queue(cards).numbers.new == 20)
-        #expect(queue(cards, started: 15).numbers.new == 5)
-        #expect(queue(cards, started: 20).next == nil)
+        #expect(queue(cards, started: ["A": 15]).numbers.new == 5)
+        #expect(queue(cards, started: ["A": 20]).next == nil)
         // Lowered after studying.
-        #expect(queue(cards, newPerDay: 5, started: 20).numbers.new == 0)
+        #expect(queue(cards, newPerDay: 5, started: ["A": 20]).numbers.new == 0)
         #expect(queue(cards, newPerDay: 0).next == nil)
-        #expect(queue([due("a", in: 0)], newPerDay: 0, started: 9).numbers.due == 1)
+        #expect(queue([due("a", in: 0)], newPerDay: 0, started: ["A": 9]).numbers.due == 1)
+    }
+
+    @Test func whatTheLimitCounts() {
+        let one = (1...30).map { card("\($0)") }
+        let both = one + (31...60).map { card("\($0)", deck: "B") }
+        // A used-up deck beside a fresh one.
+        let started = ["A": 20, "gone": 5]
+        #expect(queue(both, started: started).numbers.new == 20)
+        #expect(queue(both, started: started).next?.id.deck == "B")
+        #expect(queue(both, limit: .allDecks, started: started).next == nil)
+        #expect(queue(both, started: ["A": 5]).numbers.new == 35)
+        #expect(queue(both, limit: .allDecks, started: ["A": 5]).numbers.new == 15)
+        #expect(queue(one, limit: .allDecks, started: ["B": 5]).numbers.new == 15)
+        #expect(queue(both, newPerDay: 0).next == nil)
+        // A pair counts for the deck that comes first.
+        let pair = [card("a", sibling: "x"), card("b", sibling: "x", deck: "B")]
+        #expect(queue(pair + [card("c", deck: "B")], newPerDay: 1).numbers.new == 2)
     }
 
     @Test func siblings() {
@@ -103,7 +123,7 @@ import Testing
     func numbersMatchTheCards(seed: UInt64) {
         var random = SeededRandom(state: seed)
         var time = now.time
-        var studied = StudiedToday(started: 0, siblings: [])
+        var studied = StudiedToday(started: [:], siblings: [])
         var cards = (0..<40).map { index in
             let sibling = "\(Int.random(in: 0..<30, using: &random))"
             return switch Int.random(in: 0..<4, using: &random) {
@@ -113,10 +133,11 @@ import Testing
             }
         }
         let onlyEasy = seed.isMultiple(of: 2)
+        let settings = Settings().applying(.newCardsPerDay(8))
         var steps = 0
         while steps < 1_000 {
             let moment = Moment(time: time, offset: now.offset)
-            let queue = StudyQueue(cards, at: moment, newPerDay: 8, studied: studied)
+            let queue = StudyQueue(cards, at: moment, settings: settings, studied: studied)
             let numbers = queue.numbers
             let sum = numbers.new + numbers.learning + numbers.due
             guard let next = queue.next else {
@@ -133,12 +154,13 @@ import Testing
             let isEasy = onlyEasy || Bool.random(using: &random)
             let state: Schedule.State =
                 isEasy ? .review(due: today.advanced(by: 1)) : .learning(until: time + 10 * minute)
-            if next.schedule == nil { studied.started += 1 }
+            if next.schedule == nil { studied.started["A", default: 0] += 1 }
             studied.siblings.insert(next.sibling)
             cards[cards.firstIndex(of: next)!].schedule = Schedule(
                 state: state, started: next.schedule?.started ?? today, studied: today)
             let after = StudyQueue(
-                cards, at: Moment(time: time, offset: now.offset), newPerDay: 8, studied: studied
+                cards, at: Moment(time: time, offset: now.offset), settings: settings,
+                studied: studied
             ).numbers
             #expect(after.new + after.learning + after.due == (isEasy ? sum - 1 : sum))
             steps += 1

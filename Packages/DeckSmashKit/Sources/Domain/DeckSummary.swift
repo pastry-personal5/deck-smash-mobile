@@ -21,25 +21,26 @@ public struct DeckSummary: Equatable, Sendable {
 
     /// `cards` are all cards of the deck, in deck order.
     public init(
-        _ cards: [DeckCard], at now: Moment, newPerDay: Int, studiedToday: StudiedToday,
+        _ cards: [DeckCard], at now: Moment, settings: Settings, studiedToday: StudiedToday,
         studiedTomorrow: StudiedToday
     ) {
         numbers =
-            StudyQueue(cards, at: now, newPerDay: newPerDay, studied: studiedToday).numbers
+            StudyQueue(cards, at: now, settings: settings, studied: studiedToday).numbers
         let days = StudyDay.counted(at: now)
         studied = cards.count { $0.schedule.map { days.contains($0.studied) } ?? false }
 
-        if !cards.contains(where: { $0.schedule == nil }) {
-            newCards = .available
-        } else if newPerDay == 0 {
-            newCards = .off
+        let newPerDay = settings.newCardsPerDay
+        if let new = cards.first(where: { $0.schedule == nil }) {
+            let started = studiedToday.started(for: new.id.deck, settings.newCardsLimit)
+            newCards =
+                newPerDay == 0 ? .off : started < newPerDay ? .available : .usedUp(newPerDay)
         } else {
-            newCards = studiedToday.started < newPerDay ? .available : .usedUp(newPerDay)
+            newCards = .available
         }
 
         // The same rules as today, one day later.
         let tomorrow = StudyQueue(
-            cards, at: now.nextDay, newPerDay: newPerDay, studied: studiedTomorrow
+            cards, at: now.nextDay, settings: settings, studied: studiedTomorrow
         ).numbers
         let due = tomorrow.due + tomorrow.learning
         if due + tomorrow.new > 0 {

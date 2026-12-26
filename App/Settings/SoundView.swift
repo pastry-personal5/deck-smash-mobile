@@ -32,19 +32,9 @@ struct SoundView: View {
         List {
             Section {
                 ForEach(options, id: \.self) { option in
-                    Button {
+                    ChoiceRow(title: option.title, isChosen: model.choice == option) {
                         Task { await model.choose(option) }
-                    } label: {
-                        HStack {
-                            Text(option.title).foregroundStyle(Color.primary)
-                            Spacer()
-                            if model.choice == option {
-                                Image(systemName: "checkmark").accessibilityHidden(true)
-                            }
-                        }
-                        .contentShape(Rectangle())
                     }
-                    .accessibilityAddTraits(model.choice == option ? .isSelected : [])
                     .disabled(model.isSaving)
                 }
             } header: {
@@ -61,5 +51,24 @@ struct SoundView: View {
         }
         .navigationTitle("Sound")
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// One of several choices in a list, with a checkmark if it is the current one.
+struct ChoiceRow: View {
+    let title: String
+    let isChosen: Bool
+    let choose: () -> Void
+
+    var body: some View {
+        Button(action: choose) {
+            HStack {
+                Text(title).foregroundStyle(Color.primary)
+                Spacer()
+                if isChosen { Image(systemName: "checkmark").accessibilityHidden(true) }
+            }
+            .contentShape(Rectangle())
+        }
+        .accessibilityAddTraits(isChosen ? .isSelected : [])
     }
 }

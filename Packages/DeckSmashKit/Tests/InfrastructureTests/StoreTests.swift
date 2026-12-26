@@ -138,15 +138,17 @@ import Testing
     @Test func schedulesAreReplacedAndCountedByDay() throws {
         let store = try newStore()
         let day = StudyDay(number: 9)
-        func save(_ guid: String, _ state: Schedule.State, started: Int, studied: Int) throws {
+        func save(
+            _ guid: String, _ state: Schedule.State, started: Int, studied: Int, deck: String = "A"
+        ) throws {
             let schedule = Schedule(
                 state: state, started: StudyDay(number: started),
                 studied: StudyDay(number: studied))
             try store.write {
-                try $0.save(schedule, of: CardID(deck: "A", guid: guid, number: 0))
+                try $0.save(schedule, of: CardID(deck: deck, guid: guid, number: 0))
             }
         }
-        func started() throws -> Int {
+        func started() throws -> [String: Int] {
             try store.read { try $0.studied(on: day...day.advanced(by: 1)).started }
         }
         try save("a", .learning(until: 5), started: 9, studied: 9)
@@ -154,9 +156,10 @@ import Testing
         try save("tomorrow", .learning(until: 5), started: 10, studied: 10)
         try save("before", .learning(until: 5), started: 8, studied: 9)
         try save("wrong clock", .learning(until: 5), started: 11, studied: 11)
-        #expect(try started() == 2)
+        try save("a", .learning(until: 5), started: 9, studied: 9, deck: "B")
+        #expect(try started() == ["A": 2, "B": 1])
         try store.write { try $0.deleteReviews() }
-        #expect(try started() == 0)
+        #expect(try started().isEmpty)
     }
 
     @Test func fullDiskIsNotDamage() throws {

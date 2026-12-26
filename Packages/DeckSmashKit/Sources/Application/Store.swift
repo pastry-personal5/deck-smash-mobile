@@ -81,7 +81,7 @@ public protocol StoreTables {
     func reviews(of card: CardID) throws -> [Review]
     /// Every card with a grade, also those of deleted decks.
     func gradedCards() throws -> Set<CardID>
-    /// Counts cards of deleted decks as started. Their siblings are not known any more.
+    /// Counts cards of deleted decks as started too. Their siblings are not known any more.
     func studied(on days: ClosedRange<StudyDay>) throws -> StudiedToday
 }
 

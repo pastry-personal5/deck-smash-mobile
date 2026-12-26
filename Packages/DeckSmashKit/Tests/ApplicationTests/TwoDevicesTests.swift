@@ -131,6 +131,9 @@ import Testing
         if Bool.random(using: &order) {
             return .newCardsPerDay(Int.random(in: 1...30, using: &order))
         }
+        if Bool.random(using: &order) {
+            return .newCardsLimit(NewCardsLimit.allCases.randomElement(using: &order))
+        }
         let field = ["W", "Other", nil].randomElement(using: &order)!
         return .wordField(noteType: 1, field)
     }

@@ -128,6 +128,9 @@ import Testing
 
     @Test func todayIsLessThanTheSum() async throws {
         await model.loadToday()
+        #expect(model.today?.new == 30)
+        await model.newCards.choose(.allDecks)
+        await model.loadToday()
         #expect(model.decks.map(\.numbers.new).reduce(0, +) == 30)
         #expect(model.today?.new == 20)
     }
@@ -136,6 +139,7 @@ import Testing
 
     @Test func oneEditIsSavedOnce() async throws {
         let cards = model.newCards
+        await cards.choose(.allDecks)
         var saved = 0
         cards.onSaved = { saved += 1 }
         await cards.load()
@@ -183,6 +187,35 @@ import Testing
         await cards.save()
         try sample.lock(false)
         #expect(model.unsaved == .setting && cards.limit == 20 && cards.text == "20")
+    }
+
+    @Test func theLimitCountsPerDeckOrForAll() async throws {
+        let cards = model.newCards
+        var saved = 0
+        cards.onSaved = { saved += 1 }
+        await cards.load()
+        #expect(cards.counting == .perDeck)
+        await cards.choose(.perDeck)
+        #expect(saved == 0)
+        // A choice neither saves nor replaces what the user is typing.
+        cards.type("5")
+        await cards.choose(.allDecks)
+        #expect(saved == 1 && cards.text == "5" && cards.limit == 20)
+        await cards.save()
+        let settings = try await sample.services.changeSetting.settings()
+        #expect(settings.newCardsLimit == .allDecks && settings.newCardsPerDay == 5)
+        await cards.load()
+        #expect(cards.counting == .allDecks && cards.limit == 5)
+        let sample = sample
+        let reopened = AppModel(open: { try await sample.reopen() }, startFresh: {})
+        await reopened.start()
+        await reopened.newCards.load()
+        #expect(reopened.newCards.counting == .allDecks && reopened.newCards.limit == 5)
+
+        try sample.lock(true)
+        await cards.choose(.perDeck)
+        try sample.lock(false)
+        #expect(model.unsaved == .setting && cards.counting == .allDecks && !cards.isChoosing)
     }
 
     // MARK: Words
