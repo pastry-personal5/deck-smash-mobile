@@ -18,6 +18,30 @@ public struct PackageContents: Equatable, Sendable {
         self.cards = cards
         self.hasProgress = hasProgress
     }
+
+    /// Every note, once for each deck that has a card of it.
+    public var deckNotes: Set<DeckNote> {
+        let notes = Dictionary(uniqueKeysWithValues: notes.map { ($0.id, $0) })
+        return Set(
+            cards.compactMap { card in
+                notes[card.noteID].map {
+                    DeckNote(deck: card.deck, guid: $0.guid, modified: $0.modified)
+                }
+            })
+    }
+}
+
+/// A note in one deck, by the name that the deck has in its file.
+public struct DeckNote: Hashable, Sendable {
+    public let deck: String
+    public let guid: String
+    public let modified: Int64
+
+    public init(deck: String, guid: String, modified: Int64) {
+        self.deck = deck
+        self.guid = guid
+        self.modified = modified
+    }
 }
 
 public struct Deck: Equatable, Sendable {

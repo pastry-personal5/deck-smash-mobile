@@ -132,6 +132,17 @@ struct DatabaseTables: StoreTables {
         try String.fetchSet(database, sql: "SELECT package FROM package_saved")
     }
 
+    func notes(in package: String) throws -> [DeckNote] {
+        try Row.fetchAll(
+            database,
+            sql: """
+                SELECT DISTINCT deck_name, guid, modified FROM package_card
+                JOIN note ON note.package = package_card.package AND id = note
+                WHERE package_card.package = ?
+                """, arguments: [package]
+        ).map { DeckNote(deck: $0["deck_name"], guid: $0["guid"], modified: $0["modified"]) }
+    }
+
     func save(_ review: Review) throws {
         try run(
             "INSERT INTO review VALUES (?, ?, ?, ?, ?, ?, ?)",

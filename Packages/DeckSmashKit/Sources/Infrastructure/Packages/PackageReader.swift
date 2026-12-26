@@ -24,7 +24,21 @@ public actor PackageReader {
         _ file: URL, limits: PackageLimits = PackageLimits(),
         temporaryFolder: URL = FileManager.default.temporaryDirectory
     ) async throws -> PackageReader {
-        try read(file, limits: limits, temporaryFolder: temporaryFolder)
+        // Coordinated, so that iOS first downloads a file that is only in iCloud.
+        nonisolated(unsafe) let coordinator = NSFileCoordinator()
+        return try await withTaskCancellationHandler {
+            var failure: NSError?
+            var result: Result<PackageReader, any Error>?
+            coordinator.coordinate(readingItemAt: file, error: &failure) { file in
+                result = Result {
+                    try read(file, limits: limits, temporaryFolder: temporaryFolder)
+                }
+            }
+            guard let result else { throw failure ?? CocoaError(.fileReadUnknown) }
+            return try result.get()
+        } onCancel: {
+            coordinator.cancel()  // Allowed from any thread.
+        }
     }
 
     /// The same, but it blocks the caller until the file is read.

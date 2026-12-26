@@ -36,6 +36,8 @@ public protocol StoreTables {
     func reset() throws
     func save(_ contents: PackageContents, of package: String) throws
     func packagesWithCards() throws -> Set<String>
+    /// Every note of a package, once for each deck that has a card of it.
+    func notes(in package: String) throws -> [DeckNote]
     func save(_ review: Review) throws
     func deleteReviews() throws
     /// Makes the decks and cards from the saved contents of these packages, and deletes the

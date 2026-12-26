@@ -25,7 +25,7 @@ public actor Journal {
     ) throws {
         let state = try store.read { LogState(try $0.changes()) }
         var latest = state.latest ?? 0
-        let lines = try joiningRenames(of: events).map { event in
+        var lines = try joiningRenames(of: events).map { event in
             var time = moment.time
             if case .review(let card, _) = event {
                 if let corrected = state.correctedTime(forReviewOf: card.deck, at: time) {
@@ -45,7 +45,54 @@ public actor Journal {
             let moment = Moment(time: time, offset: moment.offset)
             return try LogLine(LogEntry(moment: moment, event: event))
         }
+        for removal in try removals(ofFilesReplacedBy: files, in: lines.compactMap(\.entry)) {
+            latest += 1
+            let moment = Moment(time: latest, offset: moment.offset)
+            lines.append(try LogLine(LogEntry(moment: moment, event: removal)))
+        }
         try update(adding: lines, files: files)
+    }
+
+    /// An older package is replaced if new files hold every note of it, equally new or newer.
+    private func removals(
+        ofFilesReplacedBy files: [DeckFile], in entries: [LogEntry]
+    ) throws -> [LogEntry.Event] {
+        let imported = Set(
+            entries.compactMap { entry in
+                if case .importPackage(let hash, _, _) = entry.event { hash } else { nil }
+            })
+        guard !imported.isEmpty else { return [] }
+        return try store.read { tables in
+            let state = LogState(try tables.changes() + entries)
+            let contents = Dictionary(files.map { ($0.hash, $0.contents) }) { first, _ in first }
+
+            struct Key: Hashable { let deck, guid: String }
+            var newest: [Key: (modified: Int64, hash: String)] = [:]
+            for package in state.inUse where imported.contains(package.hash) {
+                for note in contents[package.hash]?.deckNotes ?? [] {
+                    let deck = state.name(of: note.deck, at: package.stamp)
+                    let key = Key(deck: deck, guid: note.guid)
+                    // At the same age, the later import wins.
+                    if let other = newest[key], other.modified > note.modified { continue }
+                    newest[key] = (note.modified, package.hash)
+                }
+            }
+
+            return try state.inUse.filter { !imported.contains($0.hash) }.compactMap { package in
+                let notes = try tables.notes(in: package.hash)
+                var winners: Set<String> = []
+                for note in notes {
+                    let deck = state.name(of: note.deck, at: package.stamp)
+                    guard let new = newest[Key(deck: deck, guid: note.guid)],
+                        new.modified >= note.modified
+                    else { return nil }
+                    winners.insert(new.hash)
+                }
+                // Without cards here, nobody knows what it holds.
+                guard !winners.isEmpty else { return nil }
+                return .removePackage(hash: package.hash, replacedBy: winners.sorted())
+            }
+        }
     }
 
     /// Renames of files imported together apply at once, so the first import holds all of them.
