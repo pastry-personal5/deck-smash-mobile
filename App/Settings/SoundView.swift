@@ -36,7 +36,7 @@ struct SoundView: View {
                         Task { await model.choose(option) }
                     } label: {
                         HStack {
-                            Text(option.title).foregroundStyle(.primary)
+                            Text(option.title).foregroundStyle(Color.primary)
                             Spacer()
                             if model.choice == option {
                                 Image(systemName: "checkmark").accessibilityHidden(true)

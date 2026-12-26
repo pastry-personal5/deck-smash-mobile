@@ -25,14 +25,17 @@ final class SoundModel {
         revision += 1
         let started = revision
         isSaving = true
+        // Before waiting, because a sync can hold up the save and the user can go back to the card.
+        let old = choice
+        choice = value
         do {
             try await setting.change(.otherSound(value), at: .now)
             guard started == revision else { return }
-            choice = value
             isSaving = false
             onSaved()
         } catch {
             guard started == revision else { return }
+            choice = old
             isSaving = false
             onNotSaved()
         }

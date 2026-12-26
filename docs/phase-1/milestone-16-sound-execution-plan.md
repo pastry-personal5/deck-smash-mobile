@@ -1,6 +1,6 @@
 # P1-M16 execution plan: Sound
 
-Status: Active
+Status: Done
 
 How to check the setting, the audio session and the screen. See the [overview](milestone-16-sound-overview.md#completion-checklist) for the checklist and the [architecture](milestone-16-sound-architecture.md) for the parts.
 
@@ -19,6 +19,8 @@ How to check the setting, the audio session and the screen. See the [overview](m
 
 ## Verification progress
 
-`make check` passed with 257 package tests and 100 app tests. The two-library test sends a choice and then resets it from the other library. The screen lifecycle test reloads the setting directly while a card is open. The save test reopens the library with fresh services and exercises a locked database and retry. A second app model sends a change through a shared sync folder while a card is open. The test checks that the card keeps its original choice and uses a local edit on return from Settings.
+`make check` passed with 257 package tests and 101 app tests. The two-library test sends a choice and then resets it from the other library. The screen lifecycle test reloads the setting directly while a card is open. The save test reopens the library with fresh services and exercises a locked database and retry. Another test checks that the choice is already in use while the save is still running. A second app model sends a change through a shared sync folder while a card is open. The test checks that the card keeps its original choice and uses a local edit on return from Settings.
 
-The simulator layout review in the [checklist](milestone-16-sound-overview.md#completion-checklist) remains open.
+The simulator review ran on 2026-12-27 on an iPhone 17e and an iPad mini with iOS 27.0. On both, each of the four choices showed one checkmark, the matching explanation, the Background Sounds note and the right Settings row. Settings and Sound were reviewed in light and dark mode, at the normal and the largest text size, with "Lower music, pause talk" chosen. Text wrapped and nothing was cut off. On the iPhone at the largest size, the explanations are reached by scrolling.
+
+The review found that all four choices were blue, like links. They now use the normal text color, and only the checkmark is blue. Returning to an open card was checked by the automated tests only.
