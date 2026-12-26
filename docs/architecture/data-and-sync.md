@@ -112,6 +112,10 @@ A `remove` entry takes one package out of use. It is written in two cases:
 
 **A deck deleted by hand disappears at once.** Its entries have no `replacedBy`.
 
+**A deck that waits for its replacement** is deleted together with the replacement, or it would come back when the new file arrives. This includes other decks in that file. Deleting the waiting file itself also deletes the decks that wait for it. [How they are found](../phase-1/milestone-14-managing-decks-architecture.md#which-decks-go-together)
+
+**Known limit:** a waiting file that replaces nothing can hold a deleted deck too. Nobody knows until it arrives, and the deck then comes back.
+
 ## Local database
 
 | Table | Main columns | Rebuildable |

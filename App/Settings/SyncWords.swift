@@ -22,20 +22,44 @@ extension Words {
             : date.formatted(.dateTime.day().month(.abbreviated))
     }
 
+    /// The last line on Today. Only the first that applies.
+    static func syncLine(
+        _ status: SyncStatus, isWorking: Bool, at now: Date = .now
+    ) -> String {
+        if isWorking { return "Syncing…" }
+        switch status.access {
+        case .stopped: return "Sync has stopped"
+        case .notSetUp: return "Not synced. Choose a sync folder in Settings, under Sync"
+        case .open: break
+        }
+        if let line = openLines(status).first { return line }
+        guard let time = status.lastSync else { return "Not synced yet" }
+        let date = Date(timeIntervalSince1970: Double(time) / 1_000)
+        let word = Calendar.current.isDate(date, inSameDayAs: now) ? "at" : "on"
+        return "Synced \(word) \(lastSync(status, at: now))"
+    }
+
+    /// What the last sync left undone.
+    private static func openLines(_ status: SyncStatus) -> [String] {
+        let files = { (number: Int) in "\(count(number, "file")) from iCloud" }
+        var lines: [String] = []
+        if !status.withoutSpace.isEmpty {
+            lines.append("Not enough space for \(files(status.withoutSpace.count))")
+        }
+        if status.waiting > 0 { lines.append("Waiting for \(files(status.waiting))") }
+        if status.didFail { lines.append(syncFailed) }
+        return lines
+    }
+
     /// Below the buttons of the Sync screen.
     static func syncLines(_ status: SyncStatus, isWorking: Bool) -> [String] {
-        let files = { (number: Int) in "\(count(number, "file")) from iCloud" }
         var lines: [String] = []
         if isWorking {
             lines.append("Syncing…")
         } else if status.access == .stopped {
             lines.append("Sync has stopped")
         } else {
-            if status.withoutSpace > 0 {
-                lines.append("Not enough space for \(files(status.withoutSpace))")
-            }
-            if status.waiting > 0 { lines.append("Waiting for \(files(status.waiting))") }
-            if status.didFail { lines.append(syncFailed) }
+            lines += openLines(status)
         }
         if status.broken > 0 {
             let isOne = status.broken == 1

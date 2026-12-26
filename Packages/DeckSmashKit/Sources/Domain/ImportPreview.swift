@@ -36,7 +36,12 @@ public struct ImportPreview: Sendable {
 
     public enum Answer: Sendable { case sameDeck, differentDeck }
 
-    public enum Effect: Int, Sendable { case new, update, restore, nothing }
+    public enum Effect: Int, Sendable {
+        case new
+        /// Deleted earlier. Its grades are still there.
+        case returning
+        case update, restore, nothing
+    }
 
     public struct Row: Hashable, Sendable {
         public let deck: String
@@ -66,12 +71,16 @@ public struct ImportPreview: Sendable {
     public var answers: [Question: Answer]
     private let fileDecks: [Status: [String: FileDeck]]
     private let existing: Set<String>
+    /// Decks of the files that are not here, but have grades.
+    private let returning: Set<String>
     /// The best match of each deck, as if every answer were Same Deck.
     private let matches: [Match]
 
-    /// `existing` holds the notes of each deck, by `guid`.
+    /// `existing` holds the notes of each deck, by `guid`. `graded` are all cards with a grade,
+    /// also those of deleted decks.
     public init(
-        _ files: [File], existing: [String: Set<String>], answers: [Question: Answer] = [:]
+        _ files: [File], existing: [String: Set<String>], graded: Set<CardID> = [],
+        answers: [Question: Answer] = [:]
     ) {
         self.answers = answers
         self.existing = Set(existing.keys)
@@ -98,6 +107,10 @@ public struct ImportPreview: Sendable {
             }
         }
         self.fileDecks = fileDecks
+        returning = Set(
+            (fileDecks[.new] ?? [:]).filter { name, deck in
+                existing[name] == nil && !deck.cards.isDisjoint(with: graded)
+            }.keys)
         matches = Self.matches(for: fileDecks[.new] ?? [:], existing: existing)
     }
 
@@ -163,6 +176,9 @@ public struct ImportPreview: Sendable {
         )
     }
 
+    /// Whether the new deck was deleted earlier and gets its grades back.
+    public func isReturning(_ question: Question) -> Bool { returning.contains(question.new) }
+
     /// The decks without a question, sorted by name.
     public var rows: [Row] {
         let asked = Set(possible.map(\.question.new))
@@ -171,7 +187,9 @@ public struct ImportPreview: Sendable {
             for (name, deck) in decks where status != .new || !asked.contains(name) {
                 let effect: Effect =
                     switch status {
-                    case .new: existing.contains(name) ? .update : .new
+                    case .new:
+                        existing.contains(name)
+                            ? .update : returning.contains(name) ? .returning : .new
                     case .missing: .restore
                     case .imported: .nothing
                     }

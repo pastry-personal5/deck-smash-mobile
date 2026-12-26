@@ -70,11 +70,15 @@ public protocol StoreTables {
     func packages() throws -> [PackageStatus]
     /// Sorted by name.
     func decks() throws -> [Deck]
+    /// The present names of the decks in each package, by its hash.
+    func deckNames() throws -> [String: Set<String>]
     /// In deck order.
     func cards(in deck: String) throws -> [DeckCard]
     func note(of card: DeckCard) throws -> (note: Note, type: NoteType)?
     /// In time order.
     func reviews(of card: CardID) throws -> [Review]
+    /// Every card with a grade, also those of deleted decks.
+    func gradedCards() throws -> Set<CardID>
     /// Counts cards of deleted decks as started. Their siblings are not known any more.
     func studied(on days: ClosedRange<StudyDay>) throws -> StudiedToday
 }

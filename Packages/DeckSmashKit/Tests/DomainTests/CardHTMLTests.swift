@@ -81,4 +81,13 @@ import Testing
         #expect(buttons.features == [.longText])
         #expect(buttons.html.utf8.count < 5_100_000)
     }
+
+    @Test(arguments: [(70, 1.0, 70), (100, 1.0, 100), (70, 2.0, 140)])
+    func chosenAnswerSize(_ size: Int, _ scale: Double, _ percent: Int) {
+        let look = CardLook(textScale: scale, answerSize: size)
+        let card = card("a", "b")
+        #expect(card.render(.answer, look: look).html.contains("adjust: \(percent)% !important"))
+        let question = card.render(.question, look: look)
+        #expect(question.html.contains("adjust: \(Int(scale * 100))% !important"))
+    }
 }

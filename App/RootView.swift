@@ -2,8 +2,13 @@ import SwiftUI
 
 struct RootView: View {
     let model: AppModel
+    @AppStorage(Appearance.key) private var appearance = Appearance.auto
 
     var body: some View {
+        content.preferredColorScheme(appearance.colorScheme)
+    }
+
+    @ViewBuilder private var content: some View {
         switch model.state {
         case .starting:
             ProgressView()
@@ -106,7 +111,7 @@ struct MainView: View {
         // Also after the done screen and an import, where the list can be hidden with nothing open.
         .onChange(
             of: [
-                model.ready != nil || model.hasOpenCard, model.openDeck != nil,
+                model.ready?.isDeckDeleted == false || model.hasOpenCard, model.openDeck != nil,
                 model.imports.isOpen,
             ]
         ) {
@@ -122,6 +127,7 @@ struct MainView: View {
                 "Deck Smash could not save to \(Words.thisDevice). Free some space, then grade "
                     + "the card again.")
         }
+        .modifier(ManageAlerts(model: model))
         .fullScreenCover(isPresented: .constant(model.imports.isOpen)) {
             ImportPreviewView(model: model.imports)
         }
@@ -130,8 +136,11 @@ struct MainView: View {
     private func endSwipe(_ value: DragGesture.Value) {
         let wasListHidden = swipe?.isListHidden ?? isListHidden
         swipe = nil
-        // On Ready in a narrow window and on a screen of Settings, this swipe goes back.
-        let hasBack = isSettingOpen || (!isWide && model.screen == .home && model.ready != nil)
+        // On Ready in a narrow window, on a screen of Settings and on Deck Details, this swipe goes
+        // back. Beside Cancel, it does nothing.
+        let isManaging = model.manage.openDeck != nil || model.manage.selection != nil
+        let hasBack =
+            isSettingOpen || isManaging || (!isWide && model.screen == .home && model.ready != nil)
         guard !hasBack, value.startLocation.x < 30, value.translation.width > 0, value.isSwipe
         else { return }
         // iOS may have shown the list during this swipe.
@@ -175,7 +184,7 @@ struct MainView: View {
         if model.screen == .study, let study = model.study {
             StudyView(model: study, goHome: nil)
         } else if let ready = model.ready {
-            readyView(ready)
+            readyView(ready, goHome: nil)
         } else {
             // Empty while the first decks are still coming.
             Text(
@@ -195,21 +204,39 @@ struct MainView: View {
                 case .home:
                     home(openDeck: nil)
                         .navigationDestination(isPresented: isReadyOpen) {
-                            if let ready = model.ready { readyView(ready) }
+                            if let ready = model.ready {
+                                readyView(ready) { model.ready = nil }
+                            }
                         }
+                case .today: TodayView(model: model)
+                case .manage:
+                    ManageDecksView(
+                        model: model.manage, status: model.syncing.status,
+                        importDecks: { model.screen = .importing },
+                        importFiles: { model.imports.open($0) })
                 case .importing:
                     ImportView { model.imports.open($0) }
                 case .problems:
                     ProblemsView(problems: model.problems) { await model.checkForProblems() }
                 case .settings:
-                    SettingsView(syncing: model.syncing, isDetailOpen: $isSettingOpen)
+                    SettingsView(
+                        newCards: model.newCards, syncing: model.syncing,
+                        isDetailOpen: $isSettingOpen)
                 case .study:
                     if let study = model.study {
                         StudyView(model: study) { model.screen = .home }
                     }
                 }
             }
-            .toolbar { menuButton }
+            .toolbar {
+                if model.manage.selection != nil {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Cancel") { model.manage.cancelSelecting() }
+                    }
+                } else {
+                    menuButton
+                }
+            }
         }
     }
 
@@ -221,8 +248,8 @@ struct MainView: View {
             }
     }
 
-    private func readyView(_ ready: ReadyModel) -> some View {
-        ReadyView(model: ready) { model.studyNow() }
+    private func readyView(_ ready: ReadyModel, goHome: (() -> Void)?) -> some View {
+        ReadyView(model: ready, goHome: goHome) { model.studyNow() }
             // Another deck beside the list is a new screen, which loads its numbers.
             .id(ObjectIdentifier(ready))
     }
@@ -247,6 +274,45 @@ struct MainView: View {
             }
             .accessibilityLabel(isListHidden ? "Show List" : "Hide List")
         }
+    }
+}
+
+/// The question before deleting, and what could not be saved. Over every screen, because the one
+/// that asked can be closed by then.
+private struct ManageAlerts: ViewModifier {
+    @Bindable var model: AppModel
+
+    func body(content: Content) -> some View {
+        let words = model.manage.question.map {
+            Words.deleteQuestion($0, hasSyncFolder: model.syncing.status.access != .notSetUp)
+        }
+        content
+            .alert(
+                words?.title ?? "",
+                isPresented: Binding(
+                    get: { model.manage.question != nil },
+                    set: { if !$0 { model.manage.question = nil } }),
+                presenting: model.manage.question
+            ) { question in
+                Button("Cancel", role: .cancel) {}
+                Button("Delete", role: .destructive) {
+                    Task { await model.manage.delete(question) }
+                }
+            } message: { _ in
+                Text(words?.text ?? "")
+            }
+            .alert(
+                model.unsaved == .deletion
+                    ? "Nothing was deleted." : "The setting was not changed.",
+                isPresented: Binding(
+                    get: { model.unsaved != nil }, set: { if !$0 { model.unsaved = nil } })
+            ) {
+                Button("OK") {}
+            } message: {
+                Text(
+                    "Deck Smash could not save to \(Words.thisDevice). Free some space, then try "
+                        + "again.")
+            }
     }
 }
 

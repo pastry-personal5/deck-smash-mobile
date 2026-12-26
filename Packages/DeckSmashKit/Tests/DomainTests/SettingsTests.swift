@@ -35,4 +35,10 @@ import Testing
             (1, .wordField(noteType: 1, "Word")), (2, .wordField(noteType: 1, nil)))
         #expect(settings == Settings())
     }
+
+    @Test func applyingChangesACopy() {
+        let settings = Settings().applying(.newCardsPerDay(0))
+        #expect(settings.newCardsPerDay == 0 && Settings().newCardsPerDay == 20)
+        #expect(settings.applying(.newCardsPerDay(nil)) == Settings())
+    }
 }

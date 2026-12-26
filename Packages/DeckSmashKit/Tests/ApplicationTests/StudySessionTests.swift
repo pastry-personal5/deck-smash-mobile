@@ -153,6 +153,61 @@ import Testing
         #expect(await after.media.data("사과 소리.mp3") == Data("clip:apple".utf8))
     }
 
+    // MARK: Renamed or deleted
+
+    private func deck(_ name: String) async throws -> DeckFile {
+        try await library.deckFile([Word(guid: name, deck: name)])
+    }
+
+    private func rename(_ names: [String: String], at time: Int64) async throws {
+        let hash = String(repeating: "f", count: 64)
+        let event = LogEntry.Event.importPackage(hash: hash, file: "f", renamed: names)
+        try await library.openJournal().merge([
+            try LogLine(LogEntry(moment: moment(time), event: event))
+        ])
+    }
+
+    private func delete(_ file: DeckFile) async throws {
+        try await library.openJournal()
+            .record([.removePackage(hash: file.hash)], at: moment(100))
+    }
+
+    @Test func aDeletedDeck() async throws {
+        let file = try await deck("A")
+        try await save([file])
+        let session = try await session("A")
+        #expect(try await session.next(at: moment(5)) != nil)
+        try await delete(file)
+        #expect(try await session.deckState() == .deleted)
+        #expect(try await session.next(at: moment(5)) == nil)
+        // The list was old when this one was tapped.
+        #expect(try await self.session("A").deckState() == .moved)
+    }
+
+    /// The other device made the rename before this session began.
+    @Test func aRenamedDeck() async throws {
+        let file = try await deck("A")
+        try await save([file])
+        let session = try await session("A")
+        _ = try await session.summary(at: moment(5_000))
+        try await rename(["A": "B"], at: 50)
+        #expect(try await session.deckState() == .moved)
+        try await delete(file)
+        #expect(try await session.deckState() == .deleted)
+    }
+
+    @Test func anotherDeckTakesTheName() async throws {
+        try await save([try await deck("11"), try await deck("12")])
+        let session = try await session("12")
+        #expect(try await session.next(at: moment(5))?.id.guid == "12")
+        try await rename(["11": "12", "12": "13"], at: 50)
+        #expect(try library.snapshot().decks.map(\.name) == ["12", "13"])
+        #expect(try await session.next(at: moment(60)) == nil)
+        #expect(try await session.deckState() == .moved)
+        // Opened afterwards, the new 12 is the right one.
+        #expect(try await self.session("12").next(at: moment(60))?.id.guid == "11")
+    }
+
     private var sample: URL {
         URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appending(path: "InfrastructureTests/Decks/latest.apkg")

@@ -33,7 +33,7 @@ Every doc, one line each. Read only the one you need. The rules for writing docs
 | [P1-M13 overview](phase-1/milestone-13-ipad-layout-overview.md) | What the iPad layout must do, what is proposed for it, and the checklist |
 | [P1-M13 architecture](phase-1/milestone-13-ipad-layout-architecture.md) | How one app model serves the wide and the narrow layout |
 | [P1-M13 execution plan](phase-1/milestone-13-ipad-layout-execution-plan.md) | The order of work, and how each step is checked |
-| [P1-M14 overview](phase-1/milestone-14-managing-decks-overview.md) | What managing decks must do, what is proposed for it, and the checklist |
+| [P1-M14 overview](phase-1/milestone-14-managing-decks-overview.md) | What managing decks must do, what was decided for it, and the checklist |
 | [P1-M14 architecture](phase-1/milestone-14-managing-decks-architecture.md) | How decks are deleted, settings changed and all decks counted together |
 | [P1-M14 execution plan](phase-1/milestone-14-managing-decks-execution-plan.md) | The order of work, and how each step is checked |
 | [P1-M15 overview](phase-1/milestone-15-ask-ai-overview.md) | What Ask AI must do, what was decided for it, and the checklist |

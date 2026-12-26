@@ -80,6 +80,8 @@ import Testing
             to: folder.url.appending(path: "packages/\(swapped.hash).apkg"))
         let status = await second.syncNow()
         #expect(status.didFail && status.lastSync == nil)
+        // Also the one that is too broken to compare its hash.
+        #expect(status.damaged == [bad.hash, swapped.hash])
         #expect(try decks(second) == ["A"])
         #expect(try second.library.packages.kept() == [good.hash])
     }
@@ -203,6 +205,6 @@ import Testing
             library: library, packages: FullLibrary(folder: library.packages))
         try await full.sync.choose(folder.url)
         let status = await full.syncNow()
-        #expect(status.withoutSpace == 1 && !status.didFail && status.lastSync == nil)
+        #expect(status.withoutSpace == [file.hash] && !status.didFail && status.lastSync == nil)
     }
 }

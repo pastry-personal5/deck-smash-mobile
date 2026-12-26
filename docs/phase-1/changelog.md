@@ -6,6 +6,9 @@ Changes of plan in [Phase 1](phase-1.md), newest first: milestones reordered or 
 
 ## 2026-12-26
 
+- **P1-M14, asking again before deleting:** the plan asked again if the group had changed in any way. It asks only if the group has grown, because a deck that is already gone needs no new answer.
+- **P1-M14, a deck gone before study starts:** the plan did not cover it. The app goes Home, as for a renamed deck.
+- **P1-M14, typing the daily limit:** not in the plan. The simulator review found that a tap put the cursor before the number, so tapping now selects it.
 - **P1-M13, the open card's page:** the plan hoped to move it between the layouts, or else to load the card again. Moving it directly crashes the app, so the old view [hands it over](milestone-13-ipad-layout-architecture.md#the-page-moves) first. Nothing is loaded again.
 - **P1-M13, wide windows:** they start at 695 points, not where iOS reports a regular width, because the card would get less than 320 points there. The overview had allowed for this.
 - **P1-M13, text size on large iPads:** not in the plan. The review found that cards on a 13-inch iPad [ignored the text size](milestone-13-ipad-layout-architecture.md#text-size-on-large-ipads), and it was fixed here.

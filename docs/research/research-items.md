@@ -44,6 +44,7 @@ Decided 2026-12-25, except where another date is given.
 | AI prompt templates | [Each belongs to one AI app](ai-prompts.md#decision). ChatGPT is the only one for now, a prompt can hold the word and the selected text, and the templates are [files in the project](../../assets/templates/README.md). Decided 2026-12-26 |
 | iPad list and imports, deleting with a waiting file, Appearance per device, expiry warning | In the plans of [P1-M13](../phase-1/milestone-13-ipad-layout-overview.md#decided-by-the-owner), [P1-M14](../phase-1/milestone-14-managing-decks-overview.md#decided-by-the-owner) and [P1-M16](../phase-1/milestone-16-sound-and-reminders-overview.md#decided-by-the-owner). Decided 2026-12-26 |
 | iPad layout: wide windows, readable width, the edge swipe, taps while a grade is saved | [As proposed in the plan of P1-M13](../phase-1/milestone-13-ipad-layout-overview.md#decided-for-this-milestone). Accepted when the owner had the plan carried out on 2026-12-26 |
+| Managing decks: Appearance, saving the daily limit, files not ready, renamed or deleted decks | [As proposed in the plan of P1-M14](../phase-1/milestone-14-managing-decks-overview.md#decided-for-this-milestone). Accepted when the owner had the plan carried out on 2026-12-26 |
 | Users | Only the owner at first |
 | Apple's paid program | No. Reinstall the app from Xcode every 7 days |
 | Sync | [A folder in iCloud Drive](icloud-sync.md) that the user picks |
@@ -82,7 +83,7 @@ Decided 2026-12-25, except where another date is given.
 
 ## Still open
 
-Three topics are postponed until their milestones start: [how Settings lists AI apps](ai-prompts.md#decision), and the details of the settings for [answer text size and for light or dark mode](../ux-design.md#settings).
+One topic is postponed until its milestone starts: [how Settings lists AI apps](ai-prompts.md#decision).
 
 The iPhone checks were done in [P1-M5](../phase-1/milestone-05-iphone-tests-overview.md), and all of them passed: the [iCloud Drive folder](icloud-sync.md#tested-on-an-iphone), the [AI prompt links](ai-prompts.md#tested-on-an-iphone) and automatic [audio](cards-and-scheduling.md#audio).
 

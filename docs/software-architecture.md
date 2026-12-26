@@ -43,7 +43,7 @@ Arrows show who may import whom. Nothing points outward.
 
 ## Folders
 
-So far Home, Import, Ready, Study, Problems, Settings with Sync, the package reader, the log and database, scheduling, and the sync folder exist. The other folders inside `App/` and `Infrastructure/` come with the first feature that needs them.
+So far Home, Today, Manage Decks, Import, Ready, Study, Problems, Settings with New Cards, Appearance and Sync, the package reader, the log and database, scheduling, and the sync folder exist. The other folders inside `App/` and `Infrastructure/` come with the first feature that needs them.
 
 ```text
 Makefile                     every command; run `make` to list them
@@ -77,7 +77,8 @@ Packages/DeckSmashKit/
 | `DeckFileError` | Why a deck file is refused |
 | `CardID` | Deck name, note `guid` and card number. The same on every device, and different for a [repeated word](research/study-experience.md#repeated-words) in another unit |
 | `LogEntry`, `LogLine` | One review, import, removal or setting change, and how it is written as a line of JSON |
-| `ImportPreview` | What importing some files would do: the decks, the questions about renamed decks, and the renames to record |
+| `ImportPreview` | What importing some files would do: the decks, the questions about renamed decks, the renames to record, and whether earlier progress comes back |
+| `DeckGroups` | Which decks and files are [deleted together](phase-1/milestone-14-managing-decks-architecture.md#which-decks-go-together) |
 | `LogState` | What all entries add up to: the packages in use, the present deck names and the settings |
 | `Moment`, `StudyDay` | A time with its UTC offset, and the study day it belongs to. A day starts at 04:00 local time. The [fix for UTC days](research/cards-and-scheduling.md#scheduling) lives here and nowhere else. A review never counts as earlier than the one before it, even after a flight west |
 | `Schedule` | Whether a graded card is learning or in review, when it is due, and the days of its first and last grade. A new card has none. FSRS's separate state for relearning counts as learning |
@@ -111,12 +112,12 @@ In steps 2 and 3, skip a card if a **sibling** in any deck was already studied t
 | Use case | What it does |
 |---|---|
 | `ImportDeck` | Checks one or more files and returns one preview, then saves them once the user confirms |
-| `RemoveDeck` | Deletes the files of one or more decks on every device, all in one transaction. Their reviews stay in the log |
-| `StudySession` | For one deck: gives the next card, the three numbers, tomorrow's counts and the next due date. Says when the deck is done, or was deleted on another device. Records a grade, which is final |
+| `RemoveDeck` | Deletes the files of one or more decks on every device, all in one transaction. Their reviews stay in the log. Asks again if more decks have joined since the question |
+| `StudySession` | For one deck: gives the next card, the three numbers, tomorrow's counts and the next due date. Says when the deck is done, or was renamed or deleted on another device. Records a grade, which is final |
 | `FindProblems` | Looks through all decks for missing media, clips that cannot be played and unsupported features. [Details](phase-1/milestone-11-studying-architecture.md#problems) |
 | `SyncWithFolder` | Exchanges entries and packages with the iCloud Drive folder |
 | `ChangeSetting` | Records a new daily limit, choice for other apps' sound, prompt template or word field. The reminder time is not one of these: each device keeps its own |
-| `BrowseLibrary` | Lists decks with their three numbers, the totals for all decks, and the next day with cards. Sorts decks by the numbers in the name, then by the name, because sorting as text would put `unit-31` before `unit11` |
+| `BrowseLibrary` | Lists decks with their three numbers, the totals for all decks, the details of a deck, and the files that are not ready. Sorts decks by the numbers in the name, then by the name, because sorting as text would put `unit-31` before `unit11` |
 
 All changes go through one shared type, `Journal`. In a single database transaction it saves the entries, updates the tables they affect, and recalculates the affected cards. Grading, import and sync therefore cannot disagree about what an entry means. It is an actor, and no change contains an `await`, so changes run one at a time.
 
@@ -144,6 +145,7 @@ All changes go through one shared type, `Journal`. In a single database transact
 - **The open card outlives the Study screen.** The app holds it, not the view, so the user can visit Today or Settings and come back to the same side. It is not saved: if iOS closes the app, it opens on Home.
 - **Play buttons inside a card** are ordinary links such as `play:2`. The app catches the tap, so the card needs no script.
 - **AI prompts:** each template is paired with one AI app. The app builds that app's link and opens it. All link formats sit in one file, because they can change without notice. The Settings screen for AI apps is [planned later](research/ai-prompts.md#decision).
+- **Appearance** is kept in `UserDefaults`, because each device has its own. The log holds only what devices share.
 - **Reminders and the 7-day expiry warning** are local notifications. iOS runs no code when one appears, so the app cannot check for cards at that moment. Each time the user leaves it, the app schedules one reminder a day from the next day with cards until the expiry date.
 - **Two layouts.** A wide window shows Home and Study in a `NavigationSplitView`. Everything else, and every narrow window, uses a `NavigationStack`. The state is the same for both, and the open card's `WebPage` [moves between them](phase-1/milestone-13-ipad-layout-architecture.md#the-page-moves).
 - **One window on iPad.** Two windows could show the same card twice.
@@ -169,7 +171,7 @@ Grading and sync use the same recalculation. There is no second, faster path tha
 
 FSRS runs with [these settings](research/cards-and-scheduling.md#settings). Changing any of them, or the FSRS library, can change every due date. Both devices then need the same app version to agree, so the project names one exact version of `swift-fsrs`.
 
-**Sync** runs when the app opens, when a deck is done or its card is closed, after an import, when the user leaves the app, and on request. Leaving matters most, because people rarely end study with a button. The app [asks iOS for extra time](https://developer.apple.com/documentation/uikit/extending-your-app-s-background-execution-time) to finish. The steps are in [Data and sync](architecture/data-and-sync.md#sync-steps).
+**Sync** runs when the app opens, when a deck is done or its card is closed, after an import, a deletion or a new daily limit, when the user leaves the app, and on request. Leaving matters most, because people rarely end study with a button. The app [asks iOS for extra time](https://developer.apple.com/documentation/uikit/extending-your-app-s-background-execution-time) to finish. The steps are in [Data and sync](architecture/data-and-sync.md#sync-steps).
 
 ## Untrusted decks
 

@@ -16,7 +16,7 @@ Status: Active
 
 The harmful cards only try to reach `example.com`, a domain kept for such uses.
 
-**Importing it on your iPhone is safe**, but decks cannot be deleted in the app before P1-M14.
+**Importing it on your iPhone is safe.** Manage Decks deletes it again, all three decks together.
 
 ## How to make it again
 

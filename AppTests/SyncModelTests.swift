@@ -215,54 +215,73 @@ import Testing
         #expect(model.decks.first { $0.deck.name == "Renamed" }?.numbers.new == 6)
     }
 
-    // MARK: Words
-
-    @Test func lastSync() {
-        var status = SyncStatus()
-        let now = Date(timeIntervalSince1970: 1_798_254_000)
-        #expect(Words.syncValue(status, at: now) == "Not set up")
-        status.access = .open
-        #expect(Words.syncValue(status, at: now) == "Not yet")
-        status.lastSync = 1_798_254_000_000
-        #expect(
-            Words.syncValue(status, at: now) == now.formatted(date: .omitted, time: .shortened))
-        #expect(
-            Words.syncValue(status, at: now.addingTimeInterval(200_000))
-                == now.formatted(.dateTime.day().month(.abbreviated)))
-        status.access = .stopped
-        #expect(Words.syncValue(status, at: now) == "Stopped")
+    /// Its card stays open under the old name until the grade.
+    @Test func deletingARenamedDeckClosesItsCard() async throws {
+        await choose(folder)
+        _ = try await study(1)
+        try rename(deck)
+        model.syncing.request()
+        await model.syncing.finish()
+        #expect(model.openDeck == "Renamed")
+        model.screen = .manage
+        await model.manage.open("Renamed")
+        model.manage.askAboutDetails()
+        await model.manage.delete(try #require(model.manage.question))
+        #expect(model.study == nil && !model.hasOpenCard)
     }
 
-    @Test func syncLines() {
-        func lines(_ isWorking: Bool = false, _ change: (inout SyncStatus) -> Void) -> [String] {
-            var status = SyncStatus()
-            status.access = .open
-            change(&status)
-            let lines = Words.syncLines(status, isWorking: isWorking)
-            #expect(lines.last?.hasPrefix("iCloud Drive copies") == status.isInCloud)
-            return lines.dropLast()
-        }
-        #expect(lines { _ in }.isEmpty)
-        #expect(lines(true) { $0.waiting = 2 } == ["Syncing…"])
-        #expect(lines { $0.access = .stopped } == ["Sync has stopped"])
-        #expect(lines { $0.waiting = 1 } == ["Waiting for 1 file from iCloud"])
-        #expect(
-            lines {
-                $0.withoutSpace = 3
-                $0.waiting = 2
-            } == ["Not enough space for 3 files from iCloud", "Waiting for 2 files from iCloud"])
-        #expect(
-            lines { $0.didFail = true } == ["Sync did not finish. Deck Smash will try again."])
-        var outside = SyncStatus()
-        outside.isInCloud = false
-        #expect(
-            Words.syncLines(outside, isWorking: false)
-                == ["This folder is not in iCloud Drive, so other devices cannot see it."])
-        #expect(
-            lines { $0.broken = 3 }
-                == ["3 entries in the sync folder cannot be read. They were skipped."])
-        #expect(
-            Words.waitingForDecks(20)
-                == "20 files are still coming from iCloud. Keep the app open.")
+    // MARK: Deleted on another device
+
+    /// Deletes the file of the sample decks, as another device would.
+    private func deleteElsewhere() async throws {
+        let contents = try await sample.services.browse.contents()
+        let hash = try #require(contents.groups.group(of: [deck]).files.first)
+        let time = Int64(Date.now.timeIntervalSince1970 * 1_000)
+        let line = """
+            {"v":1,"id":"\(UUID())","at":\(time),"tz":0,"kind":"remove","package":"\(hash)",\
+            "replacedBy":[]}
+            """
+        let log = folder.url.appending(path: "log/other")
+        try FileManager.default.createDirectory(at: log, withIntermediateDirectories: true)
+        try Data((line + "\n").utf8).write(to: log.appending(path: "2026-11.jsonl"))
+        model.syncing.request()
+        await model.syncing.finish()
+    }
+
+    @Test func readyShowsThatItsDeckWasDeleted() async throws {
+        await choose(folder)
+        model.open(try #require(model.decks.first { $0.deck.name == deck }))
+        let ready = try #require(model.ready)
+        await ready.load()
+        try await deleteElsewhere()
+        #expect(model.ready === ready && ready.isDeckDeleted && model.decks.isEmpty)
+    }
+
+    @Test func studyShowsThatItsDeckWasDeletedAfterTheGrade() async throws {
+        await choose(folder)
+        let study = try await study(1)
+        try await deleteElsewhere()
+        #expect(!study.isDeckDeleted && model.hasOpenCard)
+        await grade(study)
+        #expect(study.isDeckDeleted && study.done == nil && model.screen == .study)
+        #expect(!model.hasOpenCard && !study.sound.isOn)
+        #expect(try await sample.services.browse.today(at: .now).total == 0)
+        // Like the done screen, it closes with any other screen.
+        model.screen = .today
+        #expect(model.study == nil)
+    }
+
+    @Test func openScreensFollowASync() async throws {
+        await choose(folder)
+        model.screen = .manage
+        await model.manage.load()
+        await model.manage.open(deck)
+        #expect(model.manage.details?.cards == 8)
+        model.manage.select()
+        model.manage.toggle(deck)
+        #expect(model.manage.selection?.count == 3)
+        try await deleteElsewhere()
+        #expect(model.manage.openDeck == nil && model.manage.selection == nil)
+        #expect(model.manage.contents?.decks.isEmpty == true)
     }
 }

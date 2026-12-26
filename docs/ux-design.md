@@ -30,7 +30,7 @@ flowchart LR
     Menu --> Settings
     Menu -->|while a card is open| Study
     Decks -->|tap a deck| Details["Deck Details"]
-    Settings --> Sub["New Cards, Sound, Reminder, Sync, About"]
+    Settings --> Sub["New Cards, Appearance, Sound, Reminder, Sync, About"]
     Import -->|Choose Files| Preview["Import preview"]
     Files["Files or AirDrop"] -->|open a deck file| Preview
     Preview -->|decks imported| Home
@@ -267,6 +267,8 @@ If the open deck was deleted on another device, this screen appears. During stud
 
 - **During study, the card on screen stays until it is graded**, and that grade is saved.
 - **In a wide window, beside the list, there is no button**, as on the done screen.
+- **Ready in a narrow window keeps its Back button** instead of the Menu button.
+- **A deck renamed on another device** goes Home instead, without this screen.
 
 ## iPad
 
@@ -327,7 +329,9 @@ Manage Decks                             After tapping Select
 - **Select** lets the user select several decks, then delete them together. The app asks once, and either all of them are deleted or none. Without decks there is no Select.
 - **Decks that share a file are selected together**, directly or through another deck, because deleting one deletes the file. The user therefore sees every deck that will go.
 - **Progress is always kept.** Importing a deck again brings it back.
-- **Files that are not ready**, because iCloud has not delivered them or they are damaged, are listed below the decks.
+- **Files that are not ready** are listed below the decks, each with [its reason](ux/messages.md#manage-decks). Tapping one offers Import Again and Delete. Without decks, only this list is shown.
+- **Deleting a file that is not ready** also deletes the decks that wait for it or come from it. They are selected behind the question.
+- **After deleting**, Manage Decks stays open with nothing selected. Deck Details goes back to it.
 
 ### Deck Details
 
@@ -350,6 +354,8 @@ Manage Decks                             After tapping Select
 ```
 
 - **Also in this file** appears only if there are other decks in it. It names all of them.
+- **A deck from several files** lists every file and the date of the latest import. The heading is then "Also in these files".
+- **Also deleted with it** names decks that go only because of another deck.
 - **Deleting the deck being studied closes its card.** The Study item disappears, and on iPad the right side asks to choose a deck again.
 
 ## Import
@@ -408,7 +414,7 @@ Import                                   Import preview
 
 - **All decks together.** This is not the sum of the numbers on Home, because the daily limit is shared and both directions of a word stay on different days.
 - **Same names, colours and order as on Ready.**
-- **The last line** also says when sync is working, waiting or stopped.
+- **The last line** also says when sync is working, waiting or stopped. If several apply, it shows [the first](ux/messages.md#today).
 
 ## Problems
 
@@ -442,11 +448,11 @@ Settings                                 Sync
 | [menu]  Settings                  |    | <  Sync                           |
 |                                   |    |                                   |
 | New Cards                   20  > |    | Sync folder            Deck Smash |
-| Sound  Lower music, pause talk  > |    | Last sync                   19:42 |
-| Reminder                 08:00  > |    |                                   |
-| Sync                     19:42  > |    | Sync Now                          |
-| About                    1.0.0  > |    | Change Sync Folder                |
-|                                   |    |                                   |
+| Appearance                Auto  > |    | Last sync                   19:42 |
+| Sound  Lower music, pause talk  > |    |                                   |
+| Reminder                 08:00  > |    | Sync Now                          |
+| Sync                     19:42  > |    | Change Sync Folder                |
+| About                    1.0.0  > |    |                                   |
 |                                   |    | iCloud Drive copies the files to  |
 |                                   |    | your other devices. This can take |
 |                                   |    | a few minutes.                    |
@@ -463,6 +469,26 @@ New Cards                                Reminder
 | Shared by all decks.              |    |                                   |
 |                                   |    | Only on this iPhone.              |
 +-----------------------------------+    +-----------------------------------+
+```
+
+```text
+Appearance
++-----------------------------------+
+| <  Appearance                     |
+|                                   |
+| Light or dark mode                |
+|   Auto                        (x) |
+|   Dark                            |
+|   Light                           |
+|                                   |
+| Answers                           |
+|   Text size          85%  [-][+]  |
+|   She hung a lantern by the door. |
+|                                   |
+| 100% is the deck's own size.      |
+| Appearance is only for this       |
+| iPhone.                           |
++-----------------------------------+
 ```
 
 ```text
@@ -484,20 +510,18 @@ Sound
 
 | Screen | Holds |
 |---|---|
-| **New Cards** | New cards a day: a whole number from 0 to 999, applied at once. 0 stops new cards |
+| **New Cards** | New cards a day: a whole number from 0 to 999. 0 stops new cards. Tapping it selects the number, so typing replaces it. It is saved when editing ends, the screen closes or the user leaves the app. An empty field brings the old value back |
+| **Appearance** | Auto, Dark or Light. Auto follows iOS and is the default. Also the text size of answers: 70% to 100% of the deck's size in steps of 5, 85% at first, with a line of sample text. Each device keeps its own |
 | **Sound** | What happens to [sound from other apps](#sound) during study: one of four choices, "Lower music, pause talk" at first. The text below explains the current choice. Shared by the user's devices |
 | **Reminder** | On or off, and the time. Off at first. Turning it on asks for permission to send notifications. It is skipped on a day when this device has nothing left to study, as far as the app knew when it was last open |
 | **Sync** | The sync folder, the last sync, Sync Now and Change Sync Folder. Before a folder is picked, only Choose Sync Folder |
 | **About** | The version, and "Works until": the date when the [weekly install](research/publishing.md#cost) ends |
 
 - **Each of these screens has a Back button** to Settings instead of the Menu button.
-- **Changes apply at once.** There is no Save button.
-- **So far Settings has only the Sync row.** The others come with their milestones.
+- **Changes apply at once**, except New Cards while typing. There is no Save button.
+- **So far Settings has New Cards, Appearance and Sync.** The others come with their milestones.
 - **A row without a value says why:** Reminder shows "Off", and Sync shows "Stopped" or "Not set up".
-- **The text size of answers** gets a setting too, decided by the owner on 2026-12-26. Its default is the [present calculation](#how-cards-look): 85% of the deck's size, then enlarged with the iOS text size. Its range, its look, and whether devices share it are settled when P1-M14 is planned.
-- **Light or dark mode** gets a setting too, decided by the owner on 2026-12-26: Auto, Dark or Light. Auto follows iOS, as the app does now, and is the default. It is built in P1-M14. Its name, its look, and whether devices share it are settled when that milestone is planned.
-  - **The present code is ready for it.** `preferredColorScheme` on `RootView` in `DeckSmashApp` is enough: `nil` for Auto, or `.dark` or `.light`. Tried in the simulator on 2026-12-26 against the opposite iOS mode: Home, the side menu and the question side of a card all followed it.
-  - **To keep it so,** take light or dark only from SwiftUI's `colorScheme` or from colours that adapt by themselves, never from the iOS setting directly.
+- **To keep light and dark mode right,** take it only from SwiftUI's `colorScheme` or from colours that adapt by themselves, never from the iOS setting directly.
 - **AI apps, templates and the word field** get a screen of their own here when that feature is planned.
 
 ## First use
@@ -516,7 +540,7 @@ The owner's 20 decks set no colours at all and a fixed text size of 20 pixels. T
 |---|---|
 | **Colours** | System text and background colours, in light and dark mode |
 | **Decks with their own colours** | In dark mode, cards carry [Anki's `nightMode` class](https://docs.ankiweb.net/manual/templates/styling.md). A deck that sets colours but has no `nightMode` rules is shown on a light page, so that black text never lands on black. Colours inside a single note do not count, so black text pasted into a note can be unreadable in dark mode |
-| **Text size** | The deck's sizes at the normal iOS setting. Answers are shown at 85% of them, so 20 pixels become 17, the usual iOS size. This becomes the default of a [setting](#settings). Both grow with the user's setting, up to double, and never shrink below its normal level |
+| **Text size** | The deck's sizes at the normal iOS setting. Answers are shown at 85% of them, so 20 pixels become 17, the usual iOS size. Appearance in [Settings](#settings) changes that share. Both grow with the user's setting, up to double, and never shrink below its normal level |
 | **Play buttons** | Replace each `[sound:…]` tag. They use Anki's class name `replay-button`, which the owner's decks already style |
 | **Images** | Never wider than the screen |
 | **Something missing** | A card warning, one line above the card, says what. Tapping it shows the names. Scripts are mentioned only in the [import preview](#import), because many decks have them on every card |

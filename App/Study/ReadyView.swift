@@ -10,6 +10,8 @@ final class ReadyModel {
     /// From Home, until the summary is read.
     private let first: StudyNumbers
     private(set) var summary: DeckSummary?
+    /// Another device deleted the deck.
+    var isDeckDeleted = false
     let session: StudySession
     private let onFailure: (any Error) -> Void
 
@@ -34,10 +36,20 @@ final class ReadyModel {
 
 struct ReadyView: View {
     let model: ReadyModel
+    /// Nothing beside the list.
+    let goHome: (() -> Void)?
     let study: () -> Void
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
+        Group {
+            if model.isDeckDeleted { DeletedView(goHome: goHome) } else { ready }
+        }
+        .navigationBarTitleDisplayMode(.inline)
+        .task(id: scenePhase) { if scenePhase == .active { await model.load() } }
+    }
+
+    private var ready: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 Text(model.deck).font(.largeTitle.bold())
@@ -59,7 +71,5 @@ struct ReadyView: View {
                 .readableWidth()
                 .disabled(model.isDone)
         }
-        .navigationBarTitleDisplayMode(.inline)
-        .task(id: scenePhase) { if scenePhase == .active { await model.load() } }
     }
 }

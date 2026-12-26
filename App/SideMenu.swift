@@ -31,10 +31,11 @@ struct SideMenu: View {
 
             ScrollView {
                 VStack(spacing: 4) {
-                    // The dimmed ones have no screen yet.
                     SideMenuItem(title: "Home", isCurrent: screen == .home) { close(.home) }
-                    SideMenuItem(title: "Today").disabled(true)
-                    SideMenuItem(title: "Manage Decks").disabled(true)
+                    SideMenuItem(title: "Today", isCurrent: screen == .today) { close(.today) }
+                    SideMenuItem(title: "Manage Decks", isCurrent: screen == .manage) {
+                        close(.manage)
+                    }
                     SideMenuItem(title: "Import", isCurrent: screen == .importing) {
                         close(.importing)
                     }
@@ -84,14 +85,12 @@ private struct CornerButton: View {
 private struct SideMenuItem: View {
     let title: LocalizedStringKey
     var isCurrent = false
-    var action: () -> Void = {}
-    @Environment(\.isEnabled) private var isEnabled
+    let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             Text(title)
                 .font(.title2)
-                .foregroundStyle(isEnabled ? .primary : .tertiary)
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .padding(.horizontal)
                 .background(

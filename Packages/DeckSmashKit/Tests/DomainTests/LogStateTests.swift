@@ -129,4 +129,37 @@ import Testing
         ])
         #expect(name("A", time: 0, in: state) == "B")
     }
+
+    // MARK: For deleting and for the open deck
+
+    @Test func awaitedReplacements() {
+        let chain = state([hashA: [hashB], hashB: [hashC]])
+        #expect(chain.awaited(by: hashA, withCards: [hashA]) == [hashC])
+        #expect(chain.awaited(by: hashA, withCards: [hashA, hashC]) == [])
+        let both = state([hashA: [hashB, hashC]])
+        #expect(both.awaited(by: hashA, withCards: [hashA]) == [hashB, hashC])
+        #expect(both.awaited(by: hashA, withCards: [hashA, hashB]) == [hashC])
+    }
+
+    @Test func newNameSinceAnEarlierState() {
+        let id = UUID()
+        func state(_ steps: [(Int64, [String: String])]) -> LogState {
+            LogState(
+                [entry(5, .importPackage(hash: hashA, file: "", renamed: ["A": "B"]), id: id)]
+                    + steps.map {
+                        entry($0.0, .importPackage(hash: hashA, file: "", renamed: $0.1))
+                    })
+        }
+        let known = state([]).renames
+        let later = state([(9, ["11": "12", "12": "13"]), (10, ["13": "X"])])
+        #expect(later.newName(of: "12", since: known) == "X")
+        #expect(later.newName(of: "11", since: known) == "12")
+        #expect(later.newName(of: "B", since: known) == nil)
+        // The deck that has the old name now is another one.
+        #expect(later.newName(of: "A", since: known) == nil)
+        // Made earlier, but it arrives late.
+        #expect(state([(1, ["C": "D"])]).newName(of: "C", since: known) == "D")
+        // Also late, but made before this deck took over the name.
+        #expect(state([(1, ["B": "D"])]).newName(of: "B", since: known) == nil)
+    }
 }

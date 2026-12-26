@@ -2,6 +2,9 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct ImportView: View {
+    /// By extension, because another app may have its own type for these files.
+    static let fileTypes = ["apkg", "colpkg"].compactMap { UTType(filenameExtension: $0) }
+
     let open: ([URL]) -> Void
     @State private var isChoosing = false
 
@@ -24,9 +27,7 @@ struct ImportView: View {
         .navigationTitle("Import")
         .navigationBarTitleDisplayMode(.inline)
         .fileImporter(
-            isPresented: $isChoosing,
-            // By extension, because another app may have its own type for these files.
-            allowedContentTypes: ["apkg", "colpkg"].compactMap { UTType(filenameExtension: $0) },
+            isPresented: $isChoosing, allowedContentTypes: Self.fileTypes,
             allowsMultipleSelection: true
         ) { result in
             if case .success(let urls) = result { open(urls) }

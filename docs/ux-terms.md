@@ -26,7 +26,8 @@ The one name for each thing in Deck Smash. Used in the app, the [UX design](ux-d
 | **Import** | Where deck files are chosen | Add, load |
 | **Import preview** | The second step of Import: what the files hold, before anything is saved | Import summary |
 | **Problems** | What in the decks cannot be shown or played | Errors, warnings, issues |
-| **Settings** | The list of New Cards, Sound, Reminder, Sync and About | Preferences, options |
+| **Appearance** | Light or dark mode, and the text size of answers | Display, theme |
+| **Settings** | The list of New Cards, Appearance, Sound, Reminder, Sync and About | Preferences, options |
 
 ## Parts of a screen
 
@@ -107,7 +108,7 @@ Always these names, in this order.
 | **Sync folder** | The folder in iCloud Drive that the user picks on each device | Folder alone on a button, iCloud folder |
 | **Sync** | Exchange decks and progress through the sync folder | Backup, upload |
 | **Waiting** | iCloud has not delivered a file yet | On the way, pending, missing |
-| **Files not ready** | Deck files that are waiting or damaged in the sync folder | Failed files |
+| **Files not ready** | Deck files that are waiting, damaged in the sync folder, missing on this device or too large for its free space | Failed files |
 | **Stopped** | The app can no longer open the sync folder | Error, disconnected |
 | **Not set up** | No sync folder has been picked | Off |
 | **This iPhone**, **this iPad** | The device in the user's hand. In the app's text, never "this device" | Phone |

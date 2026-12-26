@@ -81,4 +81,54 @@ import Testing
         let entries = try await BrowseLibrary(store: library.store).decks(at: landed)
         #expect(entries.map(\.numbers.new) == [0, 0])
     }
+
+    @Test func todayCountsPairsAndTheLimitOnce() async throws {
+        let (journal, _) = try await start(words: 30)
+        let browse = BrowseLibrary(store: library.store)
+        #expect(try await browse.today(at: moment(0)) == StudyNumbers(new: 20, learning: 0, due: 0))
+        try await grade(4, of: decks[0], .easy, in: journal, at: 0)
+        try await grade(2, of: decks[1], .easy, in: journal, at: Self.day)
+        // Both directions of two words are due now, and only one of each counts.
+        let time = 20 * Self.day
+        let sum = try await numbers(at: time).map(\.due).reduce(0, +)
+        let today = try await browse.today(at: moment(time))
+        #expect(sum == 6 && today == StudyNumbers(new: 20, learning: 0, due: 4))
+    }
+
+    // MARK: Manage Decks
+
+    @Test func detailsOfADeckFromTwoFiles() async throws {
+        let journal = try await library.openJournal()
+        let files = [
+            try await library.deckFile([Word(guid: "a"), Word(guid: "b", deck: "B")]),
+            try await library.deckFile([Word(guid: "c")]),
+            try await library.deckFile([
+                Word(guid: "b", modified: 0, deck: "B"), Word(guid: "d", deck: "C"),
+            ]),
+        ]
+        for (file, time) in zip(files, [10, 30, 20]) {
+            try await journal.record([file.imported()], files: [file], at: moment(Int64(time)))
+        }
+        try await journal.record([review("a")], at: moment(40))
+        let browse = BrowseLibrary(store: library.store)
+        let details = try #require(try await browse.details(of: "A"))
+        #expect(details.cards == 4 && details.started == 1 && details.imported == 30)
+        #expect(details.files == [files[0], files[1]].map { "\($0.hash.prefix(4)).apkg" })
+        #expect(details.alsoInFiles == ["B"] && details.alsoDeleted == ["C"])
+        #expect(details.group.files.count == 3)
+        #expect(try await browse.details(of: "X") == nil)
+        #expect(try await browse.contents().decks.map(\.cards) == [4, 2, 2])
+    }
+
+    @Test func filesNotReady() async throws {
+        let (_, files) = try await start(words: 1)
+        let browse = BrowseLibrary(store: library.store)
+        #expect(try await browse.contents().notReady.isEmpty)
+        // As after a restored backup: the cards are here, their file is not.
+        try library.packages.delete(files[0].hash)
+        _ = try await library.openJournal()
+        let contents = try await browse.contents()
+        #expect(contents.notReady.map(\.hash) == [files[0].hash])
+        #expect(contents.decks.count == 2)
+    }
 }

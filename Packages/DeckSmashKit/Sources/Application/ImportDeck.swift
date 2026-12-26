@@ -64,7 +64,8 @@ public struct ImportDeck: Sendable {
                         contents: file.file.contents, status: present.status(of: file.file.hash),
                         deckNames: present.deckNames(of: file.file), features: file.features)
                 },
-                existing: Dictionary(uniqueKeysWithValues: decks), answers: answers)
+                existing: Dictionary(uniqueKeysWithValues: decks),
+                graded: try tables.gradedCards(), answers: answers)
         }
     }
 

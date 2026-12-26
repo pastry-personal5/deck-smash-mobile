@@ -1,6 +1,6 @@
 # P1-M14 execution plan: Managing decks
 
-Status: Draft
+Status: Active
 
 The order of work for managing decks, and how each step is checked. The goal and the checklist are in the [overview](milestone-14-managing-decks-overview.md), the parts in the [architecture](milestone-14-managing-decks-architecture.md).
 

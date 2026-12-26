@@ -62,16 +62,18 @@ If a folder is chosen but its decks have not arrived yet:
 | Nothing left | Nothing left today, without the three numbers |
 | No decks | No decks yet. [Import Decks] |
 
-**Sync line**, the last line:
+**Sync line**, the last line. Only the first that applies:
 
 | When | Text |
 |---|---|
 | Working | Syncing… |
-| Finished | Synced at *19:42*, or Synced on *24 Dec* |
-| Files not downloaded yet | Waiting for *2* files from iCloud |
-| No room for files | Not enough space for *3* files from iCloud |
 | Folder access lost | Sync has stopped |
 | No folder picked | Not synced. Choose a sync folder in Settings, under Sync |
+| No room for files | Not enough space for *3* files from iCloud |
+| Files not downloaded yet | Waiting for *2* files from iCloud |
+| Sync failed | Sync did not finish. Deck Smash will try again. |
+| Before the first sync | Not synced yet |
+| Finished | Synced at *19:42*, or Synced on *24 Dec* |
 
 ## Import
 
@@ -112,7 +114,7 @@ Under the choice, one line says what follows:
 | Choice | Text |
 |---|---|
 | Same Deck | Progress moves to the new name. |
-| Different Deck | All its cards start as new. |
+| Different Deck | All its cards start as new. If a deleted deck had this name: Your earlier progress comes back. |
 
 **Saving fails** (alert)
 
@@ -225,8 +227,10 @@ Under an open entry: "In these decks" and "Files", each with its names.
 
 | When | Text | On tap |
 |---|---|---|
+| Refused, or its content does not match its name | *unit11.apkg*: damaged in the sync folder | Import Again, Delete |
+| No room on this device | *unit11.apkg*: not enough space | Import Again, Delete |
+| No sync folder, or sync has stopped | *unit11.apkg*: missing on this iPhone | Import Again, Delete |
 | Not downloaded yet | *unit11.apkg*: waiting for iCloud | Import Again, Delete |
-| Content does not match its name | *unit11.apkg*: damaged in the sync folder | Import Again, Delete |
 
 **Deleting** (alert), from Manage Decks or Deck Details:
 
@@ -237,6 +241,9 @@ Under an open entry: "In these decks" and "Files", each with its names.
 | When | Difference |
 |---|---|
 | One deck | **Delete "*book-unit11-english-to-korean*"?** It is deleted from all your devices. Your progress is kept, and importing the deck again brings it back. |
+| A file that is not ready, with no known decks | **Delete "*unit11.apkg*"?** The text is the one for a deck |
+| A replacement that has not arrived is deleted too | One more sentence before "Your progress is kept": A newer file that has not arrived yet is deleted too. |
+| More decks or files have joined since the question | Nothing is deleted yet. The question is asked again |
 | No sync folder | The first sentence is left out |
 | From Deck Details, and the file holds other decks | The title counts them all, and their names are on the screen behind the alert |
 | Saving fails | A second alert: **Nothing was deleted.** Deck Smash could not save to this iPhone. Free some space, then try again. |

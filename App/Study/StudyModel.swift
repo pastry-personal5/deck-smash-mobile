@@ -10,6 +10,8 @@ final class StudyModel {
     private(set) var card: StudyCard?
     /// Set when the deck has nothing left.
     private(set) var done: DeckSummary?
+    /// Another device deleted the deck.
+    private(set) var isDeckDeleted = false
     private(set) var kind = CardSide.Kind.question
     /// The side on screen, once it is ready.
     private(set) var side: CardSide?
@@ -33,7 +35,7 @@ final class StudyModel {
     /// After a saved grade, once it is known what follows.
     @ObservationIgnored var onGraded: () async -> Void = {}
     @ObservationIgnored var onDone: () -> Void = {}
-    /// Another device renamed or deleted the deck.
+    /// The deck has another name now.
     @ObservationIgnored var onDeckGone: () -> Void = {}
     let sound = CardSound()
     private let session: StudySession
@@ -47,6 +49,9 @@ final class StudyModel {
     private var isNewSide = false
     private var isReady = false
 
+    /// Whether no card is open any more.
+    var isOver: Bool { done != nil || isDeckDeleted }
+
     init(
         session: StudySession, pause: Duration = .seconds(0.3),
         onFailure: @escaping (any Error) -> Void
@@ -55,6 +60,8 @@ final class StudyModel {
         self.pause = pause
         self.onFailure = onFailure
     }
+
+    func deckName() async throws -> String { try await session.deckName() }
 
     /// Only once, also if the view that asked first goes away meanwhile.
     func start() async {
@@ -110,12 +117,17 @@ final class StudyModel {
             if let next = try await session.next(at: .now) {
                 card = next
                 show(.question)
-            } else if try await session.hasDeck() {
-                done = try await session.summary(at: .now)
-                updateSound()
-                onDone()
             } else {
-                onDeckGone()
+                switch try await session.deckState() {
+                case .here:
+                    done = try await session.summary(at: .now)
+                    updateSound()
+                    onDone()
+                case .moved: onDeckGone()
+                case .deleted:
+                    isDeckDeleted = true
+                    updateSound()
+                }
             }
         } catch {
             onFailure(error)
@@ -158,7 +170,7 @@ final class StudyModel {
 
     // MARK: Sound
 
-    private func updateSound() { sound.isOn = isOnScreen && done == nil }
+    private func updateSound() { sound.isOn = isOnScreen && !isOver }
 
     private func playByItself(_ side: CardSide, of card: StudyCard) {
         guard card.autoplay, !isMenuOpen else { return }

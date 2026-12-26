@@ -7,6 +7,36 @@ public struct BrowseLibrary: Sendable {
         public let numbers: StudyNumbers
     }
 
+    public struct DeckSize: Equatable, Sendable {
+        public let deck: String
+        public let cards: Int
+    }
+
+    /// What Manage Decks shows.
+    public struct Contents: Sendable {
+        /// In the order of Home.
+        public let decks: [DeckSize]
+        /// Files in use that are not on this device, or whose cards are not.
+        public let notReady: [PackageStatus]
+        public let groups: DeckGroups
+    }
+
+    public struct Details: Equatable, Sendable {
+        public let deck: String
+        public let cards: Int
+        /// How many cards were ever graded.
+        public let started: Int
+        /// The latest import, in milliseconds since 1970.
+        public let imported: Int64
+        /// The names of its files, in the order of their import.
+        public let files: [String]
+        /// The other decks in these files.
+        public let alsoInFiles: [String]
+        /// Decks in none of these files that are deleted with it.
+        public let alsoDeleted: [String]
+        public let group: DeckGroups.Group
+    }
+
     private let store: any Store
 
     public init(store: any Store) { self.store = store }
@@ -17,12 +47,67 @@ public struct BrowseLibrary: Sendable {
         try store.read { tables in
             let newPerDay = LogState(try tables.changes()).settings.newCardsPerDay
             let studied = try tables.studied(on: StudyDay.counted(at: now))
-            return try tables.decks().map { deck in
+            return try sortedDecks(tables).map { deck in
                 let queue = StudyQueue(
                     try tables.cards(in: deck.name), at: now, newPerDay: newPerDay,
                     studied: studied)
                 return Entry(deck: deck, numbers: queue.numbers)
             }
-        }.sorted { Deck.isOrdered($0.deck.name, before: $1.deck.name) }
+        }
+    }
+
+    /// What is left in all decks together. A pair of directions and the daily limit count once.
+    @concurrent
+    public func today(at now: Moment) async throws -> StudyNumbers {
+        try store.read { tables in
+            StudyQueue(
+                try sortedDecks(tables).flatMap { try tables.cards(in: $0.name) }, at: now,
+                newPerDay: LogState(try tables.changes()).settings.newCardsPerDay,
+                studied: try tables.studied(on: StudyDay.counted(at: now))
+            ).numbers
+        }
+    }
+
+    @concurrent
+    public func contents() async throws -> Contents {
+        try store.read { tables in
+            // The table also has replaced files, which no one can import again.
+            let inUse = Set(LogState(try tables.changes()).inUse.map(\.hash))
+            return Contents(
+                decks: try sortedDecks(tables).map {
+                    .init(deck: $0.name, cards: try tables.cards(in: $0.name).count)
+                },
+                notReady: try tables.packages().filter {
+                    inUse.contains($0.hash) && !($0.isOnDevice && $0.hasCards)
+                },
+                groups: try DeckGroups(tables))
+        }
+    }
+
+    /// Nothing if the deck is gone.
+    @concurrent
+    public func details(of deck: String) async throws -> Details? {
+        try store.read { tables in
+            let names = try tables.deckNames().filter { $0.value.contains(deck) }
+            let packages = LogState(try tables.changes())
+                .packages(withCards: try tables.packagesWithCards())
+                .filter { names[$0.hash] != nil }.sorted { $0.stamp < $1.stamp }
+            guard let latest = packages.last else { return nil }
+            let cards = try tables.cards(in: deck)
+            let group = try DeckGroups(tables).group(of: [deck])
+            let inFiles = names.values.reduce(into: Set()) { $0.formUnion($1) }
+            func sorted(_ names: Set<String>) -> [String] {
+                names.subtracting([deck]).sorted { Deck.isOrdered($0, before: $1) }
+            }
+            return Details(
+                deck: deck, cards: cards.count, started: cards.count { $0.schedule != nil },
+                imported: latest.stamp.time, files: packages.map(\.file),
+                alsoInFiles: sorted(inFiles),
+                alsoDeleted: sorted(group.decks.subtracting(inFiles)), group: group)
+        }
+    }
+
+    private func sortedDecks(_ tables: any StoreTables) throws -> [Deck] {
+        try tables.decks().sorted { Deck.isOrdered($0.name, before: $1.name) }
     }
 }

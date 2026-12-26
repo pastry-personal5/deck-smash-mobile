@@ -306,6 +306,18 @@ extension DatabaseTables {
             .map { Deck(name: $0["name"], autoplay: $0["autoplay"]) }
     }
 
+    func deckNames() throws -> [String: Set<String>] {
+        try Row.fetchAll(
+            database, sql: "SELECT hash, deck FROM package JOIN package_deck ON package = hash"
+        ).reduce(into: [:]) { $0[$1["hash"], default: []].insert($1["deck"]) }
+    }
+
+    func gradedCards() throws -> Set<CardID> {
+        Set(
+            try Row.fetchAll(database, sql: "SELECT deck, guid, number FROM schedule")
+                .map { CardID(deck: $0["deck"], guid: $0["guid"], number: $0["number"]) })
+    }
+
     func cards(in deck: String) throws -> [DeckCard] {
         try Row.fetchAll(
             database,

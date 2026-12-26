@@ -29,6 +29,12 @@ public struct Settings: Equatable, Sendable {
 
     public init() {}
 
+    public func applying(_ setting: Setting) -> Settings {
+        var settings = self
+        settings.apply(setting)
+        return settings
+    }
+
     mutating func apply(_ setting: Setting) {
         switch setting {
         case .newCardsPerDay(let count): newCardsPerDay = count ?? Settings().newCardsPerDay

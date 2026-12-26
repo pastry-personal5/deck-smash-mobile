@@ -14,14 +14,20 @@ struct StudyView: View {
     /// 1 at the normal iOS text size.
     @ScaledMetric(relativeTo: .body) private var textScale = 1.0
 
+    @AppStorage(AnswerSize.key) private var answerSize = AnswerSize.initial
+
     private var look: CardLook {
-        CardLook(isDark: colorScheme == .dark, textScale: textScale)
+        CardLook(isDark: colorScheme == .dark, textScale: textScale, answerSize: answerSize)
     }
 
     var body: some View {
         Group {
             if let summary = model.done {
-                DoneView(summary: summary, goHome: goHome)
+                EndView(
+                    title: "This deck is done for today",
+                    text: Words.doneLines(for: summary).joined(separator: "\n"), goHome: goHome)
+            } else if model.isDeckDeleted {
+                DeletedView(goHome: goHome)
             } else {
                 card
             }
@@ -80,17 +86,32 @@ struct StudyView: View {
     }
 }
 
-private struct DoneView: View {
-    let summary: DeckSummary
+/// Instead of a card or Ready, after another device deleted the deck.
+struct DeletedView: View {
+    let goHome: (() -> Void)?
+
+    var body: some View {
+        EndView(
+            title: "This deck was deleted",
+            text: "It was deleted on another device. Your progress is kept, and importing the deck "
+                + "again brings it back.", goHome: goHome)
+    }
+}
+
+/// The done screen and the deleted screen.
+private struct EndView: View {
+    let title: LocalizedStringKey
+    let text: String
+    /// Nothing beside the list.
     let goHome: (() -> Void)?
     @State private var isReady = false
 
     var body: some View {
         ScrollView {
             ContentUnavailableView {
-                Text("This deck is done for today")
+                Text(title)
             } description: {
-                Text(Words.doneLines(for: summary).joined(separator: "\n"))
+                Text(text)
             }
         }
         // In the middle, unless large text needs more than the screen.

@@ -7,6 +7,8 @@ public actor StudySession {
     private let library: any PackageLibrary
     private let journal: Journal
     private let deck: String
+    /// The renames when it was first read. Nothing before that.
+    private var knownRenames: [LogState.Rename]?
     /// The card that waits for its grade.
     private var open: DeckCard?
     /// Cards of one deck can come from several files.
@@ -21,14 +23,16 @@ public actor StudySession {
         self.journal = journal
     }
 
-    /// Nothing when the deck is done for today.
+    /// Nothing when the deck is done for today, or when `deckState` is not `here`.
     public func next(at now: Moment) throws -> StudyCard? {
         try store.read { tables in
-            let queue = StudyQueue(
-                try tables.cards(in: deck), at: now,
-                newPerDay: LogState(try tables.changes()).settings.newCardsPerDay,
-                studied: try tables.studied(on: StudyDay.counted(at: now)))
+            let state = LogState(try tables.changes())
             open = nil
+            // Before the queue, because another deck can have this name now.
+            guard try deckState(tables, state) == .here else { return nil }
+            let queue = StudyQueue(
+                try tables.cards(in: deck), at: now, newPerDay: state.settings.newCardsPerDay,
+                studied: try tables.studied(on: StudyDay.counted(at: now)))
             guard let card = queue.next, let (note, type) = try tables.note(of: card) else {
                 return nil
             }
@@ -57,16 +61,43 @@ public actor StudySession {
         }
     }
 
-    /// False if another device deleted or renamed the deck.
-    public func hasDeck() throws -> Bool {
-        try store.read { try $0.decks().contains { $0.name == deck } }
+    public enum DeckState: Sendable {
+        case here
+        /// It has another name, or was gone before this session read anything.
+        case moved
+        case deleted
+    }
+
+    /// Whether the deck is still the one that was opened.
+    public func deckState() throws -> DeckState {
+        try store.read { try deckState($0, LogState(try $0.changes())) }
+    }
+
+    /// Its present name, which another device can have changed.
+    public func deckName() throws -> String {
+        let state = try store.read { LogState(try $0.changes()) }
+        return state.newName(of: deck, since: knownRenames ?? state.renames) ?? deck
+    }
+
+    private func deckState(_ tables: any StoreTables, _ state: LogState) throws -> DeckState {
+        let decks = Set(try tables.decks().map(\.name))
+        guard let known = knownRenames else {
+            guard decks.contains(deck) else { return .moved }
+            knownRenames = state.renames
+            return .here
+        }
+        if let name = state.newName(of: deck, since: known) {
+            return decks.contains(name) ? .moved : .deleted
+        }
+        return decks.contains(deck) ? .here : .deleted
     }
 
     public func summary(at now: Moment) throws -> DeckSummary {
         try store.read { tables in
-            DeckSummary(
-                try tables.cards(in: deck), at: now,
-                newPerDay: LogState(try tables.changes()).settings.newCardsPerDay,
+            let state = LogState(try tables.changes())
+            _ = try deckState(tables, state)
+            return DeckSummary(
+                try tables.cards(in: deck), at: now, newPerDay: state.settings.newCardsPerDay,
                 studiedToday: try tables.studied(on: StudyDay.counted(at: now)),
                 studiedTomorrow: try tables.studied(on: StudyDay.counted(at: now.nextDay)))
         }

@@ -64,17 +64,25 @@ public struct LogState: Sendable {
         Set(removed.map(\.hash).filter { !isWaiting($0, withCards: withCards) })
     }
 
-    /// Whether a package that replaces this one, directly or in turn, has no cards yet.
     private func isWaiting(_ hash: String, withCards: Set<String>) -> Bool {
+        !awaited(by: hash, withCards: withCards).isEmpty
+    }
+
+    /// The packages without cards that replace this removed one, directly or in turn.
+    public func awaited(by hash: String, withCards: Set<String>) -> Set<String> {
+        var awaited: Set<String> = []
         var seen: Set = [hash]
         var next = replacements[hash] ?? []
         while let other = next.popLast() {
             guard seen.insert(other).inserted, !withCards.contains(other) else { continue }
             // Without an import entry, that entry has not arrived yet.
-            guard removed.contains(where: { $0.hash == other }) else { return true }
+            guard removed.contains(where: { $0.hash == other }) else {
+                awaited.insert(other)
+                continue
+            }
             next += replacements[other] ?? []
         }
-        return false
+        return awaited
     }
 
     /// The present name of a deck that had this name in an entry made at `stamp`.
@@ -82,6 +90,18 @@ public struct LogState: Sendable {
         // If another deck had taken over the name by then, older renames are not about this one.
         let start = renames.lastIndex { $0.stamp <= stamp && $0.names.values.contains(deck) }
         return renames[(start.map { $0 + 1 } ?? 0)...].reduce(deck) { $1.names[$0] ?? $0 }
+    }
+
+    /// Where a deck went that had this name when only the `known` renames were there. An old rename
+    /// can arrive late and still counts, unless it was made before this deck took over the name.
+    /// Nothing if it kept its name.
+    public func newName(of deck: String, since known: [Rename]) -> String? {
+        let start = known.last { $0.names.values.contains(deck) }?.stamp
+        let new = renames.filter { rename in
+            !known.contains(rename) && start.map { $0 < rename.stamp } ?? true
+        }
+        let name = new.reduce(deck) { $1.names[$0] ?? $0 }
+        return name == deck ? nil : name
     }
 
     /// When a new review of this deck must be dated so that it is not taken for another deck.

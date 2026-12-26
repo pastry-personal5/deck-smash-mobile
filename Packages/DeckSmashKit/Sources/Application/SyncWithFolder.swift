@@ -118,7 +118,7 @@ public struct SyncWithFolder: Sendable {
                 folder.cancel()
             }
 
-            if !status.didFail, status.waiting == 0, status.withoutSpace == 0 {
+            if !status.didFail, status.waiting == 0, status.withoutSpace.isEmpty {
                 install.lastSync = now.time
                 status.lastSync = now.time
                 try store.write { [install] in try $0.save(install) }
@@ -246,16 +246,8 @@ public struct SyncWithFolder: Sendable {
                 status.waiting += 1
                 continue
             }
-            do {
-                let deckFile = try await library.open(folder.url(of: file.path))
-                guard deckFile.hash == package.hash else { throw DeckFileError.damaged }
-                try await journal.receive(deckFile)
+            if await receive(file, as: package.hash, from: folder, status: &status) {
                 hasChanges = true
-            } catch DeckFileError.notEnoughSpace, StoreError.full {
-                status.withoutSpace += 1
-            } catch {
-                // One bad file does not stop the others.
-                status.didFail = true
             }
         }
 
@@ -291,5 +283,26 @@ public struct SyncWithFolder: Sendable {
                 state: LogState(try tables.changes()),
                 complete: try tables.packagesWithCards().intersection(kept))
         }
+    }
+}
+
+extension SyncWithFolder {
+    /// Copies in one deck file. A bad one does not stop the others.
+    fileprivate func receive(
+        _ file: FolderFile, as hash: String, from folder: any SyncFolder, status: inout SyncStatus
+    ) async -> Bool {
+        do {
+            let deckFile = try await library.open(folder.url(of: file.path))
+            guard deckFile.hash == hash else { throw DeckFileError.damaged }
+            try await journal.receive(deckFile)
+            return true
+        } catch DeckFileError.notEnoughSpace, StoreError.full {
+            status.withoutSpace.insert(hash)
+        } catch {
+            // Anything but a refusal says nothing about the file.
+            if error is DeckFileError { status.damaged.insert(hash) }
+            status.didFail = true
+        }
+        return false
     }
 }

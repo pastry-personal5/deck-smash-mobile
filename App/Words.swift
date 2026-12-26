@@ -39,6 +39,7 @@ enum Words {
         let effect =
             switch row.effect {
             case .new: "\(cards), new"
+            case .returning: "\(cards). Your earlier progress comes back."
             case .update: "\(cards), updates your deck. Progress stays."
             case .restore: "\(cards). Restores the missing file."
             case .nothing: "Already imported. Nothing changes."

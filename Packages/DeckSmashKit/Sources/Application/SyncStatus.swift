@@ -16,8 +16,10 @@ public struct SyncStatus: Equatable, Sendable {
     public var didFail = false
     /// Files that iCloud has not delivered yet.
     public var waiting = 0
-    /// Deck files that do not fit on this device.
-    public var withoutSpace = 0
+    /// Deck files that do not fit on this device, by hash.
+    public var withoutSpace: Set<String> = []
+    /// Deck files whose content in the folder is not what their name says, by hash.
+    public var damaged: Set<String> = []
     /// Lines in the folder that cannot be read.
     public var broken = 0
     /// Another device wrote entries that this version does not know.

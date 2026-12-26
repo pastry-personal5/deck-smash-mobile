@@ -2,22 +2,34 @@ import Application
 import SwiftUI
 
 struct SettingsView: View {
+    let newCards: NewCardsModel
     let syncing: SyncModel
     /// Whether one of its screens is open.
     @Binding var isDetailOpen: Bool
 
+    @AppStorage(Appearance.key) private var appearance = Appearance.auto
+
     var body: some View {
         List {
-            NavigationLink {
-                SyncView(model: syncing)
-                    .onAppear { isDetailOpen = true }
-                    .onDisappear { isDetailOpen = false }
-            } label: {
-                LabeledContent("Sync", value: Words.syncValue(syncing.status))
-            }
+            row("New Cards", value: newCards.limit.formatted()) { NewCardsView(model: newCards) }
+            row("Appearance", value: appearance.name) { AppearanceView() }
+            row("Sync", value: Words.syncValue(syncing.status)) { SyncView(model: syncing) }
         }
+        .task { await newCards.load() }
         .navigationTitle("Settings")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func row(
+        _ title: LocalizedStringKey, value: String, @ViewBuilder screen: () -> some View
+    ) -> some View {
+        NavigationLink {
+            screen()
+                .onAppear { isDetailOpen = true }
+                .onDisappear { isDetailOpen = false }
+        } label: {
+            LabeledContent(title, value: value)
+        }
     }
 }
 

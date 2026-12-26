@@ -38,6 +38,8 @@ extension Services {
             browse: BrowseLibrary(store: store),
             importDeck: ImportDeck(store: store, library: library, journal: journal),
             problems: FindProblems(store: store, library: library),
+            removeDeck: RemoveDeck(journal: journal),
+            changeSetting: ChangeSetting(store: store, journal: journal),
             sync: sync,
             study: {
                 StudySession(deck: $0, store: store, library: library, journal: journal)

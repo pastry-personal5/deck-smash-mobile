@@ -28,10 +28,13 @@ public struct CardLook: Equatable, Sendable {
     public var isDark: Bool
     /// From 1 to 2. Anything else is moved into this range.
     public var textScale: Double
+    /// The text size of answers, in percent of the deck's own.
+    public var answerSize: Int
 
-    public init(isDark: Bool = false, textScale: Double = 1) {
+    public init(isDark: Bool = false, textScale: Double = 1, answerSize: Int = 85) {
         self.isDark = isDark
         self.textScale = textScale
+        self.answerSize = answerSize
     }
 }
 

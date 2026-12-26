@@ -1,6 +1,6 @@
 # P1-M14 overview: Managing decks
 
-Status: Draft
+Status: Active
 
 Look decks up, delete them on every device, see today's total, and change three settings. The parts are in the [architecture](milestone-14-managing-decks-architecture.md), the steps in the [execution plan](milestone-14-managing-decks-execution-plan.md).
 
@@ -21,11 +21,11 @@ On 2026-12-26, in answer to questions about this plan.
 | Appearance on two devices | Each device keeps its own, because an iPhone and an iPad are read from different distances. The permanent log stays as it is |
 | Deleting a deck that waits for a replacement file | The replacement is deleted too, with any other decks in it. Importing the file again brings them back, with progress |
 
-## Proposed
+## Decided for this milestone
 
-Waiting for the owner. Accepted if the owner has the plan carried out without changing them.
+Proposed in this plan, and accepted when the owner had it carried out on 2026-12-26.
 
-| Topic | Proposal |
+| Topic | Decision |
 |---|---|
 | Light or dark mode, and answer text size | One screen, "Appearance", below New Cards. Its row shows Auto, Dark or Light |
 | Range of the answer text size | 70% to 100% of the deck's size in steps of 5, 85% at first. The [iOS text size](../ux-design.md#how-cards-look) still enlarges it. A line of sample text shows the result |
@@ -61,17 +61,17 @@ Waiting for the owner. Accepted if the owner has the plan carried out without ch
 
 ## Completion checklist
 
-- [ ] Deleting one or several decks removes all of their files in one step, or none. After a sync, they are gone on the second device too.
-- [ ] Decks that share a file, directly or through another deck, are selected together, and deselected together. The question counts all of them, and the screen behind it shows their names.
-- [ ] Importing a deleted deck brings its progress back, and the import preview says so.
-- [ ] A deleted deck stays deleted when a replacement file arrives later. Deleting only the waiting replacement never makes a deck disappear without naming it.
-- [ ] Deleting the deck being studied closes its card and Ready, on both layouts. It never shows the deleted screen on the device that deleted it.
-- [ ] A deck deleted on another device shows the deleted screen after the current grade, which is saved. A renamed one goes Home.
-- [ ] Files not ready lists every file with the right reason: waiting, damaged, no space, or missing. Import Again and Delete work for all.
-- [ ] A sync while Today, Manage Decks or Deck Details is open updates it. Decks that are gone are no longer selected, and the details of a deck that is gone close.
-- [ ] Today's numbers count a pair of directions and the daily limit once. They are tested against decks where the sum on Home is higher.
-- [ ] New cards a day accepts 0 to 999 and changes Home, Ready and Today at once. The open card keeps its numbers, and Study follows from the next card on. One edit adds one log entry.
-- [ ] If a deletion or a setting cannot be saved, nothing changes and the right alert appears, also if the screen has closed meanwhile.
-- [ ] Appearance changes every screen and the open card, and survives a restart. Auto follows iOS.
-- [ ] Every new screen was reviewed in the simulator on iPhone and iPad, in light and dark mode and at the largest text size.
-- [ ] `make check` passes, and the affected docs are up to date.
+- [x] Deleting one or several decks removes all of their files in one step, or none. After a sync, they are gone on the second device too.
+- [x] Decks that share a file, directly or through another deck, are selected together, and deselected together. The question counts all of them, and the screen behind it shows their names.
+- [x] Importing a deleted deck brings its progress back, and the import preview says so.
+- [x] A deleted deck stays deleted when a replacement file arrives later. Deleting only the waiting replacement never makes a deck disappear without naming it.
+- [x] Deleting the deck being studied closes its card and Ready, on both layouts. It never shows the deleted screen on the device that deleted it.
+- [x] A deck deleted on another device shows the deleted screen after the current grade, which is saved. A renamed one goes Home.
+- [ ] Files not ready lists every file with the right reason: waiting, damaged, no space, or missing. Import Again and Delete work for all. Still to check by hand: Import Again through the iOS file picker, which the review could not operate.
+- [x] A sync while Today, Manage Decks or Deck Details is open updates it. Decks that are gone are no longer selected, and the details of a deck that is gone close.
+- [x] Today's numbers count a pair of directions and the daily limit once. They are tested against decks where the sum on Home is higher.
+- [x] New cards a day accepts 0 to 999 and changes Home, Ready and Today at once. The open card keeps its numbers, and Study follows from the next card on. One edit adds one log entry.
+- [x] If a deletion or a setting cannot be saved, nothing changes and the right alert appears, also if the screen has closed meanwhile.
+- [x] Appearance changes every screen and the open card, and survives a restart. Auto follows iOS.
+- [x] Every new screen was reviewed in the simulator on iPhone and iPad, in light and dark mode and at the largest text size.
+- [x] `make check` passes, and the affected docs are up to date.

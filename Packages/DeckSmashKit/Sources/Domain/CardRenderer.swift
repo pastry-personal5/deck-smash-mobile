@@ -27,13 +27,14 @@ public struct CardRenderer: Sendable {
     public func render(_ kind: CardSide.Kind, look: CardLook = CardLook()) -> CardSide {
         let content = side(kind)
         let styling = type.css + "\n" + (template.map { $0.front + $0.back } ?? "")
-        let isDark = look.isDark && !CardHTML.isMadeForLightMode(styling)
+        var look = look
+        look.isDark = look.isDark && !CardHTML.isMadeForLightMode(styling)
         let (text, images) = HTMLText.linkingImages(in: content.html)
         return CardSide(
             html: CardHTML.html(
                 text, css: type.css, number: card.number + 1, kind: kind,
-                look: CardLook(isDark: isDark, textScale: look.textScale)),
-            isDark: isDark, sounds: content.sounds, images: images,
+                look: look),
+            isDark: look.isDark, sounds: content.sounds, images: images,
             features: content.features)
     }
 

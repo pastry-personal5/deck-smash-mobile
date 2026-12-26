@@ -41,6 +41,18 @@ import Testing
         }
     }
 
+    /// As in Manage Decks.
+    private func deleteAnyDeck(
+        on device: TestDevice, at time: Int64, using order: inout Order
+    ) async throws {
+        let contents = try await BrowseLibrary(store: device.library.store).contents()
+        guard let deck = contents.decks.randomElement(using: &order)?.deck else { return }
+        let group = contents.groups.group(of: [deck])
+        let left = try await RemoveDeck(journal: device.journal).remove(group, at: moment(time))
+        let decks = try device.library.snapshot().decks.map(\.name)
+        #expect(left == nil && group.decks.isDisjoint(with: decks))
+    }
+
     @Test(arguments: 0..<20)
     func agreeAfterStudyingOffline(seed: UInt64) async throws {
         var order = Order(state: seed)
@@ -68,7 +80,7 @@ import Testing
         for _ in 0..<40 {
             time += Int64.random(in: 1...5, using: &order)
             let device = devices.randomElement(using: &order)!
-            switch Int.random(in: 0..<10, using: &order) {
+            switch Int.random(in: 0..<11, using: &order) {
             case 0...3:
                 let cards = try device.library.snapshot().cards
                 guard let card = cards.randomElement(using: &order) else { continue }
@@ -84,6 +96,8 @@ import Testing
             case 7:
                 let count = Int.random(in: 1...30, using: &order)
                 try await device.record(.setting(.newCardsPerDay(count)), at: time)
+            case 8:
+                try await deleteAnyDeck(on: device, at: time, using: &order)
             default:
                 // Most syncs end in the middle.
                 let steps = Int.random(in: 0...6, using: &order)

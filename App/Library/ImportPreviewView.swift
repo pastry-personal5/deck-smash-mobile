@@ -62,7 +62,8 @@ private struct PreviewList: View {
                     ForEach(questions, id: \.self) { question in
                         QuestionRow(
                             question: question, notes: preview.notes(of: question),
-                            answer: preview.answers[question]
+                            answer: preview.answers[question],
+                            isReturning: preview.isReturning(question)
                         ) { answer(question, $0) }
                     }
                 }
@@ -103,6 +104,8 @@ private struct QuestionRow: View {
     let question: ImportPreview.Question
     let notes: (shared: Int, total: Int)
     let answer: ImportPreview.Answer?
+    /// Whether the new deck was deleted earlier.
+    let isReturning: Bool
     let choose: (ImportPreview.Answer) -> Void
 
     var body: some View {
@@ -119,7 +122,10 @@ private struct QuestionRow: View {
             }
             switch answer {
             case .sameDeck: AnswerEffect(text: "Progress moves to the new name.")
-            case .differentDeck: AnswerEffect(text: "All its cards start as new.")
+            case .differentDeck:
+                AnswerEffect(
+                    text: isReturning
+                        ? "Your earlier progress comes back." : "All its cards start as new.")
             case nil: EmptyView()
             }
         }

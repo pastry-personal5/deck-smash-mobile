@@ -171,4 +171,24 @@ import Testing
         let imported = ImportPreview([file(deck, .imported, features: features)], existing: [:])
         #expect(imported.rows.map(\.features) == [[:]])
     }
+
+    // MARK: Earlier progress
+
+    @Test func aDeletedDeckReturnsWithItsProgress() {
+        func card(_ deck: String, _ guid: String) -> CardID {
+            CardID(deck: deck, guid: guid, number: 0)
+        }
+        let files = [file(["gone": ["a", "b"], "new": ["c"], "here": ["d"]])]
+        let preview = ImportPreview(
+            files, existing: ["here": ["d"]], graded: [card("gone", "b"), card("here", "d")])
+        #expect(preview.rows.map(\.deck) == ["gone", "here", "new"])
+        #expect(preview.rows.map(\.effect) == [.returning, .update, .new])
+        // Only the name is the same.
+        let other = ImportPreview(files, existing: [:], graded: [card("gone", "z")])
+        #expect(other.rows.allSatisfy { $0.effect == .new })
+
+        let asked = ImportPreview(
+            files, existing: ["old": ["a", "b"]], graded: [card("gone", "a")])
+        #expect(asked.questions.map(asked.isReturning) == [true])
+    }
 }

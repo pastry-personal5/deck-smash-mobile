@@ -8,6 +8,8 @@ struct Services: Sendable {
     let browse: BrowseLibrary
     let importDeck: ImportDeck
     let problems: FindProblems
+    let removeDeck: RemoveDeck
+    let changeSetting: ChangeSetting
     let sync: SyncWithFolder
     let study: @Sendable (_ deck: String) -> StudySession
 }
@@ -35,7 +37,10 @@ final class AppModel {
         case failed(StartupProblem)
     }
 
-    enum Screen { case home, importing, problems, settings, study }
+    enum Screen { case home, today, manage, importing, problems, settings, study }
+
+    /// What could not be saved, on a screen that may be closed by now.
+    enum Unsaved { case deletion, setting }
 
     /// At the top of Home, in this order.
     enum Notice { case syncStopped, needsNewerApp, onlyHere }
@@ -46,6 +51,7 @@ final class AppModel {
     var screen = Screen.home {
         didSet {
             tapped = nil
+            if screen != .manage { manage.close() }
             if study != nil, screen == .home || (screen != .study && !hasOpenCard) {
                 study?.isOnScreen = false
                 study = nil
@@ -60,12 +66,17 @@ final class AppModel {
     var isWide = false
     /// Nothing until the decks were checked for the first time.
     private(set) var problems: [Problem]?
+    /// What is left in all decks. Nothing until Today was opened.
+    private(set) var today: StudyNumbers?
+    var unsaved: Unsaved?
     private(set) var study: StudyModel?
     private var studiedDeck: String?
     /// Waits until the grade of the open card is saved.
     private var tapped: BrowseLibrary.Entry?
     private var isInFront = false
     let imports = ImportModel()
+    let manage = ManageModel()
+    let newCards = NewCardsModel()
     let syncing: SyncModel
 
     private let open: @Sendable () async throws -> Services
@@ -89,6 +100,11 @@ final class AppModel {
             self?.screen = .home
             self?.syncing.request()
         }
+        manage.onDeleted = { [weak self] in await self?.close($0) }
+        manage.onNotDeleted = { [weak self] in self?.unsaved = .deletion }
+        manage.onFailure = { [weak self] in self?.fail($0) }
+        newCards.onSaved = { [weak self] in self?.syncing.request() }
+        newCards.onNotSaved = { [weak self] in self?.unsaved = .setting }
         self.syncing.onChanges = { [weak self] in await self?.showChanges() }
     }
 
@@ -107,6 +123,8 @@ final class AppModel {
         updateSound()
         syncing.isActive = isActive
         syncing.request()
+        // Syncs once more if there was something to save.
+        if !isActive { Task { await newCards.save() } }
     }
 
     private func updateSound() { study?.isOnScreen = isInFront && screen == .study }
@@ -115,6 +133,23 @@ final class AppModel {
     private func showChanges() async {
         await loadDecks()
         await ready?.load()
+        await newCards.load()
+        if screen == .today { await loadToday() }
+        if screen == .manage { await manage.load() }
+    }
+
+    /// After the user deleted these decks. Before the decks are loaded, or the deleted screen would
+    /// say that another device did it.
+    private func close(_ decks: Set<String>) async {
+        if let deck = study == nil ? nil : studiedDeck, decks.contains(deck) {
+            study?.isOnScreen = false
+            study = nil
+            // The user can have gone back to the card meanwhile.
+            if screen == .study { screen = .home }
+        }
+        if let deck = ready?.deck, decks.contains(deck) { ready = nil }
+        syncing.request()
+        await loadDecks()
     }
 
     func start() async {
@@ -130,7 +165,7 @@ final class AppModel {
         }
     }
 
-    var hasOpenCard: Bool { study.map { $0.done == nil } ?? false }
+    var hasOpenCard: Bool { study.map { !$0.isOver } ?? false }
 
     /// The deck of Ready, the card or the done screen.
     var openDeck: String? { study == nil ? ready?.deck : studiedDeck }
@@ -186,6 +221,12 @@ final class AppModel {
         }
     }
 
+    func loadToday(at now: Moment = .now) async {
+        guard let services else { return }
+        await loadDecks(at: now)
+        do { today = try await services.browse.today(at: now) } catch { fail(error) }
+    }
+
     /// Puts the damaged data aside and starts with an empty app.
     func startOver() async {
         await syncing.finish()
@@ -206,14 +247,30 @@ final class AppModel {
             let decks = try await services.browse.decks(at: now)
             guard load == loads else { return }
             self.decks = decks
-            // Another device can have renamed it.
-            if let ready, !decks.contains(where: { $0.deck.name == ready.deck }) {
-                self.ready = nil
-            }
             state = .ready
             imports.importDeck = services.importDeck
+            manage.browse = services.browse
+            manage.removeDeck = services.removeDeck
+            newCards.setting = services.changeSetting
+            try await followOpenDeck()
         } catch {
             if load == loads { fail(error) }
+        }
+    }
+
+    /// Another device can have renamed or deleted the deck of Ready or of the card.
+    private func followOpenDeck() async throws {
+        if let ready {
+            switch try await ready.session.deckState() {
+            case .here: ready.isDeckDeleted = false
+            case .deleted: ready.isDeckDeleted = true
+            case .moved: if self.ready === ready { self.ready = nil }
+            }
+        }
+        // The card stays, but its deck is found under the new name.
+        if let study {
+            let name = try await study.deckName()
+            if self.study === study { studiedDeck = name }
         }
     }
 
@@ -223,7 +280,11 @@ final class AppModel {
         syncing.stop()
         loads += 1
         imports.importDeck = nil
+        manage.browse = nil
+        manage.removeDeck = nil
+        newCards.setting = nil
         problems = nil
+        today = nil
         ready = nil
         screen = .home
         state = .failed(StartupProblem(error))

@@ -16,6 +16,8 @@ extension Color {
 /// The three numbers, always in this order. Their colours reach a contrast of 4.5 to 1, which the
 /// standard ones do not.
 extension StudyNumbers {
+    var total: Int { new + learning + due }
+
     fileprivate struct Part: Identifiable {
         let name: String
         let value: Int

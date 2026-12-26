@@ -1,6 +1,6 @@
 # P1-M14 architecture: Managing decks
 
-Status: Draft
+Status: Active
 
 The parts that delete decks, change settings and count all decks together. It adds detail to the [software architecture](../software-architecture.md) and to [Data and sync](../architecture/data-and-sync.md), whose rules apply. The goal is in the [overview](milestone-14-managing-decks-overview.md).
 
@@ -26,9 +26,9 @@ flowchart LR
 | `DeckGroups` | Domain, new | A pure function: [which decks and files go together](#which-decks-go-together) |
 | `LogState` | Domain | Also gives a deck's new name if it was renamed since an earlier state, and the replacements that a removed file still waits for |
 | `ImportPreview` | Domain | New effect for a deck that is not here, if at least one of its cards in the file has a grade |
-| `CardLook` | Domain | Also holds the scale of answers, now a fixed 85% in `CardHTML` |
+| `CardLook` | Domain | Also holds the scale of answers, 85% at first |
 | `RemoveDeck` | Application, new | Finds the group for some decks or for one file, which may have no known decks. Then has `Journal` delete it |
-| `Journal` | Application | One new method: checks that the group is still the same, then records its `remove` entries |
+| `Journal` | Application | One new method: checks that the group has not grown, then records its `remove` entries |
 | `ChangeSetting` | Application, new | Records one setting, unless the value is already in force. Also reads the present settings |
 | `BrowseLibrary` | Application | Also gives today's total, the details of a deck, the groups for the selection, and the files that are not ready |
 | `StudySession` | Application | Says whether its deck is here, renamed or deleted |
@@ -52,7 +52,7 @@ flowchart LR
 ## Deleting
 
 1. The screen shows the group and asks.
-2. `Journal` finds the group again and compares it with the one that the user saw. If they differ, nothing is deleted, and the question is asked again with the new group.
+2. `Journal` finds the group again and compares it with the one that the user saw. If it has grown, nothing is deleted, and the question is asked again with the new group. If something in it is already gone, the rest is deleted.
 3. Otherwise it records a `remove` entry without `replacedBy` for each file, in one transaction. It then makes the decks again and deletes the files from this device.
 4. `AppModel` closes the card or Ready of a deleted deck before it loads the decks again. Otherwise the deleted screen would appear on the device that deleted the deck.
 5. The app asks for a sync at once, as after an import. It deletes the files from the sync folder.
@@ -74,11 +74,13 @@ flowchart LR
 | None for this deck | Its name is here | Goes on |
 | None for this deck | Its name is not here | Deleted |
 
-**Renames are looked at first, not only when the name is gone.** After `11→12` with `12→13`, there is still a deck 12, but it is another one. Study would go on in the wrong deck. `hasDeck` has this mistake today. The check therefore comes before the next card is chosen, not only when none is left.
+**Renames are looked at first, not only when the name is gone.** After `11→12` with `12→13`, there is still a deck 12, but it is another one. Study would go on in the wrong deck. `hasDeck` had this mistake before. The check therefore comes before the next card is chosen, not only when none is left.
 
-Comparing times instead would fail: a rename made on the iPad an hour ago can arrive in the middle of a session that began ten minutes ago.
+Comparing times instead would fail: a rename made on the iPad an hour ago can arrive in the middle of a session that began ten minutes ago. Only a rename made before this deck took over its name is left out, because it is about the deck that had the name earlier.
 
-**The deleted screen counts as no open card,** like the done screen. The Study item disappears, a hidden list comes back, and visiting another screen closes it. If the done screen is already open, it stays. `AppModel.loadDecks` now closes Ready whenever its deck is gone, and must ask the session first.
+**A deck that is gone before the first read** goes Home, because nobody knows what happened to it.
+
+**The deleted screen counts as no open card,** like the done screen. The Study item disappears, a hidden list comes back, and visiting another screen closes it. If the done screen is already open, it stays. `AppModel.loadDecks` asks the session before it closes Ready.
 
 ## Today
 

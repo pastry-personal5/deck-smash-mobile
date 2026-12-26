@@ -55,6 +55,23 @@ public actor Journal {
         try update(adding: lines, files: files)
     }
 
+    /// Deletes the files of a group, unless more belongs to it by now. Then it returns the new
+    /// group and changes nothing. Checked here, because a sync could come between a check and
+    /// `record`.
+    func remove(_ shown: DeckGroups.Group, at moment: Moment) throws -> DeckGroups.Group? {
+        let group = try store.read {
+            try DeckGroups($0).group(of: shown.decks, files: shown.files)
+        }
+        guard group.decks.isSubset(of: shown.decks), group.files.isSubset(of: shown.files) else {
+            return group
+        }
+        // Another device can have deleted all of it.
+        if !group.files.isEmpty {
+            try record(group.files.sorted().map { .removePackage(hash: $0) }, at: moment)
+        }
+        return nil
+    }
+
     /// An older package is replaced if new files hold every note of it, equally new or newer.
     private func removals(
         ofFilesReplacedBy files: [DeckFile], in entries: [LogEntry]

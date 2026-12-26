@@ -10,8 +10,8 @@ enum CardHTML {
     static func html(
         _ content: String, css: String, number: Int, kind: CardSide.Kind, look: CardLook
     ) -> String {
-        // Answers are much longer than questions. Text of 20 pixels, as in Anki, becomes 17.
-        let size = kind == .answer ? 85.0 : 100
+        // Answers are much longer than questions, so they have their own size.
+        let size = kind == .answer ? Double(look.answerSize) : 100
         let percent = Int((min(max(look.textScale, 1), 2) * size).rounded())
         let dark = look.isDark ? " nightMode night_mode" : ""
         // The policy comes before anything from the deck, which could otherwise get around it.
