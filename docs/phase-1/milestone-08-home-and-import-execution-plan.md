@@ -59,4 +59,5 @@ How Home and import are built. The goal, the decisions and the checklist are in 
 4. The Menu button picture, Home and the side menu.
 5. Import and the import preview.
 6. Check every screen in the simulator with generated decks, then go through the checklist on the owner's iPhone.
-7. Update the docs: the new wording in [Messages](../ux/messages.md), any new names in [UX terms](../ux-terms.md), the threshold for renamed decks in the [UX design](../ux-design.md#import), the folders in the [software architecture](../software-architecture.md#folders) and the [README](../../README.md). Run `make check`.
+7. Redraw the app icon's background in blue and the Menu button picture as abstract lines, then check both in light and dark mode.
+8. Update the docs: the new wording in [Messages](../ux/messages.md), any new names in [UX terms](../ux-terms.md), the threshold for renamed decks in the [UX design](../ux-design.md#import), the folders in the [software architecture](../software-architecture.md#folders) and the [README](../../README.md). Run `make check`.

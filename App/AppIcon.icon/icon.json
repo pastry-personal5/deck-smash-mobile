@@ -1,7 +1,12 @@
 {
   "fill-specializations" : [
-    { "value" : { "solid" : "srgb:0.94902,0.35294,0.03922,1.00000" } },
-    { "appearance" : "dark", "value" : { "solid" : "srgb:0.10196,0.06667,0.04706,1.00000" } }
+    {
+      "value" : {
+        "linear-gradient" : [ "srgb:0.29020,0.56471,0.88627,1.00000", "srgb:0.12157,0.30588,0.61961,1.00000" ],
+        "orientation" : { "start" : { "x" : 0.5, "y" : 0 }, "stop" : { "x" : 0.5, "y" : 1 } }
+      }
+    },
+    { "appearance" : "dark", "value" : { "solid" : "srgb:0.05098,0.09020,0.16078,1.00000" } }
   ],
   "groups" : [
     {
@@ -9,7 +14,7 @@
         {
           "fill-specializations" : [
             { "value" : { "solid" : "srgb:1.00000,1.00000,1.00000,1.00000" } },
-            { "appearance" : "dark", "value" : { "solid" : "srgb:1.00000,0.47843,0.18039,1.00000" } }
+            { "appearance" : "dark", "value" : { "solid" : "srgb:0.47843,0.70196,0.96078,1.00000" } }
           ],
           "glass" : true,
           "image-name" : "card.svg",

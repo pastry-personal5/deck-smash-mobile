@@ -32,7 +32,7 @@ The one name for each thing in Deck Smash. Used in the app, the [UX design](ux-d
 | Term | Meaning | Avoid |
 |---|---|---|
 | **Side menu** | The menu that slides in from the left, over the whole screen | Sidebar, drawer. On iPad, "sidebar" could also mean the list |
-| **Menu button** | The picture of a stack of cards that opens the side menu | Hamburger |
+| **Menu button** | The picture of three lines, the top one tilted, that opens the side menu | Hamburger |
 | **Close button** | The X that closes the side menu, in the place of the Menu button | Back |
 | **Back** | The arrow at the top left that returns to the screen before | Close |
 | **Settings button** | The gear at the bottom right of the side menu | Corner strip |

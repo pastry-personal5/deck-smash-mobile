@@ -110,7 +110,7 @@ The same three numbers appear on Home, Ready, Study and Today, always with these
 
 | Part | What it is |
 |---|---|
-| **Menu button** | At the top left of the screen. A small picture of a stack of cards, with the top one knocked loose. Drawn at 32 by 32 points, for light and dark mode, and easy to hit at 44 by 44 |
+| **Menu button** | At the top left of the screen. Three lines, an abstract stack of cards with the top one knocked loose. Drawn at 32 by 32 points, in the one colour that iOS gives toolbar buttons, and easy to hit at 44 by 44 |
 | **Side menu** | Slides in from the left and lies over the whole screen, at full width and height. The screen behind stays where it is |
 | **Close button** | An X in the place of the Menu button, so one spot opens and closes the menu |
 | **Background** | The system background colour at 70%, so 30% of the screen behind shows through, slightly blurred. The owner found 80% with a strong blur not see-through enough. In the worst case, a black area behind it in light mode or a white one in dark mode, the text still has a contrast of 8 to 1. Solid when iOS's Reduce Transparency is on |
@@ -516,6 +516,8 @@ The owner's 20 decks set no colours at all and a fixed text size of 20 pixels. T
 | No Undo | Taking back the last grade | A wrong tap stays, and changes when the card comes back | Owner |
 | No Replay or Stop button | A row of buttons above the grades | Clips are replayed one by one. A long answer is silenced only by moving on | Owner |
 | An app icon of one card cut in two | Cards that double in width, a card shaped like a D, a fan of cards, or a stack with one card knocked out | None found | Owner |
+| A blue background for the app icon | Orange, as before 2026-12-26 | None found | Owner |
+| A simple, abstract picture on the Menu button | A detailed stack of cards in colour, as before 2026-12-26 | It looks more like an ordinary menu button | Owner |
 | Grades without times | Showing when the card would come back | The effect of a grade is not visible | Owner |
 | One Ask AI menu, at the top right | A button for each template | Two taps instead of one, and out of the thumb's reach | Owner |
 | Sound plays on silent | Following silent mode | The iPhone can speak out loud on a bus | Owner |

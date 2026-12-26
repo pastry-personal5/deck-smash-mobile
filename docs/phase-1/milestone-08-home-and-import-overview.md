@@ -34,6 +34,7 @@ The texts for [startup problems](../ux/messages.md#startup), a missing file, an 
 - Startup, with a screen for each problem above.
 - Home: the empty screen and the sorted deck list.
 - The Menu button with its picture, and the side menu.
+- New looks for two icons, asked for by the owner on 2026-12-26: a blue background for the app icon, and a simple, abstract picture on the Menu button.
 - Import, the import preview, the question about renamed decks, and the alert when saving fails.
 - Opening deck files from Files and AirDrop.
 - Removing older files that an import [replaces](../architecture/data-and-sync.md#removing-files).
@@ -56,4 +57,5 @@ The texts for [startup problems](../ux/messages.md#startup), a missing file, an 
 - [x] On the owner's iPhone, the file picker and Files each open the import preview. The owner confirmed it on 2026-12-26.
 - [x] On the owner's iPhone, the 4 decks are imported in one go: 324 cards, with the decks in the right order. The owner confirmed it on 2026-12-26.
 - [x] On the owner's iPhone, the side menu opens and closes with its button and with a swipe, and is easy to read over the deck list. The owner accepted it on 2026-12-26, after its background was made more see-through.
+- [ ] The app icon has a blue background and the Menu button has a simple, abstract picture. Both were checked in light and dark mode, and the owner accepts them.
 - [x] `make check` passes.
