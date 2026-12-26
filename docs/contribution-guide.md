@@ -12,9 +12,17 @@ How to set up Deck Smash on a Mac, check a change and write a commit message.
 
 Run `make` to list every command.
 
+## Claude Code and Codex
+
+Start either assistant at the repository root. [AGENTS.md](../AGENTS.md#working-across-sessions) holds the shared workflow. [CLAUDE.md](../CLAUDE.md) imports it. Keep personal settings and local permissions out of the shared instructions.
+
+When switching assistants, let the current session finish its commands and stop it. Start the next assistant in the same checkout on the same branch. Pending edits, generated projects and test results stay in place. Record unfinished steps and verification results in the active milestone checklist so the next assistant can resume without the earlier chat.
+
 ## Checks
 
 Run `make check` before finishing a change. Nothing runs it for you. Which tests to run while working is in [AGENTS.md](../AGENTS.md#run-only-the-tests-that-are-needed).
+
+If Xcode cannot start tests on the default simulator, select an installed device for that run, for example `make check SIMULATOR='iPhone 17'`. Record the simulator used in the handoff. The override runs both test groups even when cached results exist.
 
 ## Commit messages
 

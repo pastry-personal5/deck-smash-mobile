@@ -1,5 +1,11 @@
 # Rules
 
+## Working across sessions
+
+- Keep shared project instructions here. Codex reads this file directly and Claude Code imports it from `CLAUDE.md`.
+- Work one assistant at a time on the current branch. Start with `git status --short --branch`, `git diff --stat`, `git diff --cached --stat` and the active milestone checklist. Preserve staged, unstaged and untracked work from the previous session.
+- Leave a handoff in the final response. Name the changes, checks run or skipped, and any open decisions or device checks. Keep milestone progress in the repository so another session can resume without chat history.
+
 ## Keep output quiet
 
 - Format, lint, test, build, run and install through `make`, never with the tools directly.
