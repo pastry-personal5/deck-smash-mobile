@@ -186,6 +186,54 @@ import Testing
         #expect(try library.packages.kept().isEmpty)
     }
 
+    // MARK: Schedules
+
+    private func schedule(_ card: CardID) throws -> Schedule? {
+        try library.store.read { try $0.cards(in: card.deck) }.first { $0.id == card }?.schedule
+    }
+
+    @Test func gradesMakeASchedule() async throws {
+        let journal = try await library.openJournal()
+        let file = try await library.deckFile([Word(guid: "a")])
+        let card = CardID(deck: "A", guid: "a", number: 0)
+        // It arrives before its deck.
+        try await journal.record([.review(card, .good)], at: moment(0))
+        try await journal.record([file.imported()], files: [file], at: moment(1))
+        let today = StudyDay(moment(0))
+        #expect(
+            try schedule(card)
+                == Schedule(state: .learning(until: 600_000), started: today, studied: today))
+
+        try await journal.record([.review(card, .good)], at: moment(600_000))
+        #expect(try schedule(card)?.state == .review(due: today.advanced(by: 2)))
+        // From another device, and older than the others.
+        let late = LogEntry(moment: moment(300_000), event: .review(card, .again))
+        try await journal.merge([LogLine(late)])
+        let reviews = try library.store.read { try $0.reviews(of: card) }
+        #expect(reviews.map(\.grade) == [.good, .again, .good])
+        #expect(try schedule(card)?.state == .learning(until: 1_200_000))
+        #expect(try schedule(CardID(deck: "A", guid: "a", number: 1)) == nil)
+    }
+
+    @Test func renamedDeckTakesItsSchedulesAndSiblingsAlong() async throws {
+        let journal = try await library.openJournal()
+        let old = try await library.deckFile([Word(guid: "a", deck: "english-to-korean")])
+        let new = try await library.deckFile([Word(guid: "a", modified: 2, deck: "B")])
+        let card = CardID(deck: "english-to-korean", guid: "a", number: 0)
+        try await journal.record([old.imported()], files: [old], at: moment(1))
+        try await journal.record([.review(card, .easy)], at: moment(2))
+        let before = try schedule(card)
+        #expect(before != nil)
+        #expect(try library.snapshot().cards.map(\.sibling).contains("a") == false)
+        try await journal.record(
+            [new.imported(renamed: ["english-to-korean": "B"])], files: [new], at: moment(3))
+        #expect(try schedule(CardID(deck: "B", guid: "a", number: 0)) == before)
+        let now = try library.snapshot()
+        #expect(now.cards.map(\.sibling) == ["a", "a"])
+        // The old name has none left, which would count twice.
+        #expect(now.studied == StudiedToday(started: 1, siblings: ["a"]))
+    }
+
     // MARK: Time
 
     /// The entry it replaces came from a device whose clock is ahead.

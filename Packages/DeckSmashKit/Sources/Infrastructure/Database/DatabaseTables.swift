@@ -4,8 +4,10 @@ import Foundation
 import GRDB
 
 struct DatabaseTables: StoreTables {
-    /// Raise this when a rebuildable table changes, or when the app can apply a new kind of entry.
-    static let version = 1
+    /// Raise this when a rebuildable table changes, when the app can apply a new kind of entry, or
+    /// when a schedule or a sibling key comes out differently. That includes a new version of the
+    /// scheduling library. Saved values would otherwise stay as the old app made them.
+    static let version = 2
     /// Separates fields, as in Anki. The reader splits at it, so no field contains it.
     private static let separator = "\u{1F}"
 
@@ -42,6 +44,7 @@ struct DatabaseTables: StoreTables {
         CREATE TABLE card (
             deck TEXT NOT NULL, guid TEXT NOT NULL, number INTEGER NOT NULL,
             position INTEGER NOT NULL, package TEXT NOT NULL, note INTEGER NOT NULL,
+            sibling TEXT NOT NULL,
             PRIMARY KEY (deck, guid, number)
         );
         CREATE INDEX card_position ON card (deck, position);
@@ -51,10 +54,21 @@ struct DatabaseTables: StoreTables {
             grade INTEGER NOT NULL
         );
         CREATE INDEX review_card ON review (deck, guid, number);
+        -- Every graded card, also without its deck. Days are those of StudyDay.
+        CREATE TABLE schedule (
+            deck TEXT NOT NULL, guid TEXT NOT NULL, number INTEGER NOT NULL,
+            learning_until INTEGER, due_day INTEGER, -- one of the two
+            started_day INTEGER NOT NULL, studied_day INTEGER NOT NULL,
+            PRIMARY KEY (deck, guid, number)
+        );
         PRAGMA user_version = \(Self.version);
         """
 
     let database: Database
+
+    private func run(_ sql: String, _ arguments: StatementArguments = []) throws {
+        try database.cachedStatement(sql: sql).execute(arguments: arguments)
+    }
 
     // MARK: The log
 
@@ -152,7 +166,25 @@ struct DatabaseTables: StoreTables {
             ])
     }
 
-    func deleteReviews() throws { try run("DELETE FROM review") }
+    func save(_ schedule: Schedule, of card: CardID) throws {
+        var until: Int64?
+        var due: Int?
+        switch schedule.state {
+        case .learning(let time): until = time
+        case .review(let day): due = day.number
+        }
+        try run(
+            "INSERT OR REPLACE INTO schedule VALUES (?, ?, ?, ?, ?, ?, ?)",
+            [
+                card.deck, card.guid, card.number, until, due, schedule.started.number,
+                schedule.studied.number,
+            ])
+    }
+
+    func deleteReviews() throws {
+        try run("DELETE FROM review")
+        try run("DELETE FROM schedule")
+    }
 
     func show(_ packages: [LogState.Package], onDevice: Set<String>, state: LogState) throws {
         try run("DELETE FROM package")
@@ -192,7 +224,7 @@ struct DatabaseTables: StoreTables {
             """
             INSERT INTO card SELECT deck, guid, number,
                 row_number() OVER (PARTITION BY deck ORDER BY position, time, entry),
-                package, note
+                package, note, ''
             FROM (
                 SELECT package_deck.deck, guid, number, position, time, entry, note.package,
                     note.id AS note, dense_rank() OVER (
@@ -206,10 +238,34 @@ struct DatabaseTables: StoreTables {
                 JOIN note ON note.package = package_card.package AND note.id = package_card.note
             ) WHERE place = 1
             """)
+        try saveSiblings()
     }
 
-    // MARK: Reading
+    private func saveSiblings() throws {
+        let notes = try Row.fetchAll(
+            database,
+            sql: """
+                SELECT DISTINCT deck, card.guid, fields FROM card
+                JOIN note ON note.package = card.package AND note.id = card.note
+                """)
+        var siblings: [String: Sibling] = [:]
+        for note in notes {
+            let deck: String = note["deck"]
+            let guid: String = note["guid"]
+            let fields: String = note["fields"]
+            let sibling = siblings[deck] ?? Sibling(deck: deck)
+            siblings[deck] = sibling
+            let first = fields.prefix { String($0) != Self.separator }
+            try run(
+                "UPDATE card SET sibling = ? WHERE deck = ? AND guid = ?",
+                [sibling.key(guid: guid, firstField: String(first)), deck, guid])
+        }
+    }
+}
 
+// MARK: Reading
+
+extension DatabaseTables {
     func packages() throws -> [PackageStatus] {
         try Row.fetchAll(
             database,
@@ -233,13 +289,46 @@ struct DatabaseTables: StoreTables {
     func cards(in deck: String) throws -> [DeckCard] {
         try Row.fetchAll(
             database,
-            sql: "SELECT guid, number, package, note FROM card WHERE deck = ? ORDER BY position",
-            arguments: [deck]
+            sql: """
+                SELECT guid, number, package, note, sibling, learning_until, due_day, started_day,
+                    studied_day
+                FROM card LEFT JOIN schedule USING (deck, guid, number)
+                WHERE deck = ? ORDER BY position
+                """, arguments: [deck]
         ).map {
             DeckCard(
                 id: CardID(deck: deck, guid: $0["guid"], number: $0["number"]),
-                package: $0["package"], noteID: $0["note"])
+                package: $0["package"], noteID: $0["note"], sibling: $0["sibling"],
+                schedule: Self.schedule($0))
         }
+    }
+
+    /// Nothing for a new card.
+    private static func schedule(_ row: Row) -> Schedule? {
+        let until: Int64? = row["learning_until"]
+        let due: Int? = row["due_day"]
+        let state =
+            until.map(Schedule.State.learning)
+            ?? due.map { .review(due: StudyDay(number: $0)) }
+        return state.map {
+            Schedule(
+                state: $0, started: StudyDay(number: row["started_day"]),
+                studied: StudyDay(number: row["studied_day"]))
+        }
+    }
+
+    func studied(on days: ClosedRange<StudyDay>) throws -> StudiedToday {
+        let days: StatementArguments = [days.lowerBound.number, days.upperBound.number]
+        return StudiedToday(
+            started: try Int.fetchOne(
+                database, sql: "SELECT count(*) FROM schedule WHERE started_day BETWEEN ? AND ?",
+                arguments: days) ?? 0,
+            siblings: try String.fetchSet(
+                database,
+                sql: """
+                    SELECT sibling FROM schedule JOIN card USING (deck, guid, number)
+                    WHERE studied_day BETWEEN ? AND ?
+                    """, arguments: days))
     }
 
     func note(of card: DeckCard) throws -> (note: Note, type: NoteType)? {
@@ -276,7 +365,4 @@ struct DatabaseTables: StoreTables {
         }
     }
 
-    private func run(_ sql: String, _ arguments: StatementArguments = []) throws {
-        try database.cachedStatement(sql: sql).execute(arguments: arguments)
-    }
 }

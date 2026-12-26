@@ -30,7 +30,7 @@ final class TestLibrary {
     deinit { try? FileManager.default.removeItem(at: url) }
 
     func openJournal() async throws -> Journal {
-        try await Journal.open(store: store, library: packages)
+        try await Journal.open(store: store, library: packages, scheduler: FSRSScheduler())
     }
 
     func file(for hash: String) -> URL { url.appending(path: "packages/\(hash).apkg") }
@@ -94,7 +94,8 @@ final class TestLibrary {
                 texts: try cards.map { try tables.note(of: $0)?.note.fields ?? [] },
                 reviews: try cards.map { try tables.reviews(of: $0.id) },
                 packages: try tables.packages(),
-                settings: LogState(try tables.changes()).settings)
+                settings: LogState(try tables.changes()).settings,
+                studied: try tables.studied(on: StudyDay.counted(at: moment(0))))
         }
     }
 }
@@ -106,6 +107,8 @@ struct Snapshot: Equatable {
     let reviews: [[Review]]
     let packages: [PackageStatus]
     let settings: Settings
+    /// On the day of `moment(0)`, also in decks that are gone.
+    let studied: StudiedToday
 
     /// Each card as deck, note and number, in deck order.
     var names: [String] { cards.map { "\($0.id.deck) \($0.id.guid) \($0.id.number)" } }

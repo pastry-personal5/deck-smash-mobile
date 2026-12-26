@@ -59,6 +59,33 @@ import Testing
         #expect(try library.snapshot().packages.map(\.isOnDevice) == [true])
     }
 
+    /// The tables as P1-M9 left them, on the owner's iPhone.
+    @Test func databaseWithoutSchedulesGetsThem() async throws {
+        let journal = try await library.openJournal()
+        let file = try await library.deckFile([Word(guid: "a")])
+        let card = CardID(deck: "A", guid: "a", number: 0)
+        try await journal.record([file.imported()], files: [file], at: moment(1))
+        try await journal.record([.review(card, .hard)], at: moment(2))
+        let before = try library.snapshot()
+        #expect(before.cards.first?.schedule != nil)
+        func log() throws -> [String] {
+            try library.store.queue.read {
+                try String.fetchAll($0, sql: "SELECT line FROM log ORDER BY id")
+            }
+        }
+        let lines = try log()
+        try await library.store.queue.write {
+            try $0.execute(
+                sql: """
+                    DROP TABLE schedule; ALTER TABLE card DROP COLUMN sibling;
+                    PRAGMA user_version = 1;
+                    """)
+        }
+        _ = try await library.openJournal()
+        #expect(try library.snapshot() == before)
+        #expect(try log() == lines)
+    }
+
     @Test func appUpdateRebuildsTheTables() async throws {
         let journal = try await library.openJournal()
         let first = try await library.deckFile([Word(guid: "a")])

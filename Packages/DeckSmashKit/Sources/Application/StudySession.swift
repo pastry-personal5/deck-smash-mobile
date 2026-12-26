@@ -1,12 +1,15 @@
 import Domain
 import Foundation
 
-/// The cards of one deck. For now it goes through them once in deck order, and records nothing.
+/// Gives the next card of one deck. For now it records nothing: until there are grades, asking for
+/// the next card counts as Easy for the one before, in this session only.
 public actor StudySession {
     private let store: any Store
     private let library: any PackageLibrary
     private let deck: String
-    private var cards: [DeckCard]?
+    private var open: DeckCard?
+    /// The schedules that Easy gave.
+    private var passed: [CardID: Schedule] = [:]
     /// Cards of one deck can come from several files.
     private var media: [String: PackageMedia] = [:]
 
@@ -16,20 +19,44 @@ public actor StudySession {
         self.library = library
     }
 
-    /// Nothing when the deck has no more cards.
-    public func next() throws -> StudyCard? {
-        var left = try cards ?? store.read { try $0.cards(in: deck) }.reversed()
-        defer { cards = left }
-        while let card = left.popLast() {
-            // The deck may have changed since its cards were listed.
-            guard let (note, type) = try store.read({ try $0.note(of: card) }) else { continue }
+    /// Nothing when the deck is done for today.
+    public func next(at now: Moment) throws -> StudyCard? {
+        if let card = open {
+            let today = StudyDay(now)
+            passed[card.id] = Schedule(
+                state: .review(due: today.advanced(by: 1)),
+                started: card.schedule?.started ?? today, studied: today)
+            open = nil
+        }
+        return try store.read { tables in
+            let queue = try queue(tables, at: now)
+            guard let card = queue.next, let (note, type) = try tables.note(of: card) else {
+                return nil
+            }
             let media = media[card.package] ?? library.media(of: card.package)
             self.media[card.package] = media
+            open = card
             return StudyCard(
-                id: card.id, renderer: CardRenderer(note: note, type: type, card: card.id),
-                media: media)
+                id: card.id, numbers: queue.numbers,
+                renderer: CardRenderer(note: note, type: type, card: card.id), media: media)
         }
-        return nil
+    }
+
+    private func queue(_ tables: any StoreTables, at now: Moment) throws -> StudyQueue {
+        let days = StudyDay.counted(at: now)
+        var studied = try tables.studied(on: days)
+        // The store does not know the passed cards.
+        let cards = try tables.cards(in: deck).map { card in
+            guard let schedule = passed[card.id] else { return card }
+            if card.schedule == nil, days.contains(schedule.started) { studied.started += 1 }
+            if days.contains(schedule.studied) { studied.siblings.insert(card.sibling) }
+            var card = card
+            card.schedule = schedule
+            return card
+        }
+        return StudyQueue(
+            cards, at: now, newPerDay: LogState(try tables.changes()).settings.newCardsPerDay,
+            studied: studied)
     }
 }
 
@@ -46,11 +73,16 @@ public struct StudyCard: Sendable {
     }
 
     public let id: CardID
+    /// What the deck would give today, with this card.
+    public let numbers: StudyNumbers
     public let media: PackageMedia
     private let renderer: CardRenderer
 
-    init(id: CardID, renderer: CardRenderer, media: PackageMedia) {
+    init(
+        id: CardID, numbers: StudyNumbers, renderer: CardRenderer, media: PackageMedia
+    ) {
         self.id = id
+        self.numbers = numbers
         self.renderer = renderer
         self.media = media
     }

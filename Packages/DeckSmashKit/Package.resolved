@@ -1,5 +1,5 @@
 {
-  "originHash" : "a85452f23c1b94a71b0229b6f19e9e073c9ff36225c050a2fd03311de6094bbb",
+  "originHash" : "13efc927035e175faec5e2813d3cd47f2176245b052727d5449232dd825cf06d",
   "pins" : [
     {
       "identity" : "grdb.swift",
@@ -8,6 +8,15 @@
       "state" : {
         "revision" : "ba709ef3c4976c5bde0eea7e997d6a7e31ac1c8d",
         "version" : "7.12.1"
+      }
+    },
+    {
+      "identity" : "swift-fsrs",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/open-spaced-repetition/swift-fsrs",
+      "state" : {
+        "revision" : "74cb02977ba94dd505aa2a13149238b5f5d48a1b",
+        "version" : "6.0.0"
       }
     },
     {

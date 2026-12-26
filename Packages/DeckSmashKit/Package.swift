@@ -16,6 +16,7 @@ let package = Package(
         .package(url: "https://github.com/groue/GRDB.swift", exact: "7.12.1"),
         .package(url: "https://github.com/meta/zstd", exact: "1.6.0"),
         .package(url: "https://github.com/weichsel/ZIPFoundation", exact: "0.9.21"),
+        .package(url: "https://github.com/open-spaced-repetition/swift-fsrs", exact: "6.0.0"),
     ],
     targets: [
         .target(name: "Domain"),
@@ -24,6 +25,7 @@ let package = Package(
             name: "Infrastructure",
             dependencies: [
                 "Application", "Domain", "ZIPFoundation",
+                .product(name: "FSRS", package: "swift-fsrs"),
                 .product(name: "GRDB", package: "GRDB.swift"),
                 .product(name: "libzstd", package: "zstd"),
             ]

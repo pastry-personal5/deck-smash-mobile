@@ -45,8 +45,8 @@ import Testing
         ]
         try await importDeck.save(files, renames: [:], at: moment(5))
         #expect(try library.snapshot().packages.map(\.file) == ["31.apkg", "11.apkg"])
-        let decks = try await BrowseLibrary(store: library.store).decks()
-        #expect(decks.map(\.name) == ["unit11", "unit-31"])
+        let decks = try await BrowseLibrary(store: library.store).decks(at: moment(5))
+        #expect(decks.map(\.deck.name) == ["unit11", "unit-31"])
 
         // Again, nothing is left to do.
         #expect(try await !importDeck.preview(files).hasChanges)

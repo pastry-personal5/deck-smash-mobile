@@ -32,6 +32,9 @@ import Testing
         #expect(expected.decks.map(\.name) == ["12", "13", "14", "B", "D"])
         #expect(expected.packages.allSatisfy { $0.isOnDevice && $0.hasCards })
         #expect(expected.reviews.joined().count == 9)
+        #expect(expected.cards.compactMap(\.schedule).count == 5)
+        // With the card of the removed deck.
+        #expect(expected.studied.started == 6)
 
         let other = try TestLibrary()
         let journal = try await other.openJournal()

@@ -39,6 +39,9 @@ public protocol StoreTables {
     /// Every note of a package, once for each deck that has a card of it.
     func notes(in package: String) throws -> [DeckNote]
     func save(_ review: Review) throws
+    /// Replaces the card's schedule.
+    func save(_ schedule: Schedule, of card: CardID) throws
+    /// Deletes the schedules too.
     func deleteReviews() throws
     /// Makes the decks and cards from the saved contents of these packages, and deletes the
     /// contents of all others.
@@ -54,19 +57,8 @@ public protocol StoreTables {
     func note(of card: DeckCard) throws -> (note: Note, type: NoteType)?
     /// In time order.
     func reviews(of card: CardID) throws -> [Review]
-}
-
-/// A card, and the package its note comes from.
-public struct DeckCard: Hashable, Sendable {
-    public let id: CardID
-    public let package: String
-    public let noteID: Int64
-
-    public init(id: CardID, package: String, noteID: Int64) {
-        self.id = id
-        self.package = package
-        self.noteID = noteID
-    }
+    /// Counts cards of deleted decks as started. Their siblings are not known any more.
+    func studied(on days: ClosedRange<StudyDay>) throws -> StudiedToday
 }
 
 /// A package in use. It is waiting unless both are true.

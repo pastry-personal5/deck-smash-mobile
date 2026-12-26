@@ -4,17 +4,19 @@ import Domain
 public actor Journal {
     private let store: any Store
     private let library: any PackageLibrary
+    private let scheduler: any Scheduler
 
-    private init(store: any Store, library: any PackageLibrary) {
+    private init(store: any Store, library: any PackageLibrary, scheduler: any Scheduler) {
         self.store = store
         self.library = library
+        self.scheduler = scheduler
     }
 
     /// Repairs what a crash, an app update or a restored backup left behind.
     public static func open(
-        store: any Store, library: any PackageLibrary
+        store: any Store, library: any PackageLibrary, scheduler: any Scheduler
     ) async throws -> Journal {
-        let journal = Journal(store: store, library: library)
+        let journal = Journal(store: store, library: library, scheduler: scheduler)
         try await journal.refresh(rebuilding: store.read { try $0.needRebuild() })
         return journal
     }
@@ -162,13 +164,9 @@ public actor Journal {
 
             let isRenamed = state.renames != before.renames
             if isRenamed { try tables.deleteReviews() }
-            for entry in rebuilding || isRenamed ? try tables.reviews() : added {
-                guard case .review(let card, let grade) = entry.event else { continue }
-                let deck = state.name(of: card.deck, at: entry.stamp)
-                let id = CardID(deck: deck, guid: card.guid, number: card.number)
-                try tables.save(
-                    Review(id: entry.id, card: id, moment: entry.moment, grade: grade))
-            }
+            try save(
+                reviews: rebuilding || isRenamed ? try tables.reviews() : added, state: state,
+                in: tables)
 
             guard refreshing || !files.isEmpty || added.contains(where: \.isChange) else {
                 return nil
@@ -184,5 +182,25 @@ public actor Journal {
         }
         // The change is saved. A file that cannot be deleted now goes at the next start.
         if let shown { for hash in kept.subtracting(shown) { try? library.delete(hash) } }
+    }
+
+    /// Saves the reviews among these entries, and the new schedules of their cards.
+    private func save(
+        reviews entries: [LogEntry], state: LogState, in tables: any StoreTables
+    ) throws {
+        var graded: Set<CardID> = []
+        for entry in entries {
+            guard case .review(let card, let grade) = entry.event else { continue }
+            let deck = state.name(of: card.deck, at: entry.stamp)
+            let id = CardID(deck: deck, guid: card.guid, number: card.number)
+            try tables.save(Review(id: entry.id, card: id, moment: entry.moment, grade: grade))
+            graded.insert(id)
+        }
+        // From all reviews, because a new one can lie before others.
+        for card in graded {
+            if let schedule = try scheduler.schedule(tables.reviews(of: card)) {
+                try tables.save(schedule, of: card)
+            }
+        }
     }
 }
