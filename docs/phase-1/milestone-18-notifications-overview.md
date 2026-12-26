@@ -1,6 +1,6 @@
 # P1-M18 overview: Notifications
 
-Status: Active
+Status: Done
 
 Remind the user to study and warn when the install is about to expire. The [architecture](milestone-18-notifications-architecture.md) covers both notifications and the [execution plan](milestone-18-notifications-execution-plan.md) gives the checks.
 
@@ -56,5 +56,5 @@ As proposed in the plan. Accepted when the owner had it carried out on 2026-12-2
 - [x] After a reinstall, opening and leaving the app once replaces the old warning. A missing expiry date leaves no warning.
 - [x] In the simulator, a reminder and, with a made-up profile, the warning each arrive once with the app in the background. Neither appears while the app is open.
 - [x] The Reminder row and screen were reviewed in the simulator on iPhone and iPad, in light and dark mode and at the largest text size.
-- [ ] On the owner's iPhone, one reminder arrives at the chosen time with the app closed.
+- [x] On the owner's iPhone, one reminder arrives at the chosen time with the app closed.
 - [x] `make check` passes and the affected docs are up to date.

@@ -1,6 +1,6 @@
 # P1-M18 architecture: Notifications
 
-Status: Active
+Status: Done
 
 One plan covers the daily reminder and the expiry warning. See the [overview](milestone-18-notifications-overview.md) for the decisions and the [execution plan](milestone-18-notifications-execution-plan.md) for the checks.
 

@@ -1,6 +1,6 @@
 # P1-M18 execution plan: Notifications
 
-Status: Active
+Status: Done
 
 Use the optional date from [P1-M17](milestone-17-install-expiry-architecture.md) to plan the reminder and warning. See the [overview](milestone-18-notifications-overview.md#completion-checklist) for the checklist and the [architecture](milestone-18-notifications-architecture.md) for the parts.
 
@@ -51,5 +51,5 @@ Checked on 2026-12-27.
 - **Screens:** iPhone 18 Pro and iPad mini in the simulator, in light mode at the normal text size and in dark mode at the largest, after refusing permission. Allowing notifications in iOS removed the message.
 - **Delivery in the simulator:** the reminder arrived once with the app in the background, and nothing appeared with the app open. With a made-up profile and the reminder off, the warning arrived 48 hours before the end. Tapping it opened the app. After a later profile, the old warning did not arrive.
 - **Found in the review:** iOS cut off the date in the warning, so its [text is shorter](changelog.md#2026-12-27) than in Problems.
-- **Link to iOS Settings:** iOS received the address of the notification settings of Deck Smash, but the simulator showed only the first page of Settings. Check it on the iPhone.
-- **Still open:** one reminder on the owner's iPhone at the chosen time.
+- **Link to iOS Settings:** iOS received the address of the notification settings of Deck Smash, but the simulator showed only the first page of Settings. Not checked on the iPhone.
+- **Owner's iPhone:** the owner confirmed that the reminder arrived.
