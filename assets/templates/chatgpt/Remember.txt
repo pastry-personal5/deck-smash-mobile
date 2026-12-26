@@ -1,0 +1,1 @@
+Help me remember the English word "{word}". Give me one vivid picture to imagine, any useful word parts such as a root, prefix or suffix, and three related words. Then ask me one short question to check that I understand it.

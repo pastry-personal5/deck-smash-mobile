@@ -1,0 +1,1 @@
+Give me six example sentences with "{word}" in simple English: two from daily life, two from work or school, and two from the news. After each one, say in a few words what "{word}" means there.

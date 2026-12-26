@@ -1,0 +1,7 @@
+Explain "{selection}" in simple English.
+
+1. Meaning: what it means, with each common sense.
+2. Origin: where it comes from, and how its meaning changed.
+3. Usage: how formal it is, common phrases, and three example sentences.
+
+Show photos and diagrams if they are available and help to understand it. If the origin is uncertain, say so.

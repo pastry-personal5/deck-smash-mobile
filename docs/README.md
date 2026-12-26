@@ -30,6 +30,18 @@ Every doc, one line each. Read only the one you need. The rules for writing docs
 | [P1-M12 overview](phase-1/milestone-12-sync-overview.md) | What sync must do, what was decided for it, and the checklist |
 | [P1-M12 architecture](phase-1/milestone-12-sync-architecture.md) | How entries and deck files travel through the sync folder |
 | [P1-M12 execution plan](phase-1/milestone-12-sync-execution-plan.md) | The order of work, and how each step is checked |
+| [P1-M13 overview](phase-1/milestone-13-ipad-layout-overview.md) | What the iPad layout must do, what is proposed for it, and the checklist |
+| [P1-M13 architecture](phase-1/milestone-13-ipad-layout-architecture.md) | How one app model serves the wide and the narrow layout |
+| [P1-M13 execution plan](phase-1/milestone-13-ipad-layout-execution-plan.md) | The order of work, and how each step is checked |
+| [P1-M14 overview](phase-1/milestone-14-managing-decks-overview.md) | What managing decks must do, what is proposed for it, and the checklist |
+| [P1-M14 architecture](phase-1/milestone-14-managing-decks-architecture.md) | How decks are deleted, settings changed and all decks counted together |
+| [P1-M14 execution plan](phase-1/milestone-14-managing-decks-execution-plan.md) | The order of work, and how each step is checked |
+| [P1-M15 overview](phase-1/milestone-15-ask-ai-overview.md) | What Ask AI must do, what was decided for it, and the checklist |
+| [P1-M15 architecture](phase-1/milestone-15-ask-ai-architecture.md) | How a word or a selection becomes a prompt for ChatGPT |
+| [P1-M15 execution plan](phase-1/milestone-15-ask-ai-execution-plan.md) | The order of work, and how each step is checked |
+| [P1-M16 overview](phase-1/milestone-16-sound-and-reminders-overview.md) | What sound choices and reminders must do, what is proposed for them, and the checklist |
+| [P1-M16 architecture](phase-1/milestone-16-sound-and-reminders-architecture.md) | How notifications are planned and the expiry date is read |
+| [P1-M16 execution plan](phase-1/milestone-16-sound-and-reminders-execution-plan.md) | The order of work, and how each step is checked |
 | [Phase 1 changelog](phase-1/changelog.md) | Changes of plan, and departures from execution plans |
 | [Development process](development-process.md) | Phases, milestones, plan files, and what each status means |
 | [Contribution guide](contribution-guide.md) | Setup, checks and commit messages |

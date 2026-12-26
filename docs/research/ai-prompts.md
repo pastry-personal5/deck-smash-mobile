@@ -20,6 +20,8 @@ A link cannot send the prompt by itself. Apple's Shortcuts app might, but it nee
 
 **Each template is a pair: one AI app and one prompt text.** The same task can have several templates, one for each app. For example, "Explain" can have one text for Claude and another for ChatGPT. The owner decided this on 2026-12-25.
 
+**ChatGPT is the only AI app for now,** decided by the owner on 2026-12-26. A prompt can hold the card's word and the text selected on the card. The templates are files in [`assets/templates`](../../assets/templates/README.md), one folder for each AI app. They are not in the code, and the app has no form to write them. This replaces the list kept by the user, described above, and its sync. The details are in the [plan of P1-M15](../phase-1/milestone-15-ask-ai-overview.md).
+
 **The rest is planned when this feature's milestone starts.** The owner gave one direction: Settings lists the AI apps Deck Smash can connect to, and the ones available on that device.
 
 To check then: iOS says whether an app is installed [only if our app declares that app's URL scheme](https://developer.apple.com/documentation/uikit/uiapplication/canopenurl(_:)) in advance. We have not looked up the schemes of ChatGPT and Claude.
@@ -35,6 +37,22 @@ To check then: iOS says whether an app is installed [only if our app declares th
 - Both companies list these addresses as ones their iPhone apps open. We checked their published link files.
 - If the app is not installed, the link opens in the browser.
 - **Claude Code is made for coding work.** It needs a plan that includes it. For questions about a word, the normal Claude chat fits better.
+
+## Gemini and Muse
+
+Researched on 2026-12-26, because the owner asked. Nothing was tried on an iPhone.
+
+| | ChatGPT | Gemini | Muse, by Meta |
+|---|---|---|---|
+| Link with a prompt | Works | None found that works | None found |
+| Chat links that open the iPhone app, by the company's own list | `chatgpt.com/` with `q` or `prompt` | `gemini.google.com/chat`, no prompt named | `muse.ai/chat`, no prompt named |
+
+- **Gemini:** [one tester](https://dev.to/davidgomezdev/how-to-open-chatgpt-claude-gemini-perplexity-and-mistral-with-a-prompt-from-a-link-tested-5db) found no reliable link with a prompt in November 2026. In a [post on Google's forum](https://discuss.ai.google.dev/t/opening-gemini-from-a-link-or-button-with-a-prompt-what-works-today/204335), the same person says that a link did not carry a prompt over on iPhone or Android, and that Google documents none. Browser extensions that add one do not help on an iPhone.
+- **Muse** is Meta's personal agent at [muse.ai](https://muse.ai), apart from the Meta AI app. We found no page about links with a prompt. Third-party guides disagree about the countries where it is offered.
+- **Muse acts on the user's behalf,** by Meta's description. Text from a stranger's deck is a greater risk there than in a chat.
+- **What might work for both:** copy the prompt, open the app, and let the user paste it. For Gemini, use `/chat`. The usual advice is `/app`, but the iPhone app's list does not have that address on its own, so it probably opens the browser.
+
+The lists are the `apple-app-site-association` files of each site, read on the same day. They say which addresses an app takes, not what it does with them.
 
 ## Not chosen: sending automatically with Shortcuts
 

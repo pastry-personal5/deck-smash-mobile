@@ -1,0 +1,1 @@
+Which English words are easily confused with "{word}"? Pick up to three. For each one, explain the difference in simple English and give one example sentence for both words.
