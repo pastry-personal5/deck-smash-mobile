@@ -7,6 +7,7 @@ import Observation
 struct Services: Sendable {
     let browse: BrowseLibrary
     let importDeck: ImportDeck
+    let study: @Sendable (_ deck: String) -> StudySession
 }
 
 enum StartupProblem: Equatable {
@@ -32,11 +33,13 @@ final class AppModel {
         case failed(StartupProblem)
     }
 
-    enum Screen { case home, importing }
+    enum Screen { case home, importing, study }
 
     private(set) var state = State.starting
     private(set) var decks: [Deck] = []
-    var screen = Screen.home
+    /// Leaving Study closes the card.
+    var screen = Screen.home { didSet { if screen != .study { study = nil } } }
+    private(set) var study: StudyModel?
     let imports = ImportModel()
 
     private let open: @Sendable () async throws -> Services
@@ -66,6 +69,14 @@ final class AppModel {
         }
     }
 
+    func open(_ deck: Deck) {
+        guard let services else { return }
+        study = StudyModel(
+            session: services.study(deck.name),
+            onFailure: { [weak self] in self?.fail($0) })
+        screen = .study
+    }
+
     /// Puts the damaged data aside and starts with an empty app.
     func startOver() async {
         do {
@@ -91,6 +102,7 @@ final class AppModel {
         // A fresh start needs the database closed.
         services = nil
         imports.importDeck = nil
+        screen = .home
         state = .failed(StartupProblem(error))
     }
 }

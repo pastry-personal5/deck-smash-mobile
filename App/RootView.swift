@@ -29,9 +29,15 @@ struct MainView: View {
                 Group {
                     switch model.screen {
                     case .home:
-                        HomeView(decks: model.decks) { model.screen = .importing }
+                        HomeView(decks: model.decks, open: model.open) {
+                            model.screen = .importing
+                        }
                     case .importing:
                         ImportView { model.imports.open($0) }
+                    case .study:
+                        if let study = model.study {
+                            StudyView(model: study) { model.screen = .home }
+                        }
                     }
                 }
                 .toolbar {

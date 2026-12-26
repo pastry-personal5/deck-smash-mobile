@@ -47,7 +47,7 @@ check: ## Check format, lint and the tests whose code changed. All tests: make -
 	@echo 'All checks passed.'
 
 $(PASSED)/test-kit: Makefile $(shell find $(KIT)/Package.swift $(KIT)/Sources $(KIT)/Tests)
-$(PASSED)/test-app: Makefile project.yml $(shell find App AppTests $(KIT)/Package.swift $(KIT)/Sources)
+$(PASSED)/test-app: Makefile project.yml $(shell find App AppTests assets $(KIT)/Package.swift $(KIT)/Sources $(KIT)/Tests/InfrastructureTests/Decks)
 # Dated before the run, so that an edit made during the run is tested next time.
 $(PASSED)/%:
 	@mkdir -p $(PASSED) && touch $@.started

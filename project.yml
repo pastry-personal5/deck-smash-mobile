@@ -67,6 +67,9 @@ targets:
       - path: Packages/DeckSmashKit/Tests/InfrastructureTests/Decks
         type: folder
         buildPhase: resources
+      - path: assets/sample-decks
+        type: folder
+        buildPhase: resources
     dependencies:
       - target: DeckSmash
     settings:

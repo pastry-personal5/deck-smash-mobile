@@ -3,13 +3,21 @@ import SwiftUI
 
 struct HomeView: View {
     let decks: [Deck]
+    let open: (Deck) -> Void
     let importDecks: () -> Void
 
     var body: some View {
         List(decks, id: \.name) { deck in
-            Text(deck.name)
-                .lineLimit(2)
-                .truncationMode(.middle)
+            Button {
+                open(deck)
+            } label: {
+                Text(deck.name)
+                    .lineLimit(2)
+                    .truncationMode(.middle)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            // The usual style would colour the name.
+            .foregroundStyle(.primary)
         }
         .listStyle(.plain)
         .overlay {

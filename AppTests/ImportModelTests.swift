@@ -115,4 +115,19 @@ import Testing
         try await waitForPreview()
         #expect(model.didFail)
     }
+
+    @Test func namesWhatCannotBeShown() async throws {
+        _ = try await start()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let resources = try #require(Bundle(for: Marker.self).resourceURL)
+        model.open([resources.appending(path: "sample-decks/card-features.apkg")])
+        try await waitForPreview()
+        let rows = try #require(model.preview?.rows)
+        #expect(Words.lines(for: rows[0]) == ["13 cards, new"])
+        #expect(
+            Words.lines(for: rows[1])[1]
+                == "1 card uses typed answers, which Deck Smash cannot show. "
+                + "The rest of each card is shown.")
+        #expect(Words.lines(for: rows[2])[1] == "1 card uses scripts, which Deck Smash cannot run.")
+    }
 }

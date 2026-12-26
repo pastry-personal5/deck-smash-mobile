@@ -28,6 +28,7 @@ extension Services {
         let journal = try await Journal.open(store: store, library: library)
         return Services(
             browse: BrowseLibrary(store: store),
-            importDeck: ImportDeck(store: store, library: library, journal: journal))
+            importDeck: ImportDeck(store: store, library: library, journal: journal),
+            study: { StudySession(deck: $0, store: store, library: library) })
     }
 }
