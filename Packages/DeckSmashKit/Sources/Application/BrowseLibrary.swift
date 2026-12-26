@@ -37,6 +37,18 @@ public struct BrowseLibrary: Sendable {
         public let group: DeckGroups.Group
     }
 
+    public struct WordFields: Equatable, Identifiable, Sendable {
+        public let id: Int64
+        public let name: String
+        public let deck: String
+        public let fields: [String]
+
+        public func field(chosen: String?) -> String? {
+            if let chosen, fields.contains(chosen) { return chosen }
+            return fields.first
+        }
+    }
+
     private let store: any Store
 
     public init(store: any Store) { self.store = store }
@@ -104,6 +116,25 @@ public struct BrowseLibrary: Sendable {
                 imported: latest.stamp.time, files: packages.map(\.file),
                 alsoInFiles: sorted(inFiles),
                 alsoDeleted: sorted(group.decks.subtracting(inFiles)), group: group)
+        }
+    }
+
+    @concurrent
+    public func noteTypes() async throws -> [WordFields] {
+        try store.read { tables in
+            var types: [Int64: WordFields] = [:]
+            for (type, deck) in try tables.noteTypesInUse() {
+                let earlier = types[type.id]
+                var fields = earlier?.fields ?? []
+                var seen = Set(fields)
+                fields += type.fields.filter { seen.insert($0).inserted }
+                types[type.id] = WordFields(
+                    id: type.id, name: earlier?.name ?? type.name, deck: earlier?.deck ?? deck,
+                    fields: fields)
+            }
+            return types.values.sorted { lhs, rhs in
+                lhs.name == rhs.name ? lhs.id < rhs.id : lhs.name < rhs.name
+            }
         }
     }
 

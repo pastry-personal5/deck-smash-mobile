@@ -36,6 +36,22 @@ import WebKit
         return counts
     }
 
+    @Test func readsSelectionFromAnIsolatedWorld() async throws {
+        let cards = try await SampleDeck().cards("3 Harmful")
+        let card = try #require(cards.first)
+        let page = try await CardPage(openLink: { _ in }, play: { _ in })
+        await page.show(
+            "<p>한국어 첫째 줄<br>Second line</p><script>document.body.innerText = 'bad'</script>",
+            media: card.media)
+        #expect(await page.selectedText() == "")
+        try await page.page.callJavaScript(
+            "getSelection().selectAllChildren(document.querySelector('p'))",
+            contentWorld: .defaultClient)
+        #expect(await page.selectedText() == "한국어 첫째 줄\nSecond line")
+        await page.show("<p>Another card</p>", media: card.media)
+        #expect(await page.selectedText() == "")
+    }
+
     @Test func harmfulCardsDoNothing() async throws {
         var pages: [CardPage] = []
         let counts = try await connections { html, card in

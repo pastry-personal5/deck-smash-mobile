@@ -15,7 +15,11 @@ targets:
   DeckSmash:
     type: application
     platform: iOS
-    sources: [App]
+    sources:
+      - App
+      - path: assets/templates
+        type: folder
+        buildPhase: resources
     dependencies:
       - package: DeckSmashKit
         products: [Domain, Application, Infrastructure]

@@ -51,7 +51,8 @@ final class TestLibrary {
     /// Writes a deck file in the oldest format and opens it.
     /// `front` is the front of the forward card.
     func deckFile(
-        _ words: [Word], autoplay: Bool = true, front: String = ""
+        _ words: [Word], autoplay: Bool = true, front: String = "",
+        noteType: Int64 = 1, typeName: String = "N", fields: [String] = ["W"]
     ) async throws -> DeckFile {
         let database = url.appending(path: "\(UUID().uuidString).db")
         let queue = try DatabaseQueue(path: database.path)
@@ -59,6 +60,14 @@ final class TestLibrary {
         let decks = names.enumerated().map { #""\#($0 + 1)":{"name":"\#($1)","conf":1}"# }
         let templates =
             #"[{"name":"F","qfmt":"\#(front)","afmt":""},{"name":"B","qfmt":"","afmt":""}]"#
+        let fieldJSON = try JSONEncoder().encode(fields.map { ["name": $0] })
+        let nameJSON = try JSONEncoder().encode(typeName)
+        guard let fieldsText = String(data: fieldJSON, encoding: .utf8),
+            let name = String(data: nameJSON, encoding: .utf8)
+        else { throw CocoaError(.fileReadInapplicableStringEncoding) }
+        let model = """
+            {"\(noteType)":{"name":\(name),"css":"","flds":\(fieldsText),"tmpls":\(templates)}}
+            """
         try await queue.write { database in
             try database.execute(
                 sql: """
@@ -72,12 +81,12 @@ final class TestLibrary {
                 sql: "INSERT INTO col VALUES (11, ?, ?, ?)",
                 arguments: [
                     "{\(decks.joined(separator: ","))}", #"{"1":{"autoplay":\#(autoplay)}}"#,
-                    #"{"1":{"name":"N","css":"","flds":[{"name":"W"}],"tmpls":\#(templates)}}"#,
+                    model,
                 ])
             for (index, word) in words.enumerated() {
                 try database.execute(
-                    sql: "INSERT INTO notes VALUES (?, ?, 1, ?, ?)",
-                    arguments: [index, word.guid, word.modified, word.text])
+                    sql: "INSERT INTO notes VALUES (?, ?, ?, ?, ?)",
+                    arguments: [index, word.guid, noteType, word.modified, word.text])
                 for number in 0...1 {
                     let deck = number == 0 ? word.deck : word.backwardDeck ?? word.deck
                     try database.execute(

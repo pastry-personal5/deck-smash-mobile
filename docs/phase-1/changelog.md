@@ -6,6 +6,8 @@ Changes of plan in [Phase 1](phase-1.md), newest first: milestones reordered or 
 
 ## 2026-12-26
 
+- **P1-M15, order of work:** the owner approved implementation with the P1-M14 Files picker check and M15 phone probe results still open.
+
 - **P1-M14, asking again before deleting:** the plan asked again if the group had changed in any way. It asks only if the group has grown, because a deck that is already gone needs no new answer.
 - **P1-M14, a deck gone before study starts:** the plan did not cover it. The app goes Home, as for a renamed deck.
 - **P1-M14, typing the daily limit:** not in the plan. The simulator review found that a tap put the cursor before the number, so tapping now selects it.

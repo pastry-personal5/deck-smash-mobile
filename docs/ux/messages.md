@@ -158,6 +158,10 @@ If the deck still has new cards, a second line can follow:
 | Missing media | Missing: *1 clip, 2 images* |
 | Unsupported feature | Not shown: *typed answer* |
 
+### Ask AI
+
+- When a prompt is copied: "Too long for a link. The prompt was copied, so paste it in ChatGPT."
+
 ### Unsupported features
 
 The same names are used in the import preview and in the card warning.

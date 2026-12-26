@@ -43,7 +43,7 @@ Arrows show who may import whom. Nothing points outward.
 
 ## Folders
 
-So far Home, Today, Manage Decks, Import, Ready, Study, Problems, Settings with New Cards, Appearance and Sync, the package reader, the log and database, scheduling, and the sync folder exist. The other folders inside `App/` and `Infrastructure/` come with the first feature that needs them.
+So far Home, Today, Manage Decks, Import, Ready, Study, Problems, Settings with New Cards, Appearance, Ask AI and Sync, the package reader, the log and database, scheduling, and the sync folder exist. The other folders inside `App/` and `Infrastructure/` come with the first feature that needs them.
 
 ```text
 Makefile                     every command; run `make` to list them
@@ -88,7 +88,8 @@ Packages/DeckSmashKit/
 | `StudyQueue` | Chooses the next card of one deck, and counts what is left |
 | `CardRenderer` | Fills a template and adds the [page defaults](ux-design.md#how-cards-look) for light or dark mode and text size. Returns the HTML, the sounds in order, and a list of anything unsupported. [Details](phase-1/milestone-09-showing-cards-architecture.md#the-renderer) |
 | `Settings` | The current settings, taken from the log |
-| `PromptTemplate` | Cleans the word and fills it into an [AI prompt](research/ai-prompts.md) |
+| `CardWord` | Extracts plain text from the chosen field of a note |
+| `PromptTemplate` | Fills the word and selected text into an [AI prompt](research/ai-prompts.md) |
 
 **Queue rules**
 
@@ -116,8 +117,8 @@ In steps 2 and 3, skip a card if a **sibling** in any deck was already studied t
 | `StudySession` | For one deck: gives the next card, the three numbers, tomorrow's counts and the next due date. Says when the deck is done, or was renamed or deleted on another device. Records a grade, which is final |
 | `FindProblems` | Looks through all decks for missing media, clips that cannot be played and unsupported features. [Details](phase-1/milestone-11-studying-architecture.md#problems) |
 | `SyncWithFolder` | Exchanges entries and packages with the iCloud Drive folder |
-| `ChangeSetting` | Records a new daily limit, choice for other apps' sound, prompt template or word field. The reminder time is not one of these: each device keeps its own |
-| `BrowseLibrary` | Lists decks with their three numbers, the totals for all decks, the details of a deck, and the files that are not ready. Sorts decks by the numbers in the name, then by the name, because sorting as text would put `unit-31` before `unit11` |
+| `ChangeSetting` | Records a new daily limit, choice for other apps' sound or word field. The reminder time is not one of these: each device keeps its own |
+| `BrowseLibrary` | Lists decks with their three numbers, the totals for all decks, the details of a deck, the files that are not ready, and the note types used by cards. Sorts decks by the numbers in the name, then by the name, because sorting as text would put `unit-31` before `unit11` |
 
 All changes go through one shared type, `Journal`. In a single database transaction it saves the entries, updates the tables they affect, and recalculates the affected cards. Grading, import and sync therefore cannot disagree about what an entry means. It is an actor, and no change contains an `await`, so changes run one at a time.
 
@@ -144,7 +145,7 @@ All changes go through one shared type, `Journal`. In a single database transact
 - **Cards** are shown in SwiftUI's `WebPage`. Images load through a private `deck://` address, answered by `PackageLibrary`.
 - **The open card outlives the Study screen.** The app holds it, not the view, so the user can visit Today or Settings and come back to the same side. It is not saved: if iOS closes the app, it opens on Home.
 - **Play buttons inside a card** are ordinary links such as `play:2`. The app catches the tap, so the card needs no script.
-- **AI prompts:** each template is paired with one AI app. The app builds that app's link and opens it. All link formats sit in one file, because they can change without notice. The Settings screen for AI apps is [planned later](research/ai-prompts.md#decision).
+- **Ask AI** reads bundled prompt templates and opens a fixed ChatGPT link with the filled prompt. Longer prompts go to the clipboard. Settings shares the choice of word field for each note type through the log. See the [Ask AI design](phase-1/milestone-15-ask-ai-architecture.md).
 - **Appearance** is kept in `UserDefaults`, because each device has its own. The log holds only what devices share.
 - **Reminders and the 7-day expiry warning** are local notifications. iOS runs no code when one appears, so the app cannot check for cards at that moment. Each time the user leaves it, the app schedules one reminder a day from the next day with cards until the expiry date.
 - **Two layouts.** A wide window shows Home and Study in a `NavigationSplitView`. Everything else, and every narrow window, uses a `NavigationStack`. The state is the same for both, and the open card's `WebPage` [moves between them](phase-1/milestone-13-ipad-layout-architecture.md#the-page-moves).

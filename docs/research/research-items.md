@@ -83,7 +83,7 @@ Decided 2026-12-25, except where another date is given.
 
 ## Still open
 
-One topic is postponed until its milestone starts: [how Settings lists AI apps](ai-prompts.md#decision).
+An app list in Settings can be revisited if Ask AI adds a second app. [P1-M15 settings](../phase-1/milestone-15-ask-ai-overview.md#the-settings-screen).
 
 The iPhone checks were done in [P1-M5](../phase-1/milestone-05-iphone-tests-overview.md), and all of them passed: the [iCloud Drive folder](icloud-sync.md#tested-on-an-iphone), the [AI prompt links](ai-prompts.md#tested-on-an-iphone) and automatic [audio](cards-and-scheduling.md#audio).
 

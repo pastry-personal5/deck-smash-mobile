@@ -56,6 +56,9 @@ enum Words {
     }
 
     /// The line above a card.
+    static let promptCopied =
+        "Too long for a link. The prompt was copied, so paste it in ChatGPT."
+
     struct Warning: Hashable {
         var lines: [String] = []
         /// The missing files.

@@ -48,6 +48,15 @@ final class CardPage {
         await load()
     }
 
+    /// Reads the current side, with the deck's own scripts still off.
+    func selectedText() async -> String? {
+        let address = side?.address
+        let selected = try? await page.callJavaScript(
+            "return getSelection().toString()", contentWorld: .defaultClient)
+        guard side?.address == address else { return nil }
+        return selected as? String
+    }
+
     private func load() async {
         guard let side else { return }
         navigation.expected = side.address

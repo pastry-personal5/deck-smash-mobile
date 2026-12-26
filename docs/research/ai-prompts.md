@@ -6,7 +6,7 @@ A button on a card that opens an AI app on the phone with a prompt about that ca
 
 ## The feature
 
-1. The user keeps a list of prompt templates, each with a placeholder for the word or expression. Each template belongs to one AI app.
+1. Deck Smash reads a list of prompt templates with slots for the word or selection. Each template belongs to one AI app.
 2. On the answer, the user opens the [Ask AI](../ux-design.md#ask-ai) menu and picks a template.
 3. Deck Smash puts the word into the template and opens that template's AI app with the prompt.
 
@@ -22,9 +22,7 @@ A link cannot send the prompt by itself. Apple's Shortcuts app might, but it nee
 
 **ChatGPT is the only AI app for now,** decided by the owner on 2026-12-26. A prompt can hold the card's word and the text selected on the card. The templates are files in [`assets/templates`](../../assets/templates/README.md), one folder for each AI app. They are not in the code, and the app has no form to write them. This replaces the list kept by the user, described above, and its sync. The details are in the [plan of P1-M15](../phase-1/milestone-15-ask-ai-overview.md).
 
-**The rest is planned when this feature's milestone starts.** The owner gave one direction: Settings lists the AI apps Deck Smash can connect to, and the ones available on that device.
-
-To check then: iOS says whether an app is installed [only if our app declares that app's URL scheme](https://developer.apple.com/documentation/uikit/uiapplication/canopenurl(_:)) in advance. We have not looked up the schemes of ChatGPT and Claude.
+Ask AI in Settings holds the word-field choice. The app list proposed by the owner can be revisited when a second AI app is supported.
 
 ## Opening with a link
 
@@ -68,11 +66,11 @@ Drawbacks: the user must create each shortcut by hand, the Shortcuts app appears
 
 - **Which field is the word?** ai-anki-deck-creator decks have a `Headword` field. For other decks, use the first field and let the user change it once per note type.
 - **Clean the word.** Remove HTML and `[sound:…]` tags, and use the answer text of cloze deletions.
-- **Limit the length.** The November test advises staying under about 2,000 characters after encoding.
+- **Limit the length.** Deck Smash uses 4,000 characters after encoding, the longest working length in the [P1-M15 probe](#p1-m15-probe).
 - **Decks are untrusted.** Text from a stranger's deck ends up in the prompt. Reviewing it before sending protects the user.
-- **Offer "Copy prompt"** in case a link stops working. The ChatGPT link can change without notice.
-- **Privacy.** The word leaves the phone only when the user taps the button.
-- **Sync.** Templates belong in the [iCloud Drive folder](icloud-sync.md) with the other settings.
+- **Copy long prompts.** Deck Smash copies prompts that exceed its link limit and shows how to paste them in ChatGPT.
+- **Privacy.** Choosing a template hands its filled prompt to ChatGPT or the browser. The user sends the draft from there.
+- **Sync.** The word-field choice is shared. Each installation carries its own templates.
 
 ## Tested on an iPhone
 
@@ -83,6 +81,14 @@ Tested on the owner's iPhone on 2026-12-26 with a throwaway app, with both AI ap
 - **Coming back showed the same card and side.** iOS had not closed the app in between.
 
 Not tested: the Claude Code link, long prompts, and a phone without the AI app.
+
+## P1-M15 probe
+
+The owner tested links from SwiftUI's `openURL` on the iPhone. The 4,000-character prompt worked and the 8,000-character prompt failed. The probe counted the encoded prompt, including Korean, quotes, line breaks and query punctuation.
+
+The probe passed all four URLs to iOS and became active again after each attempt. At 8,000 characters, iOS still reported accepting the URL. The owner checked whether the draft arrived.
+
+The owner selected `첫째` by touch. The selection handles appeared while the live readout stayed empty. Tapping Ask AI and then Read Selection returned `첫째` in the menu item's action.
 
 ## Claude Code's warning on filled-in prompts
 

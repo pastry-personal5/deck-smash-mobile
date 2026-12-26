@@ -189,7 +189,7 @@ Question                                 Answer
 
 ### Ask AI
 
-A button at the top right that opens a menu of the user's [prompt templates](research/ai-prompts.md). It appears only with the answer, because a prompt would reveal the word on Korean to English cards. It is hidden until there is a template.
+On an answer with a word, the button at the top right opens a menu of [prompt templates](research/ai-prompts.md). Choosing a template shares the prompt with ChatGPT. Safari can submit it immediately. Explain uses selected text when there is a selection. If the prompt is too long, the app copies it and shows a message above the card.
 
 ### Sound
 
@@ -440,7 +440,7 @@ Import                                   Import preview
 
 ## Settings
 
-Settings is a short list. Each row shows its current value and opens a screen of its own.
+Settings is a short list. Each row opens a screen of its own and can show its current value.
 
 ```text
 Settings                                 Sync
@@ -449,6 +449,7 @@ Settings                                 Sync
 |                                   |    |                                   |
 | New Cards                   20  > |    | Sync folder            Deck Smash |
 | Appearance                Auto  > |    | Last sync                   19:42 |
+| Ask AI                          > |    |                                   |
 | Sound  Lower music, pause talk  > |    |                                   |
 | Reminder                 08:00  > |    | Sync Now                          |
 | Sync                     19:42  > |    | Change Sync Folder                |
@@ -512,6 +513,7 @@ Sound
 |---|---|
 | **New Cards** | New cards a day: a whole number from 0 to 999. 0 stops new cards. Tapping it selects the number, so typing replaces it. It is saved when editing ends, the screen closes or the user leaves the app. An empty field brings the old value back |
 | **Appearance** | Auto, Dark or Light. Auto follows iOS and is the default. Also the text size of answers: 70% to 100% of the deck's size in steps of 5, 85% at first, with a line of sample text. Each device keeps its own |
+| **Ask AI** | The word field for each kind of note in the library. Tapping a field opens its choices. The first field is used by default. Shared by the user's devices |
 | **Sound** | What happens to [sound from other apps](#sound) during study: one of four choices, "Lower music, pause talk" at first. The text below explains the current choice. Shared by the user's devices |
 | **Reminder** | On or off, and the time. Off at first. Turning it on asks for permission to send notifications. It is skipped on a day when this device has nothing left to study, as far as the app knew when it was last open |
 | **Sync** | The sync folder, the last sync, Sync Now and Change Sync Folder. Before a folder is picked, only Choose Sync Folder |
@@ -519,10 +521,9 @@ Sound
 
 - **Each of these screens has a Back button** to Settings instead of the Menu button.
 - **Changes apply at once**, except New Cards while typing. There is no Save button.
-- **So far Settings has New Cards, Appearance and Sync.** The others come with their milestones.
-- **A row without a value says why:** Reminder shows "Off", and Sync shows "Stopped" or "Not set up".
+- **So far Settings has New Cards, Appearance, Ask AI and Sync.** The others come with their milestones.
+- Reminder shows "Off" when disabled. Sync shows "Stopped" or "Not set up" when it has no time to show. Ask AI leads to a list of word fields.
 - **To keep light and dark mode right,** take it only from SwiftUI's `colorScheme` or from colours that adapt by themselves, never from the iOS setting directly.
-- **AI apps, templates and the word field** get a screen of their own here when that feature is planned.
 
 ## First use
 

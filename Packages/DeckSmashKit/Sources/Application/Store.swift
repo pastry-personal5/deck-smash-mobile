@@ -74,6 +74,8 @@ public protocol StoreTables {
     func deckNames() throws -> [String: Set<String>]
     /// In deck order.
     func cards(in deck: String) throws -> [DeckCard]
+    /// One type per package and deck that has a card of it, latest import first.
+    func noteTypesInUse() throws -> [(type: NoteType, deck: String)]
     func note(of card: DeckCard) throws -> (note: Note, type: NoteType)?
     /// In time order.
     func reviews(of card: CardID) throws -> [Review]

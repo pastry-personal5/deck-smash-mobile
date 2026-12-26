@@ -53,11 +53,10 @@ A review takes about 200 bytes, so 200 reviews a day make about 15 MB a year.
 
 Times lie between 1970 and the year 9999. `package` and the values in `replacedBy` are always 64 lowercase hexadecimal digits, because they become file names.
 
-**Setting keys:** `newCardsPerDay`, `otherSound`, `promptTemplate/<uuid>` and `wordField/<note type id>`. A `null` value removes the setting.
+**Setting keys:** `newCardsPerDay`, `otherSound` and `wordField/<note type id>`. A `null` value removes the setting.
 
 - **`otherSound`** is `pause`, `lowerMusic`, `lower` or `leave`. Without an entry it is `lowerMusic`.
 - **`wordField`** holds a field name. A note type without that field uses its first field, because two decks can use the same note type ID for different things.
-- **`promptTemplate`** holds one [pair of AI app and prompt text](../research/ai-prompts.md#decision). Its exact fields are planned with that feature.
 
 **Reading rules**
 

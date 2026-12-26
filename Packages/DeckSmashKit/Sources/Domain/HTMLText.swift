@@ -34,7 +34,7 @@ enum HTMLText {
     private static let emptyTags = ["<br>", "</br>", "<br/>", "<br />", "<div>", "</div>"]
 
     /// Without tags, comments, scripts and styles.
-    static func plain(_ text: String) -> String {
+    static func plain(_ text: String, spaceBetweenBlocks: Bool = false) -> String {
         guard text.contains("<") else { return text }
         var output = ""
         var index = text.startIndex
@@ -49,6 +49,9 @@ enum HTMLText {
                         of: "</\(tag.name)>", options: .caseInsensitive,
                         range: index..<text.endIndex)
                     index = close?.upperBound ?? text.endIndex
+                } else if spaceBetweenBlocks {
+                    let name = tag.name.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+                    if blockTags.contains(name) { output += " " }
                 }
             } else {
                 output += "<"
@@ -56,6 +59,51 @@ enum HTMLText {
             }
         }
         return output + text[index...]
+    }
+
+    private static let blockTags: Set<String> = [
+        "address", "article", "aside", "blockquote", "br", "caption", "dd", "div", "dl", "dt",
+        "fieldset", "figcaption", "figure", "footer", "form", "h1", "h2", "h3", "h4", "h5", "h6",
+        "header", "hr", "li", "main", "nav", "ol", "p", "pre", "section", "table", "tbody",
+        "td", "tfoot", "th", "thead", "tr", "ul",
+    ]
+
+    static func decodingEntities(in text: String) -> String {
+        var output = ""
+        var start = text.startIndex
+        while let amp = text.find("&", from: start) {
+            output += text[start..<amp.lowerBound]
+            start = amp.upperBound
+            let name = text[start...].prefix {
+                $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "#")
+            }
+            let isTerminated = name.endIndex < text.endIndex && text[name.endIndex] == ";"
+            if isTerminated, let value = entity(name) {
+                output += value
+                start = text.index(after: name.endIndex)
+            } else {
+                output += "&"
+            }
+        }
+        return output + text[start...]
+    }
+
+    private static func entity(_ name: Substring) -> String? {
+        switch name {
+        case "amp": return "&"
+        case "apos": return "'"
+        case "gt": return ">"
+        case "lt": return "<"
+        case "nbsp": return "\u{A0}"
+        case "quot": return "\""
+        default: break
+        }
+        guard name.hasPrefix("#") else { return nil }
+        let digits = name.dropFirst()
+        let hex = digits.first == "x" || digits.first == "X"
+        guard let number = UInt32(hex ? digits.dropFirst() : digits, radix: hex ? 16 : 10)
+        else { return nil }
+        return String(Unicode.Scalar(number == 0 ? 0xFFFD : number) ?? "\u{FFFD}")
     }
 
     /// Also returns the `src` of every image outside comments, each once. Decks hold plain file
@@ -170,8 +218,9 @@ extension String {
 
     /// At most this many bytes, without half a character at the end.
     func cut(toBytes count: Int) -> String {
-        guard utf8.count > count else { return self }
-        var end = utf8.index(startIndex, offsetBy: count)
+        guard var end = utf8.index(utf8.startIndex, offsetBy: count, limitedBy: utf8.endIndex),
+            end != utf8.endIndex
+        else { return self }
         while end.samePosition(in: unicodeScalars) == nil { end = utf8.index(before: end) }
         return String(self[..<end])
     }

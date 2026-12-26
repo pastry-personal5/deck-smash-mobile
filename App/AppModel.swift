@@ -77,6 +77,7 @@ final class AppModel {
     let imports = ImportModel()
     let manage = ManageModel()
     let newCards = NewCardsModel()
+    let askAI = AskAIModel()
     let syncing: SyncModel
 
     private let open: @Sendable () async throws -> Services
@@ -105,6 +106,8 @@ final class AppModel {
         manage.onFailure = { [weak self] in self?.fail($0) }
         newCards.onSaved = { [weak self] in self?.syncing.request() }
         newCards.onNotSaved = { [weak self] in self?.unsaved = .setting }
+        askAI.onSaved = { [weak self] in self?.syncing.request() }
+        askAI.onNotSaved = { [weak self] in self?.unsaved = .setting }
         self.syncing.onChanges = { [weak self] in await self?.showChanges() }
     }
 
@@ -134,6 +137,7 @@ final class AppModel {
         await loadDecks()
         await ready?.load()
         await newCards.load()
+        await askAI.load()
         if screen == .today { await loadToday() }
         if screen == .manage { await manage.load() }
     }
@@ -159,6 +163,9 @@ final class AppModel {
             let services = try await open()
             try await syncing.start(with: services.sync)
             self.services = services
+            askAI.browse = services.browse
+            askAI.setting = services.changeSetting
+            await askAI.load()
             await loadDecks()
         } catch {
             fail(error)
@@ -189,7 +196,7 @@ final class AppModel {
     func studyNow() {
         guard let ready else { return }
         let study = StudyModel(
-            session: ready.session, onFailure: { [weak self] in self?.fail($0) })
+            session: ready.session, askAI: askAI, onFailure: { [weak self] in self?.fail($0) })
         study.onSaved = { [weak self] isSaved in
             guard let self, let entry = tapped else { return }
             tapped = nil
@@ -283,6 +290,7 @@ final class AppModel {
         manage.browse = nil
         manage.removeDeck = nil
         newCards.setting = nil
+        askAI.disconnect()
         problems = nil
         today = nil
         ready = nil

@@ -1,16 +1,16 @@
 # P1-M15 overview: Ask AI
 
-Status: Draft
+Status: Active
 
 A menu on the answer that opens ChatGPT with a prompt about the card's word or the selected text. The parts are in the [architecture](milestone-15-ask-ai-architecture.md), the steps in the [execution plan](milestone-15-ask-ai-execution-plan.md).
 
 ## Goal
 
-From an answer to a question about its word in two taps, plus Send in ChatGPT. The owner calls this the [first better feature](../research/research-items.md#decided-by-the-owner) than AnkiMobile.
+From an answer to a question about its word in two taps, plus Send if ChatGPT waits for it. The owner calls this the [first better feature](../research/research-items.md#decided-by-the-owner) than AnkiMobile.
 
 ## Already decided
 
-- [Opening a link](../research/ai-prompts.md#decision) with the prompt filled in. The user taps Send.
+- [Opening a link](../research/ai-prompts.md#decision) with the prompt filled in. The browser can submit the prompt immediately. See the [simulator results](milestone-15-ask-ai-execution-plan.md#verification-progress).
 - The [Ask AI button](../ux-design.md#ask-ai) is at the top right, only on the answer.
 - The ChatGPT link [works on the owner's iPhone](../research/ai-prompts.md#tested-on-an-iphone).
 
@@ -26,16 +26,19 @@ On 2026-12-26, in answer to questions about this plan.
 | `{selection}` without a selection | The word takes its place, so every template always works |
 | The Explain template | Explains the selected text, or else the word: meaning, origin and usage, with photos and diagrams if ChatGPT has any |
 
-## Proposed
+## Implementation choices
 
-Waiting for the owner. Accepted if the owner has the plan carried out without changing them.
+These choices were used when the owner asked to carry out the plan.
 
 | Topic | Proposal |
 |---|---|
+| The other templates | [Compare, Examples and Remember](../../assets/templates/chatgpt) stay as they are now. Step 8 improves them |
 | Word | The first field of the note, unless another one is chosen for the note type. In the owner's decks, the first field is `Headword` |
-| Settings | A screen "Ask AI" that holds only this choice. It is shared by the user's devices |
-| Prompt too long for a link | It is copied instead. The limit is measured in step 1, and is about 2,000 characters until then |
-| After copying | The Ask AI button says "Copied" for two seconds |
+| Settings | A screen "Ask AI", below Appearance, that holds only this choice. It is shared by the user's devices |
+| List of AI apps in Settings | None while ChatGPT is the only one. The owner's [earlier direction](../research/ai-prompts.md#decision), a list of the apps and which are on the device, waits for a second app |
+| Two kinds of note with the same name | Each row also shows the name of one of its decks |
+| Prompt too long for a link | The app copies the prompt above 4,000 characters after encoding. The [iPhone probe](../research/ai-prompts.md#p1-m15-probe) confirmed 4,000 characters |
+| After copying | A line above the card, where the card warning is: "Too long for a link. The prompt was copied, so paste it in ChatGPT." It goes away with the next card or the next template. The word "Copied" alone would not say what to do |
 | ChatGPT not installed | The link opens in the browser |
 | Order in the menu | By name |
 
@@ -47,15 +50,15 @@ Ask AI
 | <  Ask AI                         |
 |                                   |
 | Word                              |
-| Vocabulary             Headword > |
-| Basic                     Front > |
+| Basic                     Front v |
+| Vocabulary             Headword v |
 |                                   |
 | The field that holds the word,    |
 | for each kind of note.            |
 +-----------------------------------+
 ```
 
-The row in Settings is called Ask AI and shows no value. Without decks, the screen says "No decks yet".
+Tapping a field opens a menu of the fields, not another screen. The row in Settings is called Ask AI and shows no value. Without decks, the screen says "No decks yet".
 
 ## In scope
 
@@ -66,23 +69,23 @@ The row in Settings is called Ask AI and shows no value. Without decks, the scre
 ## Out of scope
 
 - Writing, changing or hiding templates in the app. The files are changed instead, and the app is installed again.
-- Sending the prompt automatically, which a link cannot do.
+- Controlling when ChatGPT submits a prompt after opening the link.
 - Answers inside Deck Smash, or any connection of its own to an AI service.
 - Slots other than `{word}` and `{selection}`, and sending images or sound.
 - Claude, Gemini, Muse and other AI apps.
 
 ## Completion checklist
 
-- [ ] Step 1 has a recorded result: reading the selection, long prompts, ChatGPT not installed, and the return to the card.
-- [ ] Every file in `assets/templates` appears in the menu under its file name. No prompt text is in the Swift code. A test fails for a folder without a known AI app, an empty file or one without a slot.
-- [ ] A prompt with Korean text, quotes, line breaks, `&`, `+`, `=`, `%` and `#` arrives unchanged.
-- [ ] The word has no HTML, sound tags or cloze marks, also for words with line breaks and entities.
-- [ ] `{selection}` holds the selected text, across lines and in Korean, and the word if nothing is selected. A selection from the last card is never used.
-- [ ] The button appears only on the answer, and only if the card has a word.
-- [ ] Without ChatGPT, the browser opens. A prompt that is too long is copied.
-- [ ] Coming back shows the same card and side, silently.
-- [ ] A chosen word field is used at once, and reaches the second device.
-- [ ] No text from a deck can change which app or address is opened.
-- [ ] The button, the menu and the screen were reviewed in the simulator on iPhone and iPad, in light and dark mode and at the largest text size.
+- [x] Step 1 has a recorded result: reading the selection, long prompts, ChatGPT not installed, and the return to the card.
+- [x] The bundle and template tests check every template file and its menu name, including invalid app folders, empty files, missing slots and misspelled slots such as `{wrod}`. The prompt text lives in the files.
+- [x] A prompt with Korean text, quotes, line breaks, `&`, `+`, `=`, `%` and `#` arrives unchanged.
+- [x] The word has no HTML, sound tags or cloze marks, also for words with line breaks and entities such as `&#x27;`. The word-cleaning test covers a 5 MB field and checks the 10,000-byte bound.
+- [x] `{selection}` holds the selected text, across lines and in Korean, and the word if nothing is selected. The iPhone probe read a touch selection in the menu action. The page and model tests check line breaks, the fallback word and stale selections.
+- [x] The study model exposes Ask AI only on an answer with a word. Tests cover the question, answer, done screen and deleted screen.
+- [x] Without ChatGPT, the browser opens. A prompt that is too long is copied, and the line above the card says so.
+- [x] Coming back shows the same card and side, silently.
+- [x] A chosen word field is used at once, also for the open card, and reaches the second device. The model tests check that a failed save restores the old field and requests the [alert](../ux/messages.md#sync-and-settings).
+- [x] No text from a deck can change which app or address is opened. The URL tests cover a value containing a second URL, a fragment and a query separator.
+- [x] The button, the menu and the screen were reviewed in the simulator on iPhone and iPad, in light and dark mode and at the largest text size.
 - [ ] On the owner's iPhone: every template once from a real card, and Explain also with a selection.
-- [ ] `make check` passes, and the affected docs are up to date.
+- [x] `make check` passes, and the affected docs are up to date. See the [format, lint and test results](milestone-15-ask-ai-execution-plan.md#verification-progress).

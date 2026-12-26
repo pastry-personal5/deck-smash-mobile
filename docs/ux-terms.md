@@ -121,7 +121,8 @@ Always these names, in this order.
 | **Reminder** | The daily notification to study. The switch is called "Daily reminder" | Alarm |
 | **Stops opening** | What happens when the weekly install ends. About shows the date as "Works until" | Expires, in the app's text |
 | **Start Fresh** | Begin again with an empty app after its data was damaged. The damaged data is kept | Reset, erase |
-| **Ask AI** | The menu of templates on the answer | AI button, prompt buttons |
+| **Ask AI** | The menu of templates on the answer and the Settings screen for word fields | AI button, prompt buttons |
+| **Kind of note** | The group of notes that share a set of fields | Note type in the app |
 | **Template** | One AI app and one prompt text. Not Anki's card template, which the app's text never mentions | Prompt alone |
 | **User** | Anyone who uses the app. Only in documents; the app says "you" | |
 | **Owner** | The person who decides about Deck Smash, and whose 20 decks were measured. Only in documents | |

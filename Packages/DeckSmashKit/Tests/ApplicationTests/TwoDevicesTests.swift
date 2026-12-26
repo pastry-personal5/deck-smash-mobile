@@ -80,7 +80,7 @@ import Testing
         for _ in 0..<40 {
             time += Int64.random(in: 1...5, using: &order)
             let device = devices.randomElement(using: &order)!
-            switch Int.random(in: 0..<11, using: &order) {
+            switch Int.random(in: 0..<12, using: &order) {
             case 0...3:
                 let cards = try device.library.snapshot().cards
                 guard let card = cards.randomElement(using: &order) else { continue }
@@ -93,9 +93,8 @@ import Testing
                 let packages = try device.library.snapshot().packages
                 guard let package = packages.randomElement(using: &order) else { continue }
                 try await device.record(.removePackage(hash: package.hash), at: time)
-            case 7:
-                let count = Int.random(in: 1...30, using: &order)
-                try await device.record(.setting(.newCardsPerDay(count)), at: time)
+            case 7, 9:
+                try await device.record(.setting(randomSetting(using: &order)), at: time)
             case 8:
                 try await deleteAnyDeck(on: device, at: time, using: &order)
             default:
@@ -106,6 +105,14 @@ import Testing
             }
         }
         try await settle(devices, folder)
+    }
+
+    private func randomSetting(using order: inout Order) -> Setting {
+        if Bool.random(using: &order) {
+            return .newCardsPerDay(Int.random(in: 1...30, using: &order))
+        }
+        let field = ["W", "Other", nil].randomElement(using: &order)!
+        return .wordField(noteType: 1, field)
     }
 
     /// Stops after every possible step, then goes on.

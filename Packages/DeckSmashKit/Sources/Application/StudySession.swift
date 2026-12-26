@@ -44,7 +44,7 @@ public actor StudySession {
             return StudyCard(
                 id: card.id, numbers: queue.numbers,
                 autoplay: try tables.decks().first { $0.name == deck }?.autoplay ?? true,
-                renderer: CardRenderer(note: note, type: type, card: card.id), media: media)
+                note: note, type: type, media: media)
         }
     }
 
@@ -122,17 +122,25 @@ public struct StudyCard: Sendable {
     /// Whether the deck plays sound by itself.
     public let autoplay: Bool
     public let media: PackageMedia
+    private let note: Note
+    private let type: NoteType
     private let renderer: CardRenderer
 
     init(
-        id: CardID, numbers: StudyNumbers, autoplay: Bool, renderer: CardRenderer,
+        id: CardID, numbers: StudyNumbers, autoplay: Bool, note: Note, type: NoteType,
         media: PackageMedia
     ) {
         self.id = id
         self.numbers = numbers
         self.autoplay = autoplay
-        self.renderer = renderer
+        self.note = note
+        self.type = type
+        renderer = CardRenderer(note: note, type: type, card: id)
         self.media = media
+    }
+
+    public func word(fields: [Int64: String]) -> String? {
+        CardWord.read(note, type: type, field: fields[type.id])
     }
 
     @concurrent

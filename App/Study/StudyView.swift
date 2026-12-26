@@ -1,5 +1,6 @@
 import Domain
 import SwiftUI
+import UIKit
 import WebKit
 
 /// One card after another: the question, then its answer. The done screen follows the last one.
@@ -33,6 +34,11 @@ struct StudyView: View {
             }
         }
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if model.askWord != nil, !TemplateFiles.bundled.isEmpty {
+                ToolbarItem(placement: .topBarTrailing) { askAI }
+            }
+        }
         // In the background, iOS tries light and dark mode for its pictures of the app. Following
         // it would load the card again, which scrolls it back and closes its hints.
         .onChange(of: scenePhase == .background ? nil : look, initial: true) { _, look in
@@ -47,8 +53,24 @@ struct StudyView: View {
         .onDisappear { model.leavePage(id) }
     }
 
+    private var askAI: some View {
+        Menu("Ask AI") {
+            ForEach(TemplateFiles.bundled) { template in
+                Button(template.name) {
+                    Task {
+                        await model.ask(template, copy: { UIPasteboard.general.string = $0 })
+                    }
+                }
+            }
+        }
+    }
+
     private var card: some View {
         VStack(spacing: 0) {
+            if model.didCopyPrompt {
+                CardWarning(warning: .init(lines: [Words.promptCopied], names: []))
+                    .accessibilityAddTraits(.updatesFrequently)
+            }
             if let warning = Words.warning(for: model.side, missing: model.missing) {
                 CardWarning(warning: warning)
             }

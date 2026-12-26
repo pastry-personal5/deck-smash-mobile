@@ -13,6 +13,7 @@ final class StudyModel {
     /// Another device deleted the deck.
     private(set) var isDeckDeleted = false
     private(set) var kind = CardSide.Kind.question
+    private(set) var didCopyPrompt = false
     /// The side on screen, once it is ready.
     private(set) var side: CardSide?
     private(set) var missing = StudyCard.Missing(clips: [], images: [])
@@ -39,6 +40,8 @@ final class StudyModel {
     @ObservationIgnored var onDeckGone: () -> Void = {}
     let sound = CardSound()
     private let session: StudySession
+    private let askAI: AskAIModel
+    private var askRequest = 0
     private let onFailure: (any Error) -> Void
     /// How long a new side ignores taps, so that a double tap does not count for the next button.
     private let pause: Duration
@@ -53,11 +56,12 @@ final class StudyModel {
     var isOver: Bool { done != nil || isDeckDeleted }
 
     init(
-        session: StudySession, pause: Duration = .seconds(0.3),
+        session: StudySession, pause: Duration = .seconds(0.3), askAI: AskAIModel = AskAIModel(),
         onFailure: @escaping (any Error) -> Void
     ) {
         self.session = session
         self.pause = pause
+        self.askAI = askAI
         self.onFailure = onFailure
     }
 
@@ -89,6 +93,37 @@ final class StudyModel {
     func showAnswer() {
         guard kind == .question, isReady else { return }
         show(.answer)
+    }
+
+    var askWord: String? {
+        guard kind == .answer, !isOver else { return nil }
+        return card?.word(fields: askAI.wordFields)
+    }
+
+    func ask(
+        _ template: PromptTemplate, copy: (String) -> Void = { _ in },
+        readSelection: (() async -> String?)? = nil
+    ) async {
+        guard isOnScreen, isReady, askWord != nil else { return }
+        askRequest += 1
+        let request = askRequest
+        didCopyPrompt = false
+        let selection: String?
+        if let readSelection {
+            selection = await readSelection()
+        } else {
+            selection = await page?.selectedText()
+        }
+        guard !Task.isCancelled, isOnScreen, isReady, askRequest == request,
+            let word = askWord
+        else { return }
+        let prompt = template.fill(word: word, selection: selection)
+        if let url = PromptLink.url(app: template.app, prompt: prompt) {
+            openLink(url)
+        } else {
+            copy(prompt)
+            didCopyPrompt = true
+        }
     }
 
     /// Saves the grade, then shows the next card.
@@ -136,6 +171,8 @@ final class StudyModel {
 
     private func show(_ kind: CardSide.Kind) {
         self.kind = kind
+        askRequest += 1
+        didCopyPrompt = false
         isReady = false
         isNewSide = true
         sound.stop()
