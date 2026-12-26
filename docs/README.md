@@ -48,6 +48,9 @@ Every doc, one line each. Read only the one you need. The rules for writing docs
 | [P1-M18 overview](phase-1/milestone-18-notifications-overview.md) | The daily reminder and expiry warning, decisions, proposals and the checklist |
 | [P1-M18 architecture](phase-1/milestone-18-notifications-architecture.md) | How the app plans and replaces both notifications |
 | [P1-M18 execution plan](phase-1/milestone-18-notifications-execution-plan.md) | How to check dates, permission and delivery |
+| [P1-M19 overview](phase-1/milestone-19-grade-buttons-overview.md) | Grade buttons without blue, the card above them, and the checklist |
+| [P1-M19 architecture](phase-1/milestone-19-grade-buttons-architecture.md) | The views that change |
+| [P1-M19 execution plan](phase-1/milestone-19-grade-buttons-execution-plan.md) | How the new look is checked, and the results |
 | [Phase 1 changelog](phase-1/changelog.md) | Changes of plan, and departures from execution plans |
 | [Development process](development-process.md) | Phases, milestones, plan files, and what each status means |
 | [Contribution guide](contribution-guide.md) | Setup, checks and commit messages |

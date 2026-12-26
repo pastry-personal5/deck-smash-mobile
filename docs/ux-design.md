@@ -176,15 +176,15 @@ Question                                 Answer
 
 ### Showing and grading
 
-- **The small numbers above Show Answer** are New, Learning and Due for this deck, in their colours. They appear only with the question. Their background is white, or black in dark mode, so that a long card scrolling behind them does not hide them.
+- **The small numbers above Show Answer** are New, Learning and Due for this deck, in their colours. They appear only with the question.
 - **Show Answer** covers the full width. The four grades then take its place.
-- **All four grades look the same** and show only their names.
+- **All four grades look the same** and show only their names. They are plain glass, not blue like Show Answer.
 - **A grade cannot be taken back.** The grades therefore react only from 0.3 seconds after they appear, so that a double tap on Show Answer does not grade the card.
 - **Show Answer waits 0.3 seconds too.** It sits where Study Now and the grades were, so a double tap on those would otherwise reveal the next answer.
 - **Tapping the card itself does nothing**, except on its play buttons, links and hints. A stray touch while scrolling cannot reveal or grade anything.
 - **A long press selects text**, for iOS's Copy, Look Up and Translate. Cards cannot be zoomed.
 - **After a grade, the next card appears at once.** Nothing slides or flips.
-- **A long answer scrolls behind the buttons**, and its last line can always be scrolled clear of them. The longest answers in the owner's decks have 637 characters, or 10 clips. A typical one has about 260 characters and 3 or 4 clips.
+- **A long card scrolls above the buttons**, never behind them. The longest answers in the owner's decks have 637 characters, or 10 clips. A typical one has about 260 characters and 3 or 4 clips.
 - **A card opens at the top.** If a deck marks where its answer starts with `id=answer`, the card opens there, [as in Anki](https://docs.ankiweb.net/manual/templates/styling.md).
 
 ### Ask AI
@@ -585,6 +585,8 @@ The owner's 20 decks set no colours at all and a fixed text size of 20 pixels. T
 | A separate screen for each group of settings | One long Settings screen | One more tap to change something | Owner |
 | Delete several decks at once | One at a time | None found | Owner |
 | Four grade buttons, no swipes | Two buttons, or swiping to grade | None for one hand; the buttons are within reach | Owner |
+| Grade buttons without blue | Blue like Show Answer, as before 2026-12-27 | None found | Owner |
+| Long cards scroll above the buttons | Behind them, as before 2026-12-27 | A little less of the card is visible at once | Owner |
 | No Undo | Taking back the last grade | A wrong tap stays, and changes when the card comes back | Owner |
 | No Replay or Stop button | A row of buttons above the grades | Clips are replayed one by one. A long answer is silenced only by moving on | Owner |
 | An app icon of one card cut in two | Cards that double in width, a card shaped like a D, a fan of cards, or a stack with one card knocked out | None found | Owner |

@@ -84,15 +84,10 @@ struct StudyView: View {
             }
             // The page's own colour, so that nothing flashes between two cards.
             .background(isDark ? .black : .white)
-        }
-        .safeAreaInset(edge: .bottom) {
+            // Below the card, not over it, so that a long card never scrolls behind them.
             VStack(spacing: 8) {
                 if model.kind == .question, let numbers = model.card?.numbers {
                     NumbersSum(numbers: numbers)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 4)
-                        // A long card scrolls behind them.
-                        .background(.background, in: .capsule)
                 }
                 if model.kind == .question {
                     StudyButton(title: "Show Answer") { model.showAnswer() }
@@ -102,7 +97,7 @@ struct StudyView: View {
             }
             .disabled(model.side == nil)
             .padding(.horizontal)
-            .padding(.bottom, 8)
+            .padding(.vertical, 8)
             .readableWidth()
         }
     }
@@ -178,10 +173,10 @@ private struct GradeButtons: View {
         let columns = Array(
             repeating: GridItem(spacing: 8), count: textSize.isAccessibilitySize ? 2 : 4)
         LazyVGrid(columns: columns, spacing: 8) {
-            StudyButton(title: "Again") { grade(.again) }
-            StudyButton(title: "Hard") { grade(.hard) }
-            StudyButton(title: "Good") { grade(.good) }
-            StudyButton(title: "Easy") { grade(.easy) }
+            StudyButton(title: "Again", isProminent: false) { grade(.again) }
+            StudyButton(title: "Hard", isProminent: false) { grade(.hard) }
+            StudyButton(title: "Good", isProminent: false) { grade(.good) }
+            StudyButton(title: "Easy", isProminent: false) { grade(.easy) }
         }
     }
 }
@@ -189,17 +184,23 @@ private struct GradeButtons: View {
 /// A large button at the bottom of the screen.
 struct StudyButton: View {
     let title: String
+    /// Blue. The grades are not, because none of them is the suggested choice.
+    var isProminent = true
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
+        let button = Button(action: action) {
             Text(title)
                 .font(.headline)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .frame(maxWidth: .infinity, minHeight: 44)
         }
-        .buttonStyle(.glassProminent)
+        if isProminent {
+            button.buttonStyle(.glassProminent)
+        } else {
+            button.buttonStyle(.glass)
+        }
     }
 }
 
