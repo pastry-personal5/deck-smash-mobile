@@ -46,7 +46,7 @@ After trying it on the iPhone, the owner asked for smaller text on answers. They
 - The numbers above Show Answer, and choosing the next card (P1-M10). Until then, cards come in deck order.
 - Ready, grades, sound, the 0.3-second wait, the Study item in the side menu, and returning to an open card (P1-M11).
 - The iPad layout (P1-M13). Until then, the iPad shows the iPhone's screen.
-- The owner's test of the sample deck on the iPhone (P1-M17): its images, cloze, hints and warnings, selecting a word with a long press, and opening a web link in Safari. The owner exempted this milestone from it on 2026-12-26.
+- The owner's test of the sample deck on the iPhone (P1-M64): its images, cloze, hints and warnings, selecting a word with a long press, and opening a web link in Safari. The owner exempted this milestone from it on 2026-12-26.
 - The setting for the text size of answers (P1-M14).
 - Ask AI (P1-M15).
 - Support levels 2 and 3.

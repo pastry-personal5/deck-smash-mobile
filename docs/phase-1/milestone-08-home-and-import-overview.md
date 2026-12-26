@@ -22,7 +22,7 @@ Decided on 2026-12-26.
 | File with an old deck name | Its cards go to the [renamed deck](../architecture/data-and-sync.md#renamed-decks), and the preview says so |
 | Files opened during a preview | Added to it. Answers already given are kept |
 | Decks | This milestone imports only the 4 decks in `data/`. The finished app must still [handle all 20](milestone-07-log-and-database-overview.md#decided-by-the-owner) |
-| AirDrop | The owner's test on the iPhone [waits until P1-M17](phase-1.md#milestones) |
+| AirDrop | The owner's test on the iPhone [waits until P1-M64](phase-1.md#milestones) |
 | AnkiMobile | Not on the owner's iPhone, so using both apps side by side is not tested |
 
 ## New wording
@@ -46,7 +46,7 @@ The texts for [startup problems](../ux/messages.md#startup), a missing file, an 
 - Choose Sync Folder, which is dimmed on the empty Home, and the notice that progress is only on this iPhone (P1-M12).
 - The iPad layout (P1-M13). Until then, the iPad shows the iPhone's screens.
 - Deleting decks, and the preview's line about earlier progress (P1-M14).
-- The owner's test of AirDrop (P1-M17). The code for it is in place, but not confirmed on a device.
+- The owner's test of AirDrop (P1-M64). The code for it is in place, but not confirmed on a device.
 
 ## Completion checklist
 

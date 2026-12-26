@@ -30,7 +30,7 @@ On 2026-12-26, the owner asked for the Problems screen and had the rest of the p
 
 ## Out of scope
 
-- The [real-device study audio checks](phase-1.md#p1-m17-real-device-study-audio-checks) are deferred to P1-M17.
+- The [real-device study audio checks](phase-1.md#p1-m64-real-device-study-audio-checks) are deferred to P1-M64.
 
 - Sync (P1-M12) and the iPad layout (P1-M13).
 - The deleted screen, the daily limit setting, Today and Manage Decks (P1-M14).

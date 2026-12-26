@@ -34,18 +34,18 @@ Version 1.0.0 of Deck Smash, on the owner's iPhone and iPad. Decided by the owne
 | P1-M14 | Managing decks: Manage Decks, Deck Details, decks deleted on another device, Today, the New Cards setting, the [answer text size](../ux-design.md#settings) setting, the [light or dark mode](../ux-design.md#settings) setting | Planned | Required |
 | P1-M15 | Ask AI, starting with the design of its settings screen | Planned | Required |
 | P1-M16 | Sound choices and reminders: other apps' sound, the daily reminder, the 7-day expiry warning, About | Planned | Required |
-| P1-M17 | Version 1.0.0: go through the UX design on both devices and fix what is wrong. This includes the owner's test that a deck sent by AirDrop opens the import preview, moved here from P1-M8 on 2026-12-26, and the owner's test of the [sample deck](milestone-09-showing-cards-overview.md#out-of-scope) on the iPhone, moved here from P1-M9 on the same day. It also includes the [real-device study audio checks](#p1-m17-real-device-study-audio-checks) deferred from P1-M11. No new features | Planned | Required |
+| P1-M64 | Version 1.0.0: go through the UX design on both devices and fix what is wrong. This includes the owner's test that a deck sent by AirDrop opens the import preview, moved here from P1-M8 on 2026-12-26, and the owner's test of the [sample deck](milestone-09-showing-cards-overview.md#out-of-scope) on the iPhone, moved here from P1-M9 on the same day. It also includes the [real-device study audio checks](#p1-m64-real-device-study-audio-checks) deferred from P1-M11. No new features | Planned | Required |
 
 **P1-M4 is done when** an empty app runs on the iPhone, the [three layers](../software-architecture.md#layers) exist, and one command runs the tests, lint and format checks. It includes no feature, no library and no iCloud test. All of it is met: the layers exist, `make check` passes, and the owner confirmed on 2026-12-26 that the app opened on the iPhone.
 
-**P1-M5 to P1-M17** were ordered by the owner on 2026-12-26. They are themes only: each gets its [plan docs](../development-process.md#plan-files) before it starts. P1-M11 is done. P1-M12 is built, and waits for its [checks on the iPhone](milestone-12-sync-overview.md#completion-checklist).
+**P1-M5 to P1-M16 and P1-M64** were ordered by the owner on 2026-12-26. They are themes only: each gets its [plan docs](../development-process.md#plan-files) before it starts. P1-M11 is done. P1-M12 is built, and waits for its [checks on the iPhone](milestone-12-sync-overview.md#completion-checklist).
 
 - **The first real study is possible after P1-M11.** Sync comes right after it, because until then progress is only on the iPhone and in its backup.
 - **All tests in P1-M5 passed,** so P1-M12 keeps its plan of an iCloud Drive folder.
 
-## P1-M17 real-device study audio checks
+## P1-M64 real-device study audio checks
 
-On the owner's iPhone, verify playback in Silent Mode and observe what happens when headphones are unplugged or a call interrupts playback. Verify how study clips interact with music and podcasts. These scenarios are exempt from P1-M11 and required in P1-M17. Use care with study grades on the owner's decks, because the app records them permanently.
+On the owner's iPhone, verify playback in Silent Mode and observe what happens when headphones are unplugged or a call interrupts playback. Verify how study clips interact with music and podcasts. These scenarios are exempt from P1-M11 and required in P1-M64. Use care with study grades on the owner's decks, because the app records them permanently.
 
 ## Exempt
 

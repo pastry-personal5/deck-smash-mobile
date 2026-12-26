@@ -50,7 +50,7 @@ The Anki manual does not say when a field counts as empty, or in which order fil
 **9. Check and finish.**
 
 1. Go through the sample deck and the 4 decks in the simulator, in light mode, dark mode and the largest text size.
-2. `make install`, then the owner checks the 4 decks on the iPhone. The sample deck [waits until P1-M17](milestone-09-showing-cards-overview.md#out-of-scope).
+2. `make install`, then the owner checks the 4 decks on the iPhone. The sample deck [waits until P1-M64](milestone-09-showing-cards-overview.md#out-of-scope).
 3. Update the docs: [folders](../software-architecture.md#folders) and `CardRenderer` in the software architecture, [what to check](../ux-design.md#to-check-once-coding-starts) in the UX design, and the [README](../../README.md), which says that the app cannot show cards yet.
 4. `make check`.
 
