@@ -6,6 +6,9 @@ Changes of plan in [Phase 1](phase-1.md), newest first: milestones reordered or 
 
 ## 2026-12-27
 
+- **P1-M17, the notice moved to Problems:** the owner wants it there and not on Home. The same request made Problems open without checking the decks, and put a mark on its button.
+- **P1-M17, no throwaway app:** the draft tried reading the date in one first. The date in the built Deck Smash was readable on the Mac, so Deck Smash itself was used.
+- **P1-M17, `make install` renews the profile:** not in the draft. Without it, installing again [kept the old date](../research/publishing.md#cost).
 - **P1-M16 split into [three milestones](phase-1.md#milestones).** P1-M16 covers Sound independently of the signing profile. P1-M17 verifies the expiry date on the iPhone and shows it in About and on Home. P1-M18 uses that date for the daily reminder and the expiry warning, which share permission and scheduling. The [original draft](../archive/milestone-16-sound-and-reminders-overview.md) is archived. The scope of version 1.0.0 and the P1-M64 device checks are unchanged.
 
 ## 2026-12-26

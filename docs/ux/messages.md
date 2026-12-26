@@ -41,7 +41,6 @@ If a folder is chosen but its decks have not arrived yet:
 
 | When | Text | Button |
 |---|---|---|
-| Two days or less before the app expires | **Deck Smash stops opening on *Fri 1 Jan*.** Install it again from Xcode, over this one. Do not delete it first. | None |
 | Access to the sync folder is lost | **Sync has stopped.** Choose your sync folder again. You can keep studying. | Choose Sync Folder |
 | Another device wrote entries this version does not know | **Update Deck Smash on this iPhone.** Some changes from another device are waiting for a newer version. | None |
 | There are decks but no sync folder | **Your progress is only on this iPhone.** Choose a folder in iCloud Drive to keep a copy and to sync. | Choose Sync Folder |
@@ -206,6 +205,7 @@ In a wide window, beside the list, there is no button.
 
 | Problem | Title | Below it |
 |---|---|---|
+| Two days or less before the app expires, always first | Deck Smash stops opening on *Sat 2 Jan at 00:30* | Install it again with make install, over this one. Do not delete it first. |
 | The deck file is not on this device | *1* deck file missing | *71* cards without images and sound. Import it again. |
 | The same, and its cards are [hidden](../architecture/data-and-sync.md) until the file is back | *1* deck file missing | Its cards are missing too. Import it again. |
 | iOS cannot play a clip | *12* clips cannot be played (*.opus*) | *24* cards affected. In Anki, replace them with MP3, then import the deck again. |
@@ -217,8 +217,11 @@ Under an open entry: "In these decks" and "Files", each with its names.
 
 | When | Text |
 |---|---|
-| The first check is running | Checking your decks… |
-| Nothing found | **No problems.** Everything in your decks can be shown and played. |
+| Button that starts a check | Check Decks |
+| A check is running, in place of the button | Checking your decks… |
+| Above the results, before the first check | Your decks have not been checked yet. |
+| Above the results, after a check | Last checked *19:42*, or the date if it was not today |
+| The check found nothing, and the app does not expire soon | **No problems.** Everything in your decks can be shown and played. |
 
 ## Manage Decks
 
@@ -280,6 +283,8 @@ Under an open entry: "In these decks" and "Files", each with its names.
 
 Always, below it: Background Sounds have their own settings in iOS, under Accessibility, Audio & Visual.
 
+**About screen:** Version, and "Works until" with the day and time, such as *Sat 2 Jan at 00:30*. Without a known date, only the version.
+
 **A setting cannot be saved** (alert). The old value stays.
 
 > **The setting was not changed.**
@@ -293,9 +298,9 @@ The last sync, on the Sync screen and in its Settings row, uses the same words a
 | When | Title | Text |
 |---|---|---|
 | Daily reminder | Time to study | Your cards are ready. |
-| Two days before the app expires | Deck Smash stops opening on *Friday* | Install it again from Xcode, over this one. Do not delete it first. |
+| Two days before the app expires | Deck Smash stops opening on *Sat 2 Jan at 00:30* | Install it again with make install, over this one. Do not delete it first. |
 
-The app asks for permission only when the user turns on the daily reminder. Without permission, the expiry warning appears only on Home.
+The app asks for permission only when the user turns on the daily reminder. Without permission, the expiry warning appears only in [Problems](#problems).
 
 If notifications are turned off in iOS, the Reminder screen shows:
 

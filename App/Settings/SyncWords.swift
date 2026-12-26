@@ -16,8 +16,11 @@ extension Words {
     /// The time, or the date if it was not today.
     static func lastSync(_ status: SyncStatus, at now: Date = .now) -> String {
         guard let time = status.lastSync else { return "Not yet" }
-        let date = Date(timeIntervalSince1970: Double(time) / 1_000)
-        return Calendar.current.isDate(date, inSameDayAs: now)
+        return timeOrDate(Date(timeIntervalSince1970: Double(time) / 1_000), at: now)
+    }
+
+    static func timeOrDate(_ date: Date, at now: Date = .now) -> String {
+        Calendar.current.isDate(date, inSameDayAs: now)
             ? date.formatted(date: .omitted, time: .shortened)
             : date.formatted(.dateTime.day().month(.abbreviated))
     }

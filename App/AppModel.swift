@@ -66,6 +66,7 @@ final class AppModel {
     var isWide = false
     /// Nothing until the decks were checked for the first time.
     private(set) var problems: [Problem]?
+    private(set) var lastCheck: Date?
     /// What is left in all decks. Nothing until Today was opened.
     private(set) var today: StudyNumbers?
     var unsaved: Unsaved?
@@ -81,6 +82,9 @@ final class AppModel {
     let askAI = AskAIModel()
     let syncing: SyncModel
 
+    /// When this install stops opening, if known.
+    let expiry: Date?
+
     private let open: @Sendable () async throws -> Services
     private let startFresh: @Sendable () async throws -> Void
     private var services: Services?
@@ -90,8 +94,9 @@ final class AppModel {
     init(
         open: @escaping @Sendable () async throws -> Services,
         startFresh: @escaping @Sendable () async throws -> Void,
-        syncing: SyncModel? = nil
+        syncing: SyncModel? = nil, expiry: Date? = nil
     ) {
+        self.expiry = expiry
         self.syncing = syncing ?? SyncModel()
         self.open = open
         self.startFresh = startFresh
@@ -223,11 +228,22 @@ final class AppModel {
         self.ready = nil
     }
 
+    /// The expiry date, from two days before.
+    func expiring(at now: Date = .now) -> Date? {
+        expiry.flatMap { $0.timeIntervalSince(now) <= 48 * 3_600 ? $0 : nil }
+    }
+
+    /// What is known already. Never starts a check.
+    func hasProblems(at now: Date = .now) -> Bool {
+        expiring(at: now) != nil || problems?.isEmpty == false
+    }
+
     func checkForProblems() async {
         guard let services else { return }
         CardSound.mixWithOthers()
         do {
             problems = try await services.problems.problems(canPlay: CardSound.canPlay)
+            lastCheck = .now
         } catch is CancellationError {
             // The user left the screen.
         } catch {
@@ -300,6 +316,7 @@ final class AppModel {
         sound.disconnect()
         askAI.disconnect()
         problems = nil
+        lastCheck = nil
         today = nil
         ready = nil
         screen = .home

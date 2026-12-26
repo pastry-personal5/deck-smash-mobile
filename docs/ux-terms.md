@@ -25,7 +25,7 @@ The one name for each thing in Deck Smash. Used in the app, the [UX design](ux-d
 | **Deck Details** | One deck: its cards, file and Delete Deck | Deck info |
 | **Import** | Where deck files are chosen | Add, load |
 | **Import preview** | The second step of Import: what the files hold, before anything is saved | Import summary |
-| **Problems** | What in the decks cannot be shown or played | Errors, warnings, issues |
+| **Problems** | What in the decks cannot be shown or played, and that the app is about to stop opening | Errors, warnings, issues |
 | **Appearance** | Light or dark mode, and the text size of answers | Display, theme |
 | **Settings** | The list of New Cards, Appearance, Sound, Reminder, Sync and About | Preferences, options |
 
@@ -37,7 +37,7 @@ The one name for each thing in Deck Smash. Used in the app, the [UX design](ux-d
 | **Menu button** | The picture of three lines, the top one tilted, that opens the side menu | Hamburger |
 | **Close button** | The X that closes the side menu, in the place of the Menu button | Back |
 | **Back** | The arrow at the top left that returns to the screen before | Close |
-| **Problems button** | The warning triangle to the left of the Settings button | |
+| **Problems button** | The warning triangle to the left of the Settings button. A red dot marks it when Problems lists something | |
 | **Settings button** | The gear at the bottom right of the side menu | Corner strip |
 | **Wide window** | A window with room for the list beside the card. [How wide](phase-1/milestone-13-ipad-layout-architecture.md#sizes) | Landscape, full screen |
 | **Narrow window** | Any other window: always on iPhone, and on iPad when the window is made small | Compact, portrait |
@@ -119,7 +119,7 @@ Always these names, in this order.
 | Term | Meaning | Avoid |
 |---|---|---|
 | **Reminder** | The daily notification to study. The switch is called "Daily reminder" | Alarm |
-| **Stops opening** | What happens when the weekly install ends. About shows the date as "Works until" | Expires, in the app's text |
+| **Stops opening** | What happens when the weekly install ends. About shows the day and time as "Works until" | Expires, in the app's text |
 | **Start Fresh** | Begin again with an empty app after its data was damaged. The damaged data is kept | Reset, erase |
 | **Ask AI** | The menu of templates on the answer and the Settings screen for word fields | AI button, prompt buttons |
 | **Kind of note** | The group of notes that share a set of fields | Note type in the app |

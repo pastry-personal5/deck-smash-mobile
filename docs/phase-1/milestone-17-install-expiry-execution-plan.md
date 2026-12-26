@@ -1,14 +1,26 @@
 # P1-M17 execution plan: Install expiry
 
-Status: Draft
+Status: Active
 
-Verify the date on the owner's iPhone before building About and the notice on Home. See the [overview](milestone-17-install-expiry-overview.md#completion-checklist) for the checklist and the [architecture](milestone-17-install-expiry-architecture.md) for the parts.
+Make sure that installing again moves the date, then build Problems, the mark and About. See the [overview](milestone-17-install-expiry-overview.md#completion-checklist) for the checklist and the [architecture](milestone-17-install-expiry-architecture.md) for the parts.
 
 ## Order of work
 
-1. **Check the profile.** Use a throwaway app signed with the free account on the owner's iPhone. Compare its expiry date with Xcode's date for the same profile. Record the result in [Cost, name and licenses](../research/publishing.md#cost). If the date is unreadable or disagrees, stop and ask the owner how to handle expiry. About, the Home notice and [P1-M18](milestone-18-notifications-overview.md) depend on it.
-2. **Read the date.** Write `AppTests` for a made-up profile with a date, one without a date, a damaged profile and a missing file. Then implement `AppExpiry`. Never commit a real profile, which identifies the owner's team and devices.
-3. **Show the notice.** Test `AppModel` with fixed times just before and at the two-day boundary, on the last day and after a new install. Include other notices and a missing date. Then add the notice and its wording.
-4. **Add About.** Show the version and "Works until". In the simulator, supply dates to review the notice and About together. Also check the missing-date case and both layouts as in the checklist.
-5. **Check Deck Smash.** Run `make install` and compare About on the owner's iPhone with the installed version and signing profile. A throwaway app can have a different date.
-6. **Finish.** Update [Settings](../ux-design.md#settings), [Messages](../ux/messages.md#home), the [app architecture](../software-architecture.md#app), the [README](../../README.md) and [Phase 1](phase-1.md). Record departures in the [changelog](changelog.md), run `make check` and record the results.
+1. **Renew the profile.** Change `make install`, then compare the date inside the built app before and after. If it does not move, undo the change and ask the owner. Also end a build with an error and with Ctrl-C.
+2. **Problems.** In `AppTests`, check that opening the screen checks nothing and that a cancelled check keeps the old results. Then add the button.
+3. **Read the date.** Test made-up profiles: valid, without a date, damaged and missing. Then write `AppExpiry`. Never commit a real profile, which identifies the owner's team and devices.
+4. **The notice and the mark.** Test just before and at 48 hours, on the last day, after expiry, with a later date and without one. Then add both.
+5. **About.** Show the version and "Works until".
+6. **Simulator.** After `make run`, copy a made-up `embedded.mobileprovision` into the installed app and open it again without `make run`, which would replace it. Review the screens as in the checklist.
+7. **Owner's iPhone.** Run `make install` and compare About with the date in the built app's profile.
+8. **Finish.** Update the affected docs, run `make check` and record the results.
+
+## Results
+
+Checked on 2026-12-27.
+
+- **Renewal:** `make install` moved the date inside the built app from 1 January 15:30 UTC to 2 January 16:52 UTC. A build that could not sign and one ended with Ctrl-C both left the old profile in place. The profile of the test app `DeckSmash.Probe` was never touched.
+- **Simulator:** iPhone 18 Pro and iPad mini, in light mode at the normal text size and in dark mode at the largest. Without a profile, there is no notice, no mark and no "Works until". Leaving Problems during a check stopped it.
+- **Found in the review:** Check Decks was the last row, so a long list pushed it off the screen. It now stays at the bottom.
+- **`make check`:** 258 package tests and 105 app tests passed.
+- **Still open:** Deck Smash is installed on the owner's iPhone. About should show version 0.1.0 and Sunday 3 January at 01:52, Korean time.

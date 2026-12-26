@@ -43,7 +43,7 @@ Arrows show who may import whom. Nothing points outward.
 
 ## Folders
 
-So far Home, Today, Manage Decks, Import, Ready, Study, Problems, Settings with New Cards, Appearance, Ask AI and Sync, the package reader, the log and database, scheduling, and the sync folder exist. The other folders inside `App/` and `Infrastructure/` come with the first feature that needs them.
+So far Home, Today, Manage Decks, Import, Ready, Study, Problems, Settings with New Cards, Appearance, Sound, Ask AI, Sync and About, the package reader, the log and database, scheduling, and the sync folder exist. The other folders inside `App/` and `Infrastructure/` come with the first feature that needs them.
 
 ```text
 Makefile                     every command; run `make` to list them
@@ -147,6 +147,7 @@ All changes go through one shared type, `Journal`. In a single database transact
 - **Play buttons inside a card** are ordinary links such as `play:2`. The app catches the tap, so the card needs no script.
 - **Ask AI** reads bundled prompt templates and opens a fixed ChatGPT link with the filled prompt. Longer prompts go to the clipboard. Settings shares the choice of word field for each note type through the log. See the [Ask AI design](phase-1/milestone-15-ask-ai-architecture.md).
 - **Appearance** is kept in `UserDefaults`, because each device has its own. The log holds only what devices share.
+- **The end of the weekly install** is read from the signing profile in the app. [Problems and About](phase-1/milestone-17-install-expiry-architecture.md) show it.
 - **Reminders and the 7-day expiry warning** are local notifications. iOS runs no code when one appears, so the app cannot check for cards at that moment. Each time the user leaves it, the app schedules one reminder a day from the next day with cards until the expiry date.
 - **Two layouts.** A wide window shows Home and Study in a `NavigationSplitView`. Everything else, and every narrow window, uses a `NavigationStack`. The state is the same for both, and the open card's `WebPage` [moves between them](phase-1/milestone-13-ipad-layout-architecture.md#the-page-moves).
 - **One window on iPad.** Two windows could show the same card twice.

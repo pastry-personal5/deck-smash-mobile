@@ -126,6 +126,21 @@ enum Words {
         let title, advice: String
     }
 
+    static let noProblems = ProblemText(
+        title: "No problems", advice: "Everything in your decks can be shown and played.")
+
+    static func expiry(_ date: Date) -> ProblemText {
+        ProblemText(
+            title: "Deck Smash stops opening on \(dayAndTime(date))",
+            advice: "Install it again with make install, over this one. Do not delete it first.")
+    }
+
+    /// With the time, because an install can end just after midnight.
+    static func dayAndTime(_ date: Date) -> String {
+        date.formatted(
+            .dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute())
+    }
+
     static func problem(_ problem: Problem) -> ProblemText {
         let cards = count(problem.cards, "card")
         let files = problem.files.count

@@ -46,7 +46,7 @@ Decided 2026-12-25, except where another date is given.
 | iPad layout: wide windows, readable width, the edge swipe, taps while a grade is saved | [As proposed in the plan of P1-M13](../phase-1/milestone-13-ipad-layout-overview.md#decided-for-this-milestone). Accepted when the owner had the plan carried out on 2026-12-26 |
 | Managing decks: Appearance, saving the daily limit, files not ready, renamed or deleted decks | [As proposed in the plan of P1-M14](../phase-1/milestone-14-managing-decks-overview.md#decided-for-this-milestone). Accepted when the owner had the plan carried out on 2026-12-26 |
 | Users | Only the owner at first |
-| Apple's paid program | No. Reinstall the app from Xcode every 7 days |
+| Apple's paid program | No. Reinstall the app every 7 days. `make install` [may renew the signing profile](../phase-1/milestone-17-install-expiry-architecture.md#renewing-the-profile), decided 2026-12-27 |
 | Sync | [A folder in iCloud Drive](icloud-sync.md) that the user picks |
 | Sync: after an import, a folder in the trash, a failed sync, a folder outside iCloud Drive | [As proposed in the plan of P1-M12](../phase-1/milestone-12-sync-overview.md#decided-for-this-milestone). Accepted when the owner had the plan carried out on 2026-12-26 |
 | Devices | iPhone and iPad, iOS 27 or later |
@@ -61,7 +61,7 @@ Decided 2026-12-25, except where another date is given.
 | Existing Anki progress | Not imported. Every card starts as new |
 | Which decks are studied | [One at a time](../ux-design.md#decisions), picked by the user. This replaces an earlier decision to always study all of them |
 | Undo | [None](../ux-design.md#decisions). A grade is final |
-| Problems screen | [Lists what cannot be shown or played](../ux-design.md#problems), each reason once. Decided 2026-12-26 |
+| Problems screen | [Lists what cannot be shown or played](../ux-design.md#problems), each reason once. Decided 2026-12-26. Since 2026-12-27 it [opens without a check, and holds the expiry notice](../phase-1/milestone-17-install-expiry-overview.md#decided-by-the-owner) |
 | Other apps' sound | [Four choices in Settings](../ux-design.md#sound). At first, music gets quieter and talk pauses during study |
 | Text size of answers | [A setting](../ux-design.md#settings), built in P1-M14. At first, 85% of the deck's size. Decided 2026-12-26 |
 | Light or dark mode | [A setting](../ux-design.md#settings) with Auto, Dark and Light, built in P1-M14. Decided 2026-12-26 |

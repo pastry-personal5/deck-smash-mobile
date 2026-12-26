@@ -42,9 +42,9 @@ Every doc, one line each. Read only the one you need. The rules for writing docs
 | [P1-M16 overview](phase-1/milestone-16-sound-overview.md) | The four choices for other apps' sound and the checklist |
 | [P1-M16 architecture](phase-1/milestone-16-sound-architecture.md) | How the saved choice reaches the audio session |
 | [P1-M16 execution plan](phase-1/milestone-16-sound-execution-plan.md) | How to check sync, playback and the Sound screen |
-| [P1-M17 overview](phase-1/milestone-17-install-expiry-overview.md) | The expiry date in About and on Home, proposals and the checklist |
-| [P1-M17 architecture](phase-1/milestone-17-install-expiry-architecture.md) | How the app reads the date from the signing profile |
-| [P1-M17 execution plan](phase-1/milestone-17-install-expiry-execution-plan.md) | How to verify the date on the iPhone and check both screens |
+| [P1-M17 overview](phase-1/milestone-17-install-expiry-overview.md) | The expiry date in About and Problems, the button that checks the decks, and the checklist |
+| [P1-M17 architecture](phase-1/milestone-17-install-expiry-architecture.md) | How the app reads the expiry date, and how `make install` renews it |
+| [P1-M17 execution plan](phase-1/milestone-17-install-expiry-execution-plan.md) | The order of work, and how each step is checked |
 | [P1-M18 overview](phase-1/milestone-18-notifications-overview.md) | The daily reminder and expiry warning, decisions, proposals and the checklist |
 | [P1-M18 architecture](phase-1/milestone-18-notifications-architecture.md) | How the app plans and replaces both notifications |
 | [P1-M18 execution plan](phase-1/milestone-18-notifications-execution-plan.md) | How to check dates, permission and delivery |

@@ -54,7 +54,7 @@ The database, the log format and the libraries stay as they are.
 
 ## Problems
 
-Opening the screen checks all decks again. Nothing is saved, so the list cannot be out of date.
+A button on the screen checks all decks. [Since P1-M17](milestone-17-install-expiry-overview.md#decided-by-the-owner), opening the screen shows only what is known already. Results are kept until the app closes.
 
 | Problem | Found by |
 |---|---|
@@ -72,5 +72,5 @@ Opening the screen checks all decks again. Nothing is saved, so the list cannot 
 
 | Choice | Instead of | Cost |
 |---|---|---|
-| Check for problems when the screen opens | Remembering what went wrong during study, which would miss cards not seen yet | A wait while all clips are read the first time. Each read searches the ZIP from its start: 1.5 s for 1,000 files on a Mac, and 40 s for 5,000. The owner's decks have under 500 each |
+| Check for problems on the Problems screen, since P1-M17 only when asked | Remembering what went wrong during study, which would miss cards not seen yet | A wait while all clips are read the first time. Each read searches the ZIP from its start: 1.5 s for 1,000 files on a Mac, and 40 s for 5,000. The owner's decks have under 500 each |
 | Push Ready from Home | A screen of our own | None found. Back and the swipe from the left edge come with it |

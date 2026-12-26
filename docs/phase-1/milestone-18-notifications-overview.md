@@ -6,7 +6,7 @@ Remind the user to study and warn when the install is about to expire. The [arch
 
 ## Goal
 
-With permission, the user can get the [two notifications](../ux/messages.md#notifications) while the app is closed. Both use the expiry date from [P1-M17](milestone-17-install-expiry-overview.md). This is the last feature milestone before [P1-M64](phase-1.md#milestones).
+With permission, the user can get the [two notifications](../ux/messages.md#notifications) while the app is closed. Both use the expiry date from [P1-M17](milestone-17-install-expiry-overview.md). This is the last planned feature before [P1-M64](phase-1.md#milestones).
 
 ## Decided by the owner
 
@@ -14,7 +14,7 @@ On 2026-12-26, for the original P1-M16 plan.
 
 | Topic | Decision |
 |---|---|
-| Expiry warning while the daily reminder is off | Still sent, if notifications were allowed earlier. Without permission, the [notice on Home](../ux/messages.md#home) remains |
+| Expiry warning while the daily reminder is off | Still sent, if notifications were allowed earlier. Without permission, the [notice in Problems](../ux/messages.md#problems) remains. It was on Home until the owner [moved it](milestone-17-install-expiry-overview.md#decided-by-the-owner) |
 
 ## Proposed
 
@@ -36,7 +36,7 @@ These proposals await review. They are accepted if the owner asks to carry out t
 
 ## Out of scope
 
-- Reading the signing profile, About and the Home notice belong to [P1-M17](milestone-17-install-expiry-overview.md).
+- Reading the signing profile, About and the notice in Problems belong to [P1-M17](milestone-17-install-expiry-overview.md).
 - Card counts in the reminder, an app icon badge and buttons in notifications.
 - Automatic reinstall and [tests that take 7 real days](phase-1.md#exempt).
 

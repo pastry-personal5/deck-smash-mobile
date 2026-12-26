@@ -10,7 +10,8 @@ struct DeckSmashApp: App {
             try await Services.open(
                 in: folder, device: await UIDevice.current.identifierForVendor)
         },
-        startFresh: { try DataFolder(folder).startFresh() })
+        startFresh: { try DataFolder(folder).startFresh() },
+        expiry: AppExpiry.date)
 
     private nonisolated static let folder = URL.applicationSupportDirectory.appending(path: "Data")
 

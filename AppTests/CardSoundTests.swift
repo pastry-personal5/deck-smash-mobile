@@ -234,8 +234,17 @@ import Testing
         let model = AppModel(open: { sample.services }, startFresh: {})
         await model.start()
         #expect(model.problems == nil)
+        model.screen = .problems
+        #expect(model.problems == nil && model.lastCheck == nil && !model.hasProblems())
         await model.checkForProblems()
-        #expect(model.problems?.isEmpty == false)
+        let problems = try #require(model.problems)
+        let time = try #require(model.lastCheck)
+        #expect(!problems.isEmpty && model.hasProblems())
+        // The user leaves during the next check.
+        let next = Task { await model.checkForProblems() }
+        next.cancel()
+        await next.value
+        #expect(model.problems == problems && model.lastCheck == time)
     }
 }
 

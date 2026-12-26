@@ -88,7 +88,8 @@ struct MainView: View {
             if isMenuOpen {
                 SideMenu(
                     screen: isSplit ? .home : model.screen,
-                    hasOpenCard: model.hasOpenCard && !isWide
+                    hasOpenCard: model.hasOpenCard && !isWide,
+                    hasProblems: model.hasProblems()
                 ) { screen in
                     if let screen { model.screen = screen == .home ? model.home : screen }
                     isMenuOpen = false
@@ -217,11 +218,14 @@ struct MainView: View {
                 case .importing:
                     ImportView { model.imports.open($0) }
                 case .problems:
-                    ProblemsView(problems: model.problems) { await model.checkForProblems() }
+                    ProblemsView(
+                        expiry: model.expiring(), problems: model.problems,
+                        lastCheck: model.lastCheck
+                    ) { await model.checkForProblems() }
                 case .settings:
                     SettingsView(
                         newCards: model.newCards, askAI: model.askAI, sound: model.sound,
-                        syncing: model.syncing,
+                        syncing: model.syncing, expiry: model.expiry,
                         isDetailOpen: $isSettingOpen)
                 case .study:
                     if let study = model.study {

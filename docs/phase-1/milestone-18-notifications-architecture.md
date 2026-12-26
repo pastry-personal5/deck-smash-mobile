@@ -24,7 +24,7 @@ flowchart LR
 | `AppModel` | App | Passes on the [expiry date](milestone-17-install-expiry-architecture.md#using-the-date) and tells `ReminderModel` when the user leaves |
 | `ReminderPlan` | App, `Device/` | A pure function of the current time, calendar, reminder setting, first study day and optional expiry. Returns the reminder dates and a separate optional warning date |
 | `ReminderModel` | App, `Settings/` | Reads permission and settings, asks for permission when appropriate and replaces pending notifications through the supplied notification centre |
-| `ReminderView`, `SettingsView`, `Words` | App | The reminder controls, Settings row and [notification texts](../ux/messages.md#notifications) |
+| `ReminderView`, `SettingsView`, `Words` | App | The reminder controls, Settings row and [notification texts](../ux/messages.md#notifications). The warning names the day and time as Problems does |
 
 ## Two independent decisions
 

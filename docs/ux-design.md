@@ -115,7 +115,7 @@ The same three numbers appear on Home, Ready, Study and Today, always with these
 | **Side menu** | Slides in from the left and lies over the whole screen, at full width and height. The screen behind stays where it is |
 | **Close button** | An X in the place of the Menu button, so one spot opens and closes the menu |
 | **Background** | The system background colour at 70%, so 30% of the screen behind shows through, slightly blurred. The owner found 80% with a strong blur not see-through enough. In the worst case, a black area behind it in light mode or a white one in dark mode, the text still has a contrast of 8 to 1. Solid when iOS's Reduce Transparency is on |
-| **Problems button** | A warning triangle to the left of the Settings button. Opens [Problems](#problems) |
+| **Problems button** | A warning triangle to the left of the Settings button. Opens [Problems](#problems). A small red dot at its corner says that something is listed there. It never causes a check |
 | **Settings button** | A gear floating over the menu at its bottom right, within thumb reach |
 
 - **Each item has the name of the screen it opens.** The current screen is highlighted. Ready counts as Home, and in a [wide window](#ipad) the card does too.
@@ -422,21 +422,27 @@ Import                                   Import preview
 +--------------------------------------+
 | [menu]  Problems                     |
 |                                      |
+| Deck Smash stops opening on          |
+| Sat 2 Jan at 00:30                   |
+|   Install it again with ...          |
+|                                      |
+| Last checked 19:42                   |
 | 12 clips cannot be played (.opus)  v |
 |   24 cards affected. In Anki,        |
 |   replace them with MP3, then        |
 |   import the deck again.             |
 |                                      |
-| 1 image missing                    v |
-|   2 cards affected. ...              |
+| [           Check Decks            ] |
 +--------------------------------------+
 ```
 
+- **It opens at once** with what is already known. Only Check Decks, always at the bottom, looks through the decks. This can take a while. The list can be used meanwhile.
+- **The app is about to expire:** from two days before, this comes first, with the day and time. It appears only here, not on Home. If the date is unknown, nothing is shown.
 - **One entry for each reason**, over all decks. A clip that several cards or both directions use counts once.
 - **Each entry says what to do.** Tapping it shows the decks and the files.
 - **A missing deck file is one problem**, not one for each of its clips and images.
 - **What can be listed:** missing deck files, clips that cannot be played, missing clips and images, images on the web, and [unsupported features](ux/messages.md#unsupported-features) except scripts. The [exact texts](ux/messages.md#problems) are in Messages.
-- **The decks are checked each time the screen opens.** The last result stays on screen meanwhile. An entry disappears when its cause does.
+- **The results of the last check stay until the app closes**, with its time, because imports and deletions since then can have changed them. Leaving the screen stops a check and keeps the old results. Leaving the app pauses it, because iOS can refuse to play clips in the background.
 
 ## Settings
 
@@ -517,11 +523,11 @@ Sound
 | **Sound** | What happens to [sound from other apps](#sound) during study: one of four choices, "Lower music, pause talk" at first. The text below explains the current choice. Shared by the user's devices |
 | **Reminder** | On or off, and the time. Off at first. Turning it on asks for permission to send notifications. It is skipped on a day when this device has nothing left to study, as far as the app knew when it was last open |
 | **Sync** | The sync folder, the last sync, Sync Now and Change Sync Folder. Before a folder is picked, only Choose Sync Folder |
-| **About** | The version, and "Works until": the date when the [weekly install](research/publishing.md#cost) ends |
+| **About** | The version, and "Works until": the day and time when the [weekly install](research/publishing.md#cost) ends |
 
 - **Each of these screens has a Back button** to Settings instead of the Menu button.
 - **Changes apply at once**, except New Cards while typing. There is no Save button.
-- **So far Settings has New Cards, Appearance, Sound, Ask AI and Sync.** The others come with their milestones.
+- **So far Settings has New Cards, Appearance, Sound, Ask AI, Sync and About.** Reminder comes with its milestone.
 - Reminder shows "Off" when disabled. Sync shows "Stopped" or "Not set up" when it has no time to show. Ask AI leads to a list of word fields.
 - **To keep light and dark mode right,** take it only from SwiftUI's `colorScheme` or from colours that adapt by themselves, never from the iOS setting directly.
 
@@ -568,6 +574,8 @@ The owner's 20 decks set no colours at all and a fixed text size of 20 pixels. T
 | Home is only the deck list, with a side menu for the rest | Today's counts on Home, and tabs or icons for the rest | iOS has no ready-made side menu for iPhone, so we build it. The total for today is two taps away | Owner |
 | Today as an item in the side menu, not an icon | An Info icon beside the gear | None found | Owner |
 | A Problems button beside the gear | Saying nothing about clips that cannot be played | One more icon in the menu | Owner |
+| Problems checks the decks only when asked | Checking each time it opens, as before 2026-12-27 | The list can be out of date | Owner |
+| The expiry notice in Problems, with a dot on its button | A notice on Home, as designed before 2026-12-27 | It is missed by anyone who does not open the side menu | Owner |
 | A Study item in the side menu while a card is open | Going back through Home, the deck and Study Now | The menu gains an item that comes and goes | Owner |
 | A table on Home, with New, Learning and Due in colour | Numbers in two rows without headings | None found | Owner |
 | The table on Home at every ordinary text size, with bold numbers in narrow columns | Numbers below the name from `xxLarge` on, as before 2026-12-26 | The columns stop growing at `xLarge` | Owner |

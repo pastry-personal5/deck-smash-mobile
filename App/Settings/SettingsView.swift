@@ -6,6 +6,7 @@ struct SettingsView: View {
     let askAI: AskAIModel
     let sound: SoundModel
     let syncing: SyncModel
+    let expiry: Date?
     /// Whether one of its screens is open.
     @Binding var isDetailOpen: Bool
 
@@ -18,6 +19,7 @@ struct SettingsView: View {
             row("Sound", value: sound.choice.title) { SoundView(model: sound) }
             row("Ask AI") { AskAIView(model: askAI) }
             row("Sync", value: Words.syncValue(syncing.status)) { SyncView(model: syncing) }
+            row("About", value: AboutView.version) { AboutView(expiry: expiry) }
         }
         .task { await newCards.load() }
         .navigationTitle("Settings")
@@ -49,6 +51,23 @@ struct SettingsView: View {
                 Text(title)
             }
         }
+    }
+}
+
+struct AboutView: View {
+    static let version =
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+
+    /// Nothing if the signing profile cannot be read.
+    let expiry: Date?
+
+    var body: some View {
+        List {
+            LabeledContent("Version", value: Self.version)
+            if let expiry { LabeledContent("Works until", value: Words.dayAndTime(expiry)) }
+        }
+        .navigationTitle("About")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

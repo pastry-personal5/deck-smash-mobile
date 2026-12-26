@@ -4,6 +4,7 @@ import SwiftUI
 struct SideMenu: View {
     let screen: AppModel.Screen
     let hasOpenCard: Bool
+    let hasProblems: Bool
     let close: (AppModel.Screen?) -> Void
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
@@ -50,9 +51,10 @@ struct SideMenu: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .overlay(alignment: .bottomTrailing) {
             HStack(spacing: 12) {
-                CornerButton(title: "Problems", image: "exclamationmark.triangle") {
-                    close(.problems)
-                }
+                CornerButton(
+                    title: "Problems", image: "exclamationmark.triangle", isMarked: hasProblems
+                ) { close(.problems) }
+                .accessibilityValue(hasProblems ? "Has problems" : "")
                 CornerButton(title: "Settings", image: "gearshape") { close(.settings) }
             }
             .padding()
@@ -70,11 +72,18 @@ struct SideMenu: View {
 private struct CornerButton: View {
     let title: LocalizedStringKey
     let image: String
+    var isMarked = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: image).font(.title2).frame(width: 40, height: 40)
+            Image(systemName: image).font(.title2)
+                .overlay(alignment: .topTrailing) {
+                    if isMarked {
+                        Circle().fill(.red).frame(width: 10, height: 10).offset(x: 3, y: -3)
+                    }
+                }
+                .frame(width: 40, height: 40)
         }
         .buttonStyle(.glass)
         .buttonBorderShape(.circle)
