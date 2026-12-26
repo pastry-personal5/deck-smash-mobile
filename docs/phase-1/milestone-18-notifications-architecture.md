@@ -20,32 +20,77 @@ flowchart LR
 
 | Part | Layer | What it does |
 |---|---|---|
-| `BrowseLibrary` | Application | Given a `Moment`, returns the first `StudyDay` with cards across all decks, or none. Reuses `DeckSummary` and `StudyQueue` |
-| `AppModel` | App | Passes on the [expiry date](milestone-17-install-expiry-architecture.md#using-the-date) and tells `ReminderModel` when the user leaves |
-| `ReminderPlan` | App, `Device/` | A pure function of the current time, calendar, reminder setting, first study day and optional expiry. Returns the reminder dates and a separate optional warning date |
-| `ReminderModel` | App, `Settings/` | Reads permission and settings, asks for permission when appropriate and replaces pending notifications through the supplied notification centre |
-| `ReminderView`, `SettingsView`, `Words` | App | The reminder controls, Settings row and [notification texts](../ux/messages.md#notifications). The warning names the day and time as Problems does |
+| `BrowseLibrary` | Application | Given a `Moment`, returns the first `StudyDay` with cards across all decks, or none |
+| `ReminderPlan` | App, `Device/` | A pure function of the current time, calendar, reminder setting, first study day and optional expiry. Returns the notifications to plan as plain values, so tests can compare them |
+| `NotificationCentre` | App, `Device/` | A struct of closures around `UNUserNotificationCenter`: read permission, ask for it, list, add and remove pending requests. Tests pass their own closures |
+| `ReminderModel` | App, `Settings/` | Keeps the switch and time, reads and requests permission, and replaces what is pending |
+| `BackgroundTime` | App, `Device/` | Moves out of `SyncModel`, where it is private. Its task name becomes a parameter |
+| `AppModel` | App | Owns `ReminderModel`, passes on the [expiry date](milestone-17-install-expiry-architecture.md#using-the-date), and tells it when the app opens and when the user leaves |
+| `ReminderView`, `SettingsView`, `Words` | App | The Reminder screen, its Settings row and the [notification texts](../ux/messages.md#notifications). The warning reuses `Words.expiry`, which Problems shows |
+
+`NotificationCentre` is not a protocol, because [only an inner layer may need one](../software-architecture.md#rules). `Services` passes `study` as a closure in the same way.
+
+## The first day with cards
+
+`BrowseLibrary` makes one `DeckSummary` from the cards of all decks, as `today(at:)` does with `StudyQueue`. This applies the daily limit and the sibling rule across decks.
+
+| The summary says | First day |
+|---|---|
+| Any of the three numbers is above 0 | Today |
+| `.tomorrow` | The next study day |
+| `.later(day)` | That day |
+| No next cards | None |
+
+`newCards` in this summary describes only one deck, so it is not used.
 
 ## Two independent decisions
 
-**Daily reminders.** The first study day is today if cards remain, otherwise the next day with cards. Without further study, those cards stay due. If the reminder is off or there is no such day, there are no daily reminders.
+**Daily reminders.** Without further study, cards stay due, so every day from the first one has cards. If the reminder is off or there is no such day, there are no daily reminders.
 
-For each calendar day, form the chosen local time and check its study day against the first one. Before 04:00 the date still belongs to the previous study day. Use the [Domain rule](../software-architecture.md#domain) with the offset for that date. Skip past times and anything at or after expiry. Apply the [proposed limits](milestone-18-notifications-overview.md#proposed) to the daily reminders only.
+For each calendar day:
 
-**Expiry warning.** Use the expiry instant and the [proposed lead time](milestone-18-notifications-overview.md#proposed). Leave the warning out if the date is unknown or the warning time has passed. The [owner's decision](milestone-18-notifications-overview.md#decided-by-the-owner) applies regardless of the daily reminder setting or the first day with cards.
+1. Let the calendar turn the chosen time into a real instant. When summer time skips that time, take the next one that exists. When it occurs twice, take the first.
+2. Find the study day of that instant with the [Domain rule](../software-architecture.md#domain), using the UTC offset at that instant. Before 04:00 it is the previous study day.
+3. Keep it if its study day is not before the first one, it lies in the future, it is before expiry, and it is within the [proposed limit](milestone-18-notifications-overview.md#proposed), counted from now.
 
-## Permission and replacement
+**Expiry warning.** Use the expiry instant and the [proposed lead time](milestone-18-notifications-overview.md#proposed). Leave the warning out if the date is unknown or the warning time has passed. The [owner's decision](milestone-18-notifications-overview.md#decided-by-the-owner) applies regardless of the reminder setting or the first day with cards.
 
-The switch and time live in `UserDefaults` on each device. Read permission from iOS whenever it matters, including on return from iOS Settings. Only turning on the daily reminder can request permission. Without permission neither notification is scheduled.
+| Notification | Identifier | Trigger |
+|---|---|---|
+| Reminder | One per calendar day, made from its date | `UNCalendarNotificationTrigger` with year, month, day, hour and minute from step 1. It has no time zone, so it follows the device's clock when the user travels |
+| Warning | One fixed identifier | `UNTimeIntervalNotificationTrigger`, because expiry is the same instant everywhere |
 
-Rebuild the plan when the user leaves the app and when a Reminder setting changes. Use the latest settings when a permission request finishes. Coordinate replacements so an older request cannot overwrite a newer one. Replace all pending notifications together, including when the new list is empty. These are the app's only notifications.
+Neither repeats. At most 31 requests are pending. iOS keeps 64.
 
-Reuse `BackgroundTime`, now private to `SyncModel`, to ask for time to finish. Leaving also starts a sync. Cards that arrive after the library was read count the next time the user opens and leaves the app.
+## Settings and permission
+
+- **Kept on each device.** The switch, and the time as minutes after midnight, live in `UserDefaults`. A `Date` would shift with the time zone. Tests pass their own `UserDefaults`.
+- **Permission is read from iOS and never saved.** Read it when the app opens or comes back, when Settings opens, and before each replacement.
+- **Only turning on the reminder asks,** for alerts and sound. If iOS has never asked, for example after moving to a new iPhone from a backup, the switch can be on without permission. The screen then shows the same message as after a refusal. Turning the switch off and on asks.
+- **Without permission, nothing stays pending.**
+- **The link** uses `UIApplication.openNotificationSettingsURLString`, which opens the notification settings of Deck Smash.
+
+## Replacing what is pending
+
+Replace when the user leaves the app, when a Reminder setting changes and when a permission request ends.
+
+- **One replacement at a time.** A request during a replacement makes it run once more, as `SyncModel.request()` does. Each run reads the settings again, so an old plan cannot win and turning the time wheel does not start many runs.
+- **Add first, then remove.** Adding a request replaces the pending one with the same identifier. Afterwards remove the identifiers that are not in the new plan. If iOS stops the app halfway, no notification is lost. Removing everything first could lose the warning, and Apple documents removal as asynchronous.
+- **After New Cards has saved.** Leaving the app also saves a typed daily limit, which can change the first day. Plan after `newCards.save()` in the same task.
+- **Background time** is requested before the first `await`. Sync asks for its own.
+- **If the decks cannot be read,** leave everything pending as it is. With the reminder off, the decks are not read at all.
+- **After a startup problem,** `ReminderModel` lets go of `BrowseLibrary` like the other models, because a fresh start needs the database closed.
+
+Leaving also starts a sync. Cards that arrive after the library was read count the next time the user opens and leaves the app.
+
+## While the app is open
+
+Apple's documentation says that without a delegate, iOS shows a notification over the open app. With a delegate that does not implement [`willPresent`](https://developer.apple.com/documentation/usernotifications/unusernotificationcenterdelegate/usernotificationcenter(_:willpresent:withcompletionhandler:)), it stays silent. So an empty delegate is enough for the [proposed behaviour](milestone-18-notifications-overview.md#proposed). Set it in `DeckSmashApp.init`, before launch ends, and keep a reference, because iOS holds it weakly.
 
 ## Decisions
 
-| Choice | Reason | Cost |
+| Choice | Instead of | Cost |
 |---|---|---|
-| One request per calendar day, with local date parts | iOS delivers it without running the app. The chosen time follows the clock through summer time and travel | Reminders run out if the app stays closed beyond the plan |
-| Replace both kinds together | A time change or reinstall can leave obsolete requests | Each replacement must also consider the warning, even with reminders off |
-| Keep `ReminderPlan` in the app | The device calendar determines notification times. Domain and Application receive time from the caller | Calendar tests run in `AppTests` |
+| One request per calendar day | One that repeats every day | Reminders run out if the app stays closed beyond the plan. In return, they skip days without cards and stop before expiry |
+| Replace both kinds together | Changing only what differs | Each replacement must also consider the warning, even with reminders off |
+| Keep `ReminderPlan` in the app | Domain | The device calendar determines notification times, and Domain never reads it. Its tests run in `AppTests` |
