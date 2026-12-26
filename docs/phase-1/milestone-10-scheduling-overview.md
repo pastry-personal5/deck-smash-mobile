@@ -52,6 +52,6 @@ Proposed in the plan. The owner had the plan carried out on 2026-12-26 without c
 - [x] The same entries in any order give the same schedules, also after a rename and a rebuild. `AnyOrderTests` compares them. `JournalTests` covers the rename alone.
 - [x] A database from P1-M9 opens, keeps its log and gets the new tables. `JournalRecoveryTests` checks this. The databases of P1-M9 in the simulator and on the owner's iPhone were also upgraded. Their logs still hold one import for each deck file.
 - [x] Next Card changes the numbers in Study, and saves nothing. `StudySessionTests` checks this.
-- [x] In the simulator, Home and Study show the numbers in light mode, dark mode and the largest text size. Looked at on 2026-12-26, with a tapped row too. At the second largest ordinary size, columns made the names of two units look the same, so Home drops them from there on.
+- [x] In the simulator, Home and Study show the numbers in light mode, dark mode and the largest text size. Looked at on 2026-12-26, with a tapped row too. The columns were made narrower afterwards, so that they fit at every ordinary size.
 - [x] On the owner's iPhone, the imported decks are still there after the update, and Home shows their numbers. A screenshot from the iPhone on 2026-12-26 shows all 4 decks, each with 20, 0 and 0. The owner accepted it.
 - [x] `make check` passes.

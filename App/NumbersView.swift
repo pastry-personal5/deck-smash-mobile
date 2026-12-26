@@ -37,29 +37,37 @@ extension StudyNumbers {
 }
 
 extension Color {
-    fileprivate static let zero = Color(light: 0x6C6C70, dark: 0x98989D)
+    /// Also for headings, because the standard grey is too pale for small text.
+    static let zero = Color(light: 0x6C6C70, dark: 0x98989D)
 }
 
 /// One row of a table. Without numbers, its headings.
 struct NumberColumns: View {
+    /// Larger columns would leave too little room for the name of a deck.
+    static let largestText = DynamicTypeSize.xLarge
+
     let numbers: StudyNumbers?
-    /// Wide enough for the longest heading.
-    @ScaledMetric(relativeTo: .caption2) private var width = 48.0
+    @ScaledMetric(relativeTo: .caption2) private var width = 36.0
+    /// For the longest heading.
+    @ScaledMetric(relativeTo: .caption2) private var learningWidth = 50.0
 
     var body: some View {
         HStack(spacing: 4) {
             ForEach((numbers ?? StudyNumbers(new: 0, learning: 0, due: 0)).parts) { part in
                 Group {
                     if numbers == nil {
-                        Text(part.name)
+                        Text(part.name).fixedSize()
                     } else {
-                        Text(part.value, format: .number).foregroundStyle(part.colour)
+                        Text(part.value, format: .number)
+                            .font(.subheadline.monospacedDigit())
+                            .fontWeight(part.value == 0 ? .regular : .semibold)
+                            .foregroundStyle(part.colour)
+                            .minimumScaleFactor(0.7)
                     }
                 }
-                .frame(width: width, alignment: .trailing)
+                .frame(width: part.name == "Learning" ? learningWidth : width)
             }
         }
-        .font(.caption2.monospacedDigit())
         .lineLimit(1)
     }
 }

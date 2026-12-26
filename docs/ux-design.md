@@ -51,7 +51,7 @@ flowchart LR
 |                                      |
 | (a notice, only when needed)         |
 |                                      |
-| Deck               New Learning  Due |
+| Name               New Learning  Due |
 | ------------------------------------ |
 | book-unit11-        20     0      33 |
 | english-to-korean                    |
@@ -65,7 +65,7 @@ flowchart LR
 ```
 
 - **Tapping a deck opens its [Ready screen](#ready).** There is no Study button on Home.
-- **One entry for each deck:** the name, then its three numbers in one row under the headings New, Learning and Due.
+- **One entry for each deck:** the name, then its three numbers in one row, without words. Above them is one row of headings: Name, New, Learning and Due.
 - **The numbers are centred vertically** in the entry, so they sit level with the middle of a two-line name. The text sketches cannot show this.
 - **The headings stay in place** while the list scrolls.
 - **Deck names are shown in full, on up to two lines**, in normal 17-point text. By measurement on a Mac, two lines have room for about 50 characters on a screen 375 points wide. The owner's longest name has 32. Anything longer than two lines is shortened in the middle, and Ready shows it in full.
@@ -83,7 +83,7 @@ The same three numbers appear on Home, Ready, Study and Today, always with these
 | Any of them at zero | Grey | `#6C6C70` | `#98989D` |
 
 - **They say what the deck would give you today.** Cards held back because of the other direction are not counted. During study, the card on screen is still counted until it is graded.
-- **Size on Home and Study:** 11 points, the smallest iOS text style. They grow with the iOS text size.
+- **Size:** 15 points on Home, bold unless zero, each centred under its 11-point heading. 11 points on Study. They grow with the iOS text size, but Home's columns stop growing at `xLarge`, so that two lines have room for a long name.
 - **These are not iOS's standard colours.** On white, the standard green has a contrast of only 2.2 to 1, too pale for such small text. All colours above reach at least 4.5 to 1 on white and on black.
 - **A highlighted row must not break that.** Its background is no darker than `#F2F2F7` in light mode and no lighter than `#2C2C2E` in dark mode. On the usual iOS grey, `#D1D1D6`, the numbers drop to between 3.3 and 3.8 to 1.
 - **New can drop in every deck at once.** The daily limit of 20 new cards is shared by all decks. Once it is used up, New becomes a grey 0 everywhere.
@@ -271,7 +271,7 @@ If the open deck was deleted on another device, this screen appears. During stud
 +-----------------------------------+-----------------------------------------+
 | [menu]  Deck Smash                | [hide list]                             |
 |                                   |                                         |
-| Deck            New Learning  Due |                 lantern                 |
+| Name            New Learning  Due |                 lantern                 |
 | --------------------------------- |               /ˈlæntərn/                |
 | book-unit11-     20     0      33 |                   (>)                   |
 | english-to-korean                 |                                         |
@@ -494,7 +494,7 @@ The owner's 20 decks set no colours at all and a fixed text size of 20 pixels. T
 **[Exempt in version 1.0.0](phase-1/phase-1.md#exempt):** VoiceOver and Reduce Motion. The app is not designed or tested for them yet. The rules below still apply.
 
 - **Touch size:** buttons are at least 44 by 44 points, [Apple's standard size](https://developer.apple.com/design/human-interface-guidelines/accessibility). Play buttons inside a card are at least 28 by 28, Apple's minimum, because lines of text are close together.
-- **Large text:** the app's own text grows with the iOS setting, and cards grow up to double. At the largest sizes the grades become two rows of two. On Home, from the second largest of the ordinary text sizes on, the headings disappear and each deck shows its numbers below the name, each with its own label. Beside columns of that size, the names of two units would look the same.
+- **Large text:** the app's own text grows with the iOS setting, and cards grow up to double. At the largest sizes the grades become two rows of two. On Home, at the accessibility sizes only, the headings disappear and each deck shows its numbers below the name, each with its own label.
 - **Never colour alone:** the numbers have headings on Home and labels on Ready and Today. Above Show Answer they are always in the same order, and zero is shown rather than left out.
 
 ## Decisions
@@ -510,6 +510,7 @@ The owner's 20 decks set no colours at all and a fixed text size of 20 pixels. T
 | Today as an item in the side menu, and only Settings in its corner | An Info icon beside the gear | None found | Owner |
 | A Study item in the side menu while a card is open | Going back through Home, the deck and Study Now | The menu gains an item that comes and goes | Owner |
 | A table on Home, with New, Learning and Due in colour | Numbers in two rows without headings | None found | Owner |
+| The table on Home at every ordinary text size, with bold numbers in narrow columns | Numbers below the name from `xxLarge` on, as before 2026-12-26 | The columns stop growing at `xLarge` | Owner |
 | The same three names on every screen | Anki's pairs: Learn and Learning, Due and To Review | A slightly wider column on Home | Owner |
 | Manage Decks as the name in the menu too | "Decks" in the menu | None found | Owner |
 | Deck names in full, on up to two lines | One line, shortened | Fewer decks fit on the screen at once | Owner |

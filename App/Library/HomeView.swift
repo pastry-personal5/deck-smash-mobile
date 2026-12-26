@@ -23,7 +23,7 @@ struct HomeView: View {
         .listStyle(.plain)
         // Above the list, so that the headings stay while it scrolls.
         .safeAreaInset(edge: .top, spacing: 0) {
-            if !decks.isEmpty, textSize.fitsColumns { Headings() }
+            if !decks.isEmpty, !textSize.isAccessibilitySize { Headings() }
         }
         .overlay {
             if decks.isEmpty { EmptyHome(importDecks: importDecks) }
@@ -33,20 +33,16 @@ struct HomeView: View {
     }
 }
 
-extension DynamicTypeSize {
-    /// Larger, the columns leave so little room that names of decks look the same.
-    fileprivate var fitsColumns: Bool { self <= .xLarge }
-}
-
 private struct Headings: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("Deck").frame(maxWidth: .infinity, alignment: .leading)
+                Text("Name").frame(maxWidth: .infinity, alignment: .leading)
                 NumberColumns(numbers: nil)
             }
-            .font(.caption2)
-            .foregroundStyle(.secondary)
+            .font(.caption2.weight(.medium))
+            .foregroundStyle(Color.zero)
+            .dynamicTypeSize(...NumberColumns.largestText)
             .padding(.horizontal)
             .padding(.vertical, 8)
             Divider()
@@ -60,7 +56,8 @@ private struct DeckRow: View {
     @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
-        if !textSize.fitsColumns {
+        // At the accessibility sizes, columns would leave no room for the name.
+        if textSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: 4) {
                 name
                 LabelledNumbers(numbers: entry.numbers)
@@ -69,6 +66,7 @@ private struct DeckRow: View {
             HStack {
                 name
                 NumberColumns(numbers: entry.numbers)
+                    .dynamicTypeSize(...NumberColumns.largestText)
             }
         }
     }

@@ -99,7 +99,7 @@ This departs from [Data and sync](../architecture/data-and-sync.md#local-databas
 - **Home loads its numbers again** when it appears, also after an import, and when the app returns to the foreground. If a slower, older load ends last, its result is dropped. If Home stays open past 04:00, it keeps the old numbers until then.
 - **Next Card** calls `next(at:)`, which first puts a made-up schedule for the card before it into a dictionary in `StudySession`: started today, due tomorrow. These cards must be added to all three inputs of the queue, because the store knows nothing about them: their own schedule, the cards started today, and the sibling keys studied today. P1-M11 replaces the dictionary with a real grade.
 - **The headings on Home** New, Learning and Due [stay in place](../ux-design.md#home) while the list scrolls.
-- **At the largest text sizes**, from `xxLarge` on, Home drops the headings and shows labelled numbers [below the name](../ux-design.md#accessibility).
+- **At the accessibility text sizes**, Home drops the headings and shows labelled numbers [below the name](../ux-design.md#accessibility).
 - **A tapped row** needs its own background, because the usual grey makes the numbers [too pale](../ux-design.md#the-numbers).
 
 ## When something fails
