@@ -1,6 +1,5 @@
 import Application
 import SwiftUI
-import UniformTypeIdentifiers
 
 /// All decks, to look one up or to delete some, and the files that are not ready.
 struct ManageDecksView: View {
@@ -54,12 +53,7 @@ struct ManageDecksView: View {
             }
         }
         .navigationDestination(isPresented: isDetailOpen) { DeckDetailsView(model: model) }
-        .fileImporter(
-            isPresented: $isChoosing, allowedContentTypes: ImportView.fileTypes,
-            allowsMultipleSelection: true
-        ) { result in
-            if case .success(let urls) = result { importFiles(urls) }
-        }
+        .deckPackagePicker(isPresented: $isChoosing, open: importFiles)
         .task { await model.load() }
     }
 

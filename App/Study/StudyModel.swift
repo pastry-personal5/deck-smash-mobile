@@ -72,20 +72,19 @@ final class StudyModel {
 
     /// Only once, also if the view that asked first goes away meanwhile.
     func start() async {
-        let task =
-            starting
-            ?? Task {
-                do {
-                    page = try await CardPage(
-                        openLink: { [weak self] in self?.openLink($0) },
-                        play: { [weak self] in self?.playSound($0) })
-                    await next()
-                } catch {
-                    onFailure(error)
-                }
-            }
-        starting = task
-        await task.value
+        if starting == nil { starting = Task { await openPage() } }
+        await starting?.value
+    }
+
+    private func openPage() async {
+        do {
+            page = try await CardPage(
+                openLink: { [weak self] in self?.openLink($0) },
+                play: { [weak self] in self?.playSound($0) })
+            await next()
+        } catch {
+            onFailure(error)
+        }
     }
 
     /// Does nothing until the view that has the page has left it.

@@ -29,17 +29,20 @@ extension Words {
     static func syncLine(
         _ status: SyncStatus, isWorking: Bool, at now: Date = .now
     ) -> String {
-        if isWorking { return "Syncing…" }
-        switch status.access {
-        case .stopped: return "Sync has stopped"
-        case .notSetUp: return "Not synced. Choose a sync folder in Settings, under Sync"
-        case .open: break
+        if let line = activityLine(status, isWorking: isWorking) { return line }
+        if status.access == .notSetUp {
+            return "Not synced. Choose a sync folder in Settings, under Sync"
         }
         if let line = openLines(status).first { return line }
         guard let time = status.lastSync else { return "Not synced yet" }
         let date = Date(timeIntervalSince1970: Double(time) / 1_000)
         let word = Calendar.current.isDate(date, inSameDayAs: now) ? "at" : "on"
         return "Synced \(word) \(lastSync(status, at: now))"
+    }
+
+    private static func activityLine(_ status: SyncStatus, isWorking: Bool) -> String? {
+        if isWorking { return "Syncing…" }
+        return status.access == .stopped ? "Sync has stopped" : nil
     }
 
     /// What the last sync left undone.
@@ -56,14 +59,7 @@ extension Words {
 
     /// Below the buttons of the Sync screen.
     static func syncLines(_ status: SyncStatus, isWorking: Bool) -> [String] {
-        var lines: [String] = []
-        if isWorking {
-            lines.append("Syncing…")
-        } else if status.access == .stopped {
-            lines.append("Sync has stopped")
-        } else {
-            lines += openLines(status)
-        }
+        var lines = activityLine(status, isWorking: isWorking).map { [$0] } ?? openLines(status)
         if status.broken > 0 {
             let isOne = status.broken == 1
             lines.append(

@@ -39,11 +39,14 @@ Version 1.0.0 of Deck Smash, on the owner's iPhone and iPad. Decided by the owne
 | P1-M19 | Grade buttons without blue, and long cards scrolling above them ([overview](milestone-19-grade-buttons-overview.md), [architecture](milestone-19-grade-buttons-architecture.md), [execution plan](milestone-19-grade-buttons-execution-plan.md)) | Done | Required |
 | P1-M20 | Polish Settings: a daily limit per deck or for all decks, and a shorter Appearance screen ([overview](milestone-20-polish-settings-overview.md), [architecture](milestone-20-polish-settings-architecture.md), [execution plan](milestone-20-polish-settings-execution-plan.md)) | Done | Required |
 | P1-M21 | iPad connection ([overview](milestone-21-ipad-connection-overview.md), [architecture](milestone-21-ipad-connection-architecture.md), [execution plan](milestone-21-ipad-connection-execution-plan.md)). Install and launch on the owner's iPhone and iPad | Active | Required |
+| P1-M22 | Refactoring ([overview](milestone-22-refactoring-overview.md), [architecture](milestone-22-refactoring-architecture.md), [execution plan](milestone-22-refactoring-execution-plan.md)). Consolidate repeated app code and clarify Study startup | Done | Required |
 | P1-M64 | Version 1.0.0: go through the UX design on both devices and fix what is wrong. This includes the owner's test that a deck sent by AirDrop opens the import preview, moved here from P1-M8 on 2026-12-26, and the owner's test of the [sample deck](milestone-09-showing-cards-overview.md#out-of-scope) on the iPhone, moved here from P1-M9 on the same day. It also includes the [real-device study audio checks](#p1-m64-real-device-study-audio-checks) deferred from P1-M11. No new features | Planned | Required |
 
 **P1-M4 is done when** an empty app runs on the iPhone, the [three layers](../software-architecture.md#layers) exist, and one command runs the tests, lint and format checks. It includes no feature, no library and no iCloud test. All of it is met: the layers exist, `make check` passes, and the owner confirmed on 2026-12-26 that the app opened on the iPhone.
 
 The owner set the order of the themes after P1-M4 on 2026-12-26. Each milestone gets its [plan docs](../development-process.md#plan-files) before it starts. The [split of P1-M16](changelog.md#2026-12-27) keeps the original scope and leaves P1-M64 last.
+
+P1-M22 proceeded while P1-M21 awaited physical device verification.
 
 - **The first real study is possible after P1-M11.** Sync comes right after it, because until then progress is only on the iPhone and in its backup.
 - **All tests in P1-M5 passed,** so P1-M12 keeps its plan of an iCloud Drive folder.

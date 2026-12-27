@@ -22,6 +22,24 @@ import Testing
         await model.finishRendering()
     }
 
+    @Test func startingStudyReusesThePage() async throws {
+        let sample = try await SampleDeck()
+        let model = model(sample, "3 Harmful")
+        let first = Task {
+            await model.start()
+            return model.page
+        }
+        let second = Task {
+            await model.start()
+            return model.page
+        }
+
+        let page = try #require(await first.value)
+        #expect(await second.value === page)
+        await model.start()
+        #expect(model.page === page)
+    }
+
     @Test func questionAnswerAndTheEnd() async throws {
         let sample = try await SampleDeck()
         let model = model(sample, "3 Harmful")

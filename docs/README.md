@@ -57,6 +57,9 @@ Every doc, one line each. Read only the one you need. The rules for writing docs
 | [P1-M21 overview](phase-1/milestone-21-ipad-connection-overview.md) | Device commands and completion checks |
 | [P1-M21 architecture](phase-1/milestone-21-ipad-connection-architecture.md) | Physical device selection, signing and launch |
 | [P1-M21 execution plan](phase-1/milestone-21-ipad-connection-execution-plan.md) | How to verify the paired devices |
+| [P1-M22 overview](phase-1/milestone-22-refactoring-overview.md) | Maintainability goals and completion checks |
+| [P1-M22 architecture](phase-1/milestone-22-refactoring-architecture.md) | App code that shares configuration and wording |
+| [P1-M22 execution plan](phase-1/milestone-22-refactoring-execution-plan.md) | Candidates, implementation order and verification |
 | [Phase 1 changelog](phase-1/changelog.md) | Changes of plan, and departures from execution plans |
 | [Development process](development-process.md) | Phases, milestones, plan files, and what each status means |
 | [Contribution guide](contribution-guide.md) | Setup, checks and commit messages |
