@@ -6,6 +6,8 @@ Changes of plan in [Phase 1](phase-1.md), newest first: milestones reordered or 
 
 ## 2026-12-27
 
+- **P1-M21 added:** the owner requested install commands for both physical devices before version 1.0.0.
+
 - **P1-M18, a shorter warning:** the plan reused the text of Problems. The simulator showed that iOS cuts its title off before the date, so the date moved to the text, and the text was shortened to two lines.
 - **P1-M18, no year in the reminder's date parts:** the plan included it. It differs between the calendars that iOS offers, and is not needed within 30 days.
 - **P1-M20 added:** the owner asked for a choice of what the daily limit counts, and for a shorter Appearance screen. It does not depend on P1-M18.

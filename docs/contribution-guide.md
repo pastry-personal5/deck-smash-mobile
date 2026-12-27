@@ -12,6 +12,15 @@ How to set up Deck Smash on a Mac, check a change and write a commit message.
 
 Run `make` to list every command.
 
+## Install on a device
+
+Connect the iPhone or iPad to the Mac, unlock it, and trust the Mac when prompted. Enable Developer Mode in Settings under Privacy & Security and sign in to Xcode under Settings → Accounts.
+
+- iPhone: `make install` or `make install-iphone`
+- iPad: `make install-ipad`
+
+If several devices of one family are paired, pass the name or identifier, for example `make install-ipad DEVICE='My iPad'`. The command installs over the existing app and launches it.
+
 ## Claude Code and Codex
 
 Start either assistant at the repository root. [AGENTS.md](../AGENTS.md#working-across-sessions) holds the shared workflow. [CLAUDE.md](../CLAUDE.md) imports it. Keep personal settings and local permissions out of the shared instructions.

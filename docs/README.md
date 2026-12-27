@@ -54,6 +54,9 @@ Every doc, one line each. Read only the one you need. The rules for writing docs
 | [P1-M20 overview](phase-1/milestone-20-polish-settings-overview.md) | What the daily limit counts, a shorter Appearance screen, and the checklist |
 | [P1-M20 architecture](phase-1/milestone-20-polish-settings-architecture.md) | The new setting, and how new cards are counted by deck |
 | [P1-M20 execution plan](phase-1/milestone-20-polish-settings-execution-plan.md) | The order of work, and how each step is checked |
+| [P1-M21 overview](phase-1/milestone-21-ipad-connection-overview.md) | Device commands and completion checks |
+| [P1-M21 architecture](phase-1/milestone-21-ipad-connection-architecture.md) | Physical device selection, signing and launch |
+| [P1-M21 execution plan](phase-1/milestone-21-ipad-connection-execution-plan.md) | How to verify the paired devices |
 | [Phase 1 changelog](phase-1/changelog.md) | Changes of plan, and departures from execution plans |
 | [Development process](development-process.md) | Phases, milestones, plan files, and what each status means |
 | [Contribution guide](contribution-guide.md) | Setup, checks and commit messages |

@@ -213,6 +213,8 @@ In a wide window, beside the list, there is no button.
 | An image has a web address | *1* image on the web | *2* cards affected. Cards cannot use the internet. In Anki, add it to the deck, then import it again. |
 | An [unsupported feature](#unsupported-features) | *Typed answers* | *32* cards affected. Deck Smash cannot show this. The rest of each card is shown. |
 
+On iPad, the expiry message uses `make install-ipad`.
+
 Under an open entry: "In these decks" and "Files", each with its names.
 
 | When | Text |
@@ -309,6 +311,8 @@ The last sync, on the Sync screen and in its Settings row, uses the same words a
 |---|---|---|
 | Daily reminder | Time to study | Your cards are ready. |
 | Two days before the app expires | Deck Smash stops opening soon | It works until *Sat 2 Jan at 00:30*. Run make install. Do not delete it first. |
+
+On iPad, the expiry notification uses `make install-ipad`.
 
 The app asks for permission only when the user turns on the daily reminder. Without permission, the expiry warning appears only in [Problems](#problems). While the app is open, neither notification appears.
 

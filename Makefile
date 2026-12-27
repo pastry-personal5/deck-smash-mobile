@@ -1,10 +1,8 @@
 # Override any of these on the command line: make run SIMULATOR='iPad mini (A17 Pro)'
 SIMULATOR ?= iPhone 18 Pro
 SIMULATOR_OS ?= 27.0
-# The first paired iPhone. For another device: make install DEVICE='<its name>'
-DEVICE ?= $(shell xcrun devicectl list devices --hide-headers --hide-default-columns --columns Identifier \
-	--filter "properties.hardware.deviceType = 'iPhone' AND properties.hardware.reality = 'physical'" \
-	2>/dev/null | awk '/UDID/ { print $$1; exit }')
+# Override the paired device of the requested family by name or identifier.
+DEVICE ?=
 # The first team signed in to Xcode, so that the ID stays out of git.
 DEVELOPMENT_TEAM ?= $(shell /usr/libexec/PlistBuddy -c 'Print :IDEProvisioningTeamByIdentifier' \
 	~/Library/Preferences/com.apple.dt.Xcode.plist 2>/dev/null | awk '/teamID = / { print $$3; exit }')
@@ -59,7 +57,12 @@ done
 endef
 
 .DEFAULT_GOAL := help
-.PHONY: help check format-check lint test-kit test-app format generate open run install clean
+.PHONY: help check format-check lint test-kit test-app format generate open run install install-iphone install-ipad clean
+
+# Both installs use the same signed app and provisioning-profile directory.
+ifneq ($(filter install install-iphone install-ipad,$(MAKECMDGOALS)),)
+.NOTPARALLEL:
+endif
 
 help: ## List the commands
 	@awk -F ':.*## ' '/^[a-z-]+:.*## / { printf "  make %-13s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -105,16 +108,39 @@ run: generate ## Run the app in the simulator
 	@xcrun simctl launch --terminate-running-process '$(SIMULATOR)' $(BUNDLE_ID) >/dev/null
 	@open -b com.apple.dt.Devices
 
+install: install-iphone ## Install on the iPhone
+install-iphone: DEVICE_FAMILY := iPhone
+install-ipad: DEVICE_FAMILY := iPad
+install-iphone: generate ## Install on the iPhone
+install-ipad: generate ## Install on the iPad
+
 # Installs over the old copy, which keeps its data. Never uninstall first.
-install: generate ## Install on the iPhone, for 7 more days
-	@test -n '$(DEVICE)' || { echo 'No paired iPhone found.'; exit 1; }
-	@test -n '$(DEVELOPMENT_TEAM)' || { echo 'No team found. Sign in under Xcode > Settings > Accounts.'; exit 1; }
-	@$(renew_profile); \
-	$(XCODEBUILD) build -quiet -configuration Release -destination 'generic/platform=iOS' -allowProvisioningUpdates || { \
-		echo 'If signing failed, check the internet and the account in Xcode > Settings > Accounts.'; exit 1; }
-	@xcrun devicectl device install app --device '$(DEVICE)' $(PRODUCTS)/Release-iphoneos/DeckSmash.app >/dev/null
-	@xcrun devicectl device process launch --terminate-existing --device '$(DEVICE)' $(BUNDLE_ID) >/dev/null || { \
-		echo 'Installed, but it did not open. Unlock the phone. If the developer is not trusted yet, allow it'; \
+install-iphone install-ipad: export DECK_SMASH_DEVICE = $(DEVICE)
+install-iphone install-ipad:
+	@family='$(DEVICE_FAMILY)'; device="$$DECK_SMASH_DEVICE"; \
+	if test -z "$$device"; then \
+		devices=$$(xcrun devicectl list devices --hide-headers --hide-default-columns --columns Identifier \
+			--filter "properties.hardware.productFamily = '$$family' AND properties.hardware.fidelity = 'physical'") || exit 1; \
+		device=$$(printf '%s\n' "$$devices" | awk '/\(UDID\)/ { print $$1; exit }'); \
+	fi; \
+	test -n "$$device" || { echo "No paired $$family found. Connect it and trust this Mac."; exit 1; }; \
+	details=$$(xcrun devicectl device info details --device "$$device" --quiet \
+		--json-output - --omit-deprecated-fields-in-json) || exit 1; \
+	property() { printf '%s' "$$details" | plutil -extract "result.properties.$$1" raw -o - -; }; \
+	test "$$(property hardware.fidelity)" = physical && test "$$(property hardware.productFamily)" = "$$family" || { \
+		echo "Choose a physical $$family for $@."; exit 1; }; \
+	if printf '%s' "$$details" | plutil -extract result.properties.state.developerModeStatus.disabled json -o - - >/dev/null 2>&1; then \
+		echo "Enable Developer Mode on the $$family in Settings > Privacy & Security, then reconnect it."; exit 1; \
+	fi; \
+	udid=$$(property hardware.udid) || exit 1; \
+	test -n '$(DEVELOPMENT_TEAM)' || { echo 'No team found. Sign in under Xcode > Settings > Accounts.'; exit 1; }; \
+	$(renew_profile); \
+	$(XCODEBUILD) build -quiet -configuration Release -destination "platform=iOS,id=$$udid" \
+		-allowProvisioningUpdates -allowProvisioningDeviceRegistration || { \
+		echo 'If signing failed, check the internet and the account in Xcode > Settings > Accounts.'; exit 1; }; \
+	xcrun devicectl device install app --device "$$udid" $(PRODUCTS)/Release-iphoneos/DeckSmash.app >/dev/null || exit 1; \
+	xcrun devicectl device process launch --terminate-existing --device "$$udid" $(BUNDLE_ID) >/dev/null || { \
+		echo "Installed, but it did not open. Unlock the $$family. If the developer is not trusted yet, allow it"; \
 		echo 'in Settings > General > VPN & Device Management. Then open the app or run this again.'; exit 1; }
 
 clean: ## Delete everything make has built

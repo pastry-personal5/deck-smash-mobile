@@ -9,6 +9,7 @@
 ## Keep output quiet
 
 - Format, lint, test, build, run and install through `make`, never with the tools directly.
+- Use `make install` or `make install-iphone` for the physical iPhone and `make install-ipad` for the physical iPad.
 - A step that passes prints at most one line. A step that fails prints only its errors. New `make` targets follow this too.
 - If the errors are not enough, search `build/logs/<target>.log`. Never print a whole log.
 

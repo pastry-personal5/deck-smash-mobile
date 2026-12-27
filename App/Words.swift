@@ -138,11 +138,16 @@ enum Words {
 
     // MARK: Notifications
 
+    private static var installCommand: String {
+        UIDevice.current.userInterfaceIdiom == .pad ? "make install-ipad" : "make install"
+    }
+
     /// Shorter than in Problems, because iOS cuts off a long title and more than two lines.
     static func expiryWarning(_ date: Date) -> ProblemText {
         ProblemText(
             title: "Deck Smash stops opening soon",
-            advice: "It works until \(dayAndTime(date)). Run make install. Do not delete it first.")
+            advice: "It works until \(dayAndTime(date)). Run \(installCommand). "
+                + "Do not delete it first.")
     }
 
     static let reminder = ProblemText(title: "Time to study", advice: "Your cards are ready.")
@@ -160,7 +165,8 @@ enum Words {
     static func expiry(_ date: Date) -> ProblemText {
         ProblemText(
             title: "Deck Smash stops opening on \(dayAndTime(date))",
-            advice: "Install it again with make install, over this one. Do not delete it first.")
+            advice: "Install it again with \(installCommand), over this one. "
+                + "Do not delete it first.")
     }
 
     /// With the time, because an install can end just after midnight.
