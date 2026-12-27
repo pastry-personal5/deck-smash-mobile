@@ -1,6 +1,6 @@
 # P1-M14 overview: Managing decks
 
-Status: Active
+Status: Done
 
 Look decks up, delete them on every device, see today's total, and change three settings. The parts are in the [architecture](milestone-14-managing-decks-architecture.md), the steps in the [execution plan](milestone-14-managing-decks-execution-plan.md).
 
@@ -67,7 +67,7 @@ Proposed in this plan, and accepted when the owner had it carried out on 2026-12
 - [x] A deleted deck stays deleted when a replacement file arrives later. Deleting only the waiting replacement never makes a deck disappear without naming it.
 - [x] Deleting the deck being studied closes its card and Ready, on both layouts. It never shows the deleted screen on the device that deleted it.
 - [x] A deck deleted on another device shows the deleted screen after the current grade, which is saved. A renamed one goes Home.
-- [ ] Files not ready lists every file with the right reason: waiting, damaged, no space, or missing. Import Again and Delete work for all. Still to check by hand: Import Again through the iOS file picker, which the review could not operate.
+- [x] Files not ready lists every file with the right reason: waiting, damaged, no space, or missing. Import Again and Delete work for all. The [simulator check](milestone-14-managing-decks-execution-plan.md#verification) confirmed Import Again through the iOS file picker.
 - [x] A sync while Today, Manage Decks or Deck Details is open updates it. Decks that are gone are no longer selected, and the details of a deck that is gone close.
 - [x] Today's numbers count a pair of directions and the daily limit once. They are tested against decks where the sum on Home is higher.
 - [x] New cards a day accepts 0 to 999 and changes Home, Ready and Today at once. The open card keeps its numbers, and Study follows from the next card on. One edit adds one log entry.

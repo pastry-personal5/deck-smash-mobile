@@ -1,12 +1,12 @@
 # P1-M15 execution plan: Ask AI
 
-Status: Active
+Status: Done
 
 The order of work for Ask AI, and how each step is checked. The goal and the checklist are in the [overview](milestone-15-ask-ai-overview.md), the parts in the [architecture](milestone-15-ask-ai-architecture.md).
 
 ## Order of work
 
-The owner approved proceeding while the [last P1-M14 check](milestone-14-managing-decks-overview.md#completion-checklist) is open. Tests come before code in steps 2 to 5.
+The owner approved proceeding while the [last P1-M14 check](milestone-14-managing-decks-overview.md#completion-checklist) was open. Tests come before code in steps 2 to 5.
 
 1. **A throwaway app,** as in P1-M5. The first item runs in the simulator and then on the owner's iPhone, the others only on the iPhone:
    - Select text by hand on a card in a `WebPage` with scripts off. Read it at three moments: before any tap, after opening a menu in the toolbar, and in the action of a menu item. The result decides [how it is read](milestone-15-ask-ai-architecture.md#the-selected-text).
@@ -25,8 +25,8 @@ The owner approved proceeding while the [last P1-M14 check](milestone-14-managin
 ## Verification progress
 
 - In M15 Probe on the owner's iPhone, choosing Read Selection from Ask AI returned the highlighted Korean word. The probe returned to its screen after all four link attempts. The owner confirmed the 4,000-character draft worked and the 8,000-character draft failed.
-- The probe built for the iPhone 18 Pro and iPhone 17 simulators. Simulator screenshots and touch inspection were unavailable on both, so the selection check remains open. The same simulator limitation blocked the last P1-M14 Files picker check.
-- The Release build with the measured limit installed and launched on the owner's iPhone. The real-card pass is pending.
+- The probe built for the iPhone 18 Pro and iPhone 17 simulators. Simulator screenshots and touch inspection were unavailable during that run, which deferred the selection check and the P1-M14 Files picker check.
+- The Release build with the measured limit installed and launched on the owner's iPhone. The owner confirmed that all four templates work from a real card and that Explain also works with selected text.
 - Format and lint passed. The combined check reported 256 passing package tests and 97 passing app tests on the iPhone 17 simulator before stalling at Xcode finalization. The test run used `SIMULATOR='iPhone 17'` and added `-parallel-testing-enabled NO` to `XCODEBUILD`.
 - An in-place template edit reached the app bundle on the next `make run`. The original template was restored and verified in the rebuilt bundle.
 - On 2026-12-27 the iPhone 18 Pro simulator opened Explain in Safari for “civilian”. ChatGPT submitted the prompt before any tap on Send. A temporary template with Korean, both quotes, a line break and `&+=%#` appeared in the conversation with those characters intact. Returning showed the same answer without a sound. With 450 Korean syllables and the word, the copy message appeared and the simulator clipboard matched exactly. Both original files were restored.

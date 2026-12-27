@@ -1,6 +1,6 @@
 # P1-M15 architecture: Ask AI
 
-Status: Active
+Status: Done
 
 How a word or a selection becomes a prompt, and how the prompt reaches ChatGPT. It adds detail to the [software architecture](../software-architecture.md). The goal is in the [overview](milestone-15-ask-ai-overview.md).
 

@@ -1,6 +1,6 @@
 # P1-M14 architecture: Managing decks
 
-Status: Active
+Status: Done
 
 The parts that delete decks, change settings and count all decks together. It adds detail to the [software architecture](../software-architecture.md) and to [Data and sync](../architecture/data-and-sync.md), whose rules apply. The goal is in the [overview](milestone-14-managing-decks-overview.md).
 

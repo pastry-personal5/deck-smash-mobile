@@ -1,6 +1,6 @@
 # P1-M14 execution plan: Managing decks
 
-Status: Active
+Status: Done
 
 The order of work for managing decks, and how each step is checked. The goal and the checklist are in the [overview](milestone-14-managing-decks-overview.md), the parts in the [architecture](milestone-14-managing-decks-architecture.md).
 
@@ -17,6 +17,11 @@ Tests come before code in steps 1 to 6. Each step leaves the app working.
 7. **The screens:** Manage Decks, Deck Details, Today, New Cards, Appearance and the deleted screen, on both layouts. The side menu's dimmed items come alive.
 8. **The simulator,** as in the checklist. Use the [sample decks](../../assets/sample-decks/README.md), never the owner's.
 9. **Finish:** the docs below and `make check`.
+
+## Verification
+
+- On 2026-12-27, imported `card-features.apkg` on the iPhone 17e simulator, then moved its saved package out of the app's simulator container to reproduce a missing file. After relaunch, Manage Decks showed “card-features.apkg: missing on this iPhone”. Import Again opened the iOS Files picker. Selecting the sample from On My iPhone produced the preview for three decks and 31 cards with “Restores the missing file.” Confirming the import restored the package byte for byte and cleared the Files not ready section.
+- `make check SIMULATOR='iPhone 17'` passed format and lint, 263 package tests and 119 app tests.
 
 ## Docs to change
 

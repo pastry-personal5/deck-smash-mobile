@@ -1,6 +1,6 @@
 # P1-M15 overview: Ask AI
 
-Status: Active
+Status: Done
 
 A menu on the answer that opens ChatGPT with a prompt about the card's word or the selected text. The parts are in the [architecture](milestone-15-ask-ai-architecture.md), the steps in the [execution plan](milestone-15-ask-ai-execution-plan.md).
 
@@ -87,5 +87,6 @@ Tapping a field opens a menu of the fields, not another screen. The row in Setti
 - [x] A chosen word field is used at once, also for the open card, and reaches the second device. The model tests check that a failed save restores the old field and requests the [alert](../ux/messages.md#sync-and-settings).
 - [x] No text from a deck can change which app or address is opened. The URL tests cover a value containing a second URL, a fragment and a query separator.
 - [x] The button, the menu and the screen were reviewed in the simulator on iPhone and iPad, in light and dark mode and at the largest text size.
-- [ ] On the owner's iPhone: every template once from a real card, and Explain also with a selection.
+- [x] On the owner's iPhone, all four templates work from a real card.
+- [x] On the owner's iPhone, Explain also uses selected text from a real card.
 - [x] `make check` passes, and the affected docs are up to date. See the [format, lint and test results](milestone-15-ask-ai-execution-plan.md#verification-progress).
