@@ -59,9 +59,31 @@ struct HomeView: View {
     }
 
     private var notices: some View {
-        ForEach(model.notices, id: \.self) { notice in
-            NoticeView(notice: notice, chooseFolder: chooseFolder)
+        Group {
+            ForEach(visibleNotices, id: \.self) { notice in
+                NoticeView(notice: notice, chooseFolder: chooseFolder)
+            }
+            if showsSyncPanel {
+                StudySyncPanel(syncing: model.syncing, chooseFolder: chooseFolder)
+            }
         }
+    }
+
+    private var detailHasSyncPanel: Bool {
+        openDeck != nil && (model.ready?.isDeckDeleted == false || model.study?.isDone == true)
+    }
+
+    private var visibleNotices: [AppModel.Notice] {
+        if detailHasSyncPanel, model.syncing.studyStatus == .chooseFolder {
+            return model.notices.filter { $0 == .needsNewerApp }
+        }
+        return model.notices
+    }
+
+    private var showsSyncPanel: Bool {
+        guard !model.decks.isEmpty, let status = model.syncing.studyStatus, status != .chooseFolder
+        else { return false }
+        return openDeck == nil || (!detailHasSyncPanel && status == .retry)
     }
 }
 

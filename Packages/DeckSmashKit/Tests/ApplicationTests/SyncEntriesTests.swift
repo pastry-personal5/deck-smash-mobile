@@ -48,6 +48,33 @@ import Testing
         #expect(try folder.paths == [path(device, "2026-12"), path(device, "2027-01")])
     }
 
+    @Test func publishReviewAfterInterruptedWrite() async throws {
+        let device = try await TestDevice()
+        let other = try SharedFolder()
+        try await device.sync.choose(folder.url)
+        let lines = try await device.journal.record([review("a")], at: moment(1))
+        let ids = Set(lines.map(\.id))
+        #expect(try await !device.sync.arePublished(ids))
+
+        device.control.left.withLock { $0 = 0 }
+        #expect(await device.syncNow().didFail)
+        #expect(try folder.entries.isEmpty)
+        #expect(try await !device.sync.arePublished(ids))
+
+        device.control.left.withLock { $0 = .max }
+        device.control.interruptAfterWrite.withLock { $0 = true }
+        #expect(await device.syncNow().didFail)
+        #expect(try Set(folder.entries) == ids)
+        #expect(try await !device.sync.arePublished(ids))
+
+        device.control.interruptAfterWrite.withLock { $0 = false }
+        #expect(await !device.syncNow().didFail)
+        #expect(try await device.sync.arePublished(ids))
+        #expect(try folder.entries == lines.map(\.id))
+        try await device.sync.choose(other.url)
+        #expect(try await !device.sync.arePublished(ids))
+    }
+
     @Test func halfWrittenLine() async throws {
         let device = try await TestDevice()
         try await device.sync.choose(folder.url)

@@ -48,6 +48,12 @@ public struct SyncWithFolder: Sendable {
         try store.read { try status($0) }
     }
 
+    /// Checks that these entries were written to or read from the selected folder.
+    @concurrent
+    public func arePublished(_ entries: Set<UUID>) async throws -> Bool {
+        try store.read { try $0.arePublished(entries) }
+    }
+
     private func status(_ tables: any StoreTables) throws -> SyncStatus {
         var status = SyncStatus()
         status.needsNewerApp = try tables.needNewerApp()

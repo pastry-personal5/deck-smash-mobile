@@ -173,7 +173,7 @@ Grading and sync use the same recalculation. There is no second, faster path tha
 
 FSRS runs with [these settings](research/cards-and-scheduling.md#settings). Changing any of them, or the FSRS library, can change every due date. Both devices then need the same app version to agree, so the project names one exact version of `swift-fsrs`.
 
-**Sync** runs when the app opens, when a deck is done or its card is closed, after an import, a deletion or a new daily limit, when the user leaves the app, and on request. Leaving matters most, because people rarely end study with a button. The app [asks iOS for extra time](https://developer.apple.com/documentation/uikit/extending-your-app-s-background-execution-time) to finish. The steps are in [Data and sync](architecture/data-and-sync.md#sync-steps).
+**Sync** runs when the app opens, after imports, deletions and settings changes, when the user leaves the app, and on request. Study also requests sync on completion, when going Home, when closing or changing decks, and when tapping Study Now. The app checks the saved review IDs against the current folder’s publication markers off the main actor. The app [asks iOS for extra time](https://developer.apple.com/documentation/uikit/extending-your-app-s-background-execution-time) to finish when it leaves the foreground. The steps are in [Data and sync](architecture/data-and-sync.md#sync-steps).
 
 ## Untrusted decks
 

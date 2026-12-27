@@ -41,6 +41,13 @@ extension DatabaseTables {
         }
     }
 
+    func arePublished(_ entries: Set<UUID>) throws -> Bool {
+        let statement = try database.cachedStatement(sql: "SELECT published FROM log WHERE id = ?")
+        return try entries.allSatisfy { id in
+            try Bool.fetchOne(statement, arguments: [id.uuidString]) == true
+        }
+    }
+
     func unpublishAll() throws { try run("UPDATE log SET published = 0") }
 
     func logFiles() throws -> [LogFile] {

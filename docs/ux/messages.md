@@ -257,6 +257,17 @@ Under an open entry: "In these decks" and "Files", each with its names.
 | From Deck Details, and the file holds other decks | The title counts them all, and their names are on the screen behind the alert |
 | Saving fails | A second alert: **Nothing was deleted.** Deck Smash could not save to this iPhone. Free some space, then try again. |
 
+## Study sync
+
+Done, Home and Ready show active sync and any applicable action. During Study, only the title appears. The panel disappears after a successful sync. Home uses its existing notice when a folder is needed.
+
+| Title | Detail | Action |
+|---|---|---|
+| Syncing… | Progress indicator | |
+| Waiting to sync | Your study progress is saved on this device. | |
+| Sync did not finish | Your study progress is saved on this device. | Retry |
+| Sync folder needed | Your study progress is saved on this device. | Choose Sync Folder |
+
 ## Sync and settings
 
 **Before the folder picker opens** (a sheet)

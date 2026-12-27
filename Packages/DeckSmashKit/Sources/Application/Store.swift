@@ -39,6 +39,7 @@ public protocol StoreTables {
     func save(_ install: Install) throws
     /// Entries that were not seen in the sync folder yet, in time order.
     func unpublished() throws -> [LogLine]
+    func arePublished(_ entries: Set<UUID>) throws -> Bool
     func setPublished(_ entries: [UUID]) throws
     func unpublishAll() throws
     /// The log files of the sync folder, as they were when last read.

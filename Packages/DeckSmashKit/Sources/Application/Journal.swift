@@ -22,9 +22,10 @@ public actor Journal {
     }
 
     /// Records what the user did. `files` are those of the import events.
+    @discardableResult
     public func record(
         _ events: [LogEntry.Event], files: [DeckFile] = [], at moment: Moment
-    ) throws {
+    ) throws -> [LogLine] {
         let state = try store.read { LogState(try $0.changes()) }
         var latest = state.latest ?? 0
         var lines = try joiningRenames(of: events).map { event in
@@ -53,6 +54,7 @@ public actor Journal {
             lines.append(try LogLine(LogEntry(moment: moment, event: removal)))
         }
         try update(adding: lines, files: files)
+        return lines
     }
 
     /// Deletes the files of a group, unless more belongs to it by now. Then it returns the new

@@ -233,6 +233,8 @@ When the deck has nothing left, the done screen appears:
 | [menu]                               |
 |                                      |
 |     This deck is done for today      |
+|             Syncing…                 |
+|                                      |
 |           62 cards studied           |
 |                                      |
 |   Tomorrow: 8 due and up to 20 new   |
@@ -245,6 +247,8 @@ When the deck has nothing left, the done screen appears:
 - **Cards studied** counts every card of this deck graded today, once each.
 - **If nothing comes tomorrow**, the screen names the next due date instead: "Next cards: Fri 1 Jan". The year follows if it is 12 months or more away.
 - **A new study day starts at 04:00**, also while the app is open.
+- **Sync starts when the deck is done**, as soon as the last grade is saved and the queue is found empty. Done shows [sync progress and any action needed](ux/messages.md#study-sync) while the summary loads. The sync panel disappears on success.
+- **Returning Home, closing Study, choosing a deck and tapping Study Now also request sync.** Home and Ready can show details and actions. A compact status in Study leaves navigation and grading available. Progress received during sync applies when the next card is selected.
 
 ### Deleted on another device
 

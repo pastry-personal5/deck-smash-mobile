@@ -16,6 +16,7 @@ final class TestSyncFolder: SyncFolder {
         let listings = Mutex(0)
         /// How many more files can be read, written or deleted.
         let left = Mutex(Int.max)
+        let interruptAfterWrite = Mutex(false)
     }
 
     private let folder: any SyncFolder
@@ -61,6 +62,7 @@ final class TestSyncFolder: SyncFolder {
     func write(_ data: Data, to path: String) throws {
         try step()
         try folder.write(data, to: path)
+        if control.interruptAfterWrite.withLock({ $0 }) { throw Interruption() }
     }
 
     func add(_ file: URL, as path: String) throws {

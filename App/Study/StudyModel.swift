@@ -8,8 +8,10 @@ import Observation
 final class StudyModel {
     private(set) var page: CardPage?
     private(set) var card: StudyCard?
-    /// Set when the deck has nothing left.
+    private(set) var isDone = false
+    /// Loads after the deck is found complete.
     private(set) var done: DeckSummary?
+    private(set) var savedReviews: Set<UUID> = []
     /// Another device deleted the deck.
     private(set) var isDeckDeleted = false
     private(set) var kind = CardSide.Kind.question
@@ -54,7 +56,7 @@ final class StudyModel {
     private var isReady = false
 
     /// Whether no card is open any more.
-    var isOver: Bool { done != nil || isDeckDeleted }
+    var isOver: Bool { isDone || isDeckDeleted }
 
     init(
         session: StudySession, pause: Duration = .seconds(0.3), askAI: AskAIModel = AskAIModel(),
@@ -135,7 +137,7 @@ final class StudyModel {
         isSaving = true
         sound.stop()
         do {
-            try await session.grade(grade, at: .now)
+            if let id = try await session.saveGrade(grade, at: .now) { savedReviews.insert(id) }
         } catch {
             isSaving = false
             isReady = true
@@ -157,13 +159,15 @@ final class StudyModel {
             } else {
                 switch try await session.deckState() {
                 case .here:
-                    done = try await session.summary(at: .now)
+                    isDone = true
                     updateSound()
                     onDone()
+                    done = try await session.summary(at: .now)
                 case .moved: onDeckGone()
                 case .deleted:
                     isDeckDeleted = true
                     updateSound()
+                    onDone()
                 }
             }
         } catch {

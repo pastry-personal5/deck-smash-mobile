@@ -50,11 +50,16 @@ public actor StudySession {
 
     /// Grades the open card, once. If this throws, the card is still open.
     public func grade(_ grade: Grade, at now: Moment) async throws {
-        guard let card = open else { return }
+        _ = try await saveGrade(grade, at: now)
+    }
+
+    /// Also returns the journal entry ID so the app can confirm it reached the sync folder.
+    public func saveGrade(_ grade: Grade, at now: Moment) async throws -> UUID? {
+        guard let card = open else { return nil }
         // Before waiting, so that a second grade finds no card.
         open = nil
         do {
-            try await journal.record([.review(card.id, grade)], at: now)
+            return try await journal.record([.review(card.id, grade)], at: now).first?.id
         } catch {
             open = card
             throw error

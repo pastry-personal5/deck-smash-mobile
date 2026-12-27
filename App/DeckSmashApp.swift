@@ -31,7 +31,12 @@ struct DeckSmashApp: App {
 
 extension Services {
     @concurrent
-    static func open(in url: URL, device: UUID? = nil) async throws -> Services {
+    static func open(
+        in url: URL, device: UUID? = nil,
+        openSyncFolder: @escaping @Sendable (Data) throws -> any SyncFolder = {
+            try PickedFolder(bookmark: $0)
+        }
+    ) async throws -> Services {
         let folder = try DataFolder(url)
         let store = try DatabaseStore(folder.database)
         let library = try PackageFolder(folder.packages)
@@ -39,7 +44,7 @@ extension Services {
             store: store, library: library, scheduler: FSRSScheduler())
         let sync = SyncWithFolder(
             store: store, library: library, journal: journal,
-            bookmark: PickedFolder.bookmark, open: { try PickedFolder(bookmark: $0) })
+            bookmark: PickedFolder.bookmark, open: openSyncFolder)
         try sync.prepare(device: device)
         return Services(
             browse: BrowseLibrary(store: store),

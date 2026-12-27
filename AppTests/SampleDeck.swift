@@ -14,8 +14,11 @@ final class SampleDeck {
 
     private nonisolated(unsafe) var other: OpaquePointer?
 
-    init(named name: String = "card-features") async throws {
-        services = try await Services.open(in: folder)
+    init(
+        named name: String = "card-features",
+        open: (URL) async throws -> Services = { try await Services.open(in: $0) }
+    ) async throws {
+        services = try await open(folder)
         let url = Bundle(for: SampleDeck.self).resourceURL!
             .appending(path: "sample-decks/\(name).apkg")
         let file = try await services.importDeck.read(url)

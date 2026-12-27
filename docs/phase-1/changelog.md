@@ -6,6 +6,8 @@ Changes of plan in [Phase 1](phase-1.md), newest first: milestones reordered or 
 
 ## 2026-12-27
 
+- **P1-M23 added:** the owner requested immediate sync and visible feedback after completing a deck, returning Home, switching decks and starting Study.
+
 - **P1-M21 and P1-M22 added:** the owner requested install commands for both physical devices and a maintainability pass before version 1.0.0.
 
 - **P1-M18, a shorter warning:** the plan reused the text of Problems. The simulator showed that iOS cuts its title off before the date, so the date moved to the text, and the text was shortened to two lines.

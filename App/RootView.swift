@@ -49,7 +49,7 @@ struct MainView: View {
     private var isSplit: Bool { isWide && (model.screen == .home || model.screen == .study) }
 
     private var isReadyOpen: Binding<Bool> {
-        Binding(get: { model.ready != nil }, set: { if !$0 { model.ready = nil } })
+        Binding(get: { model.ready != nil }, set: { if !$0 { model.leaveReady() } })
     }
 
     private var columns: Binding<NavigationSplitViewVisibility> {
@@ -91,7 +91,9 @@ struct MainView: View {
                     hasOpenCard: model.hasOpenCard && !isWide,
                     hasProblems: model.hasProblems()
                 ) { screen in
-                    if let screen { model.screen = screen == .home ? model.home : screen }
+                    if let screen {
+                        if screen == .home { model.goHome() } else { model.screen = screen }
+                    }
                     isMenuOpen = false
                 }
                 .transition(.move(edge: .leading))
@@ -183,7 +185,7 @@ struct MainView: View {
     /// The right side.
     @ViewBuilder private var beside: some View {
         if model.screen == .study, let study = model.study {
-            StudyView(model: study, goHome: nil)
+            studyView(study, goHome: nil)
         } else if let ready = model.ready {
             readyView(ready, goHome: nil)
         } else {
@@ -206,7 +208,7 @@ struct MainView: View {
                     home(openDeck: nil)
                         .navigationDestination(isPresented: isReadyOpen) {
                             if let ready = model.ready {
-                                readyView(ready) { model.ready = nil }
+                                readyView(ready, goHome: model.leaveReady)
                             }
                         }
                 case .today: TodayView(model: model)
@@ -229,7 +231,7 @@ struct MainView: View {
                         isDetailOpen: $isSettingOpen)
                 case .study:
                     if let study = model.study {
-                        StudyView(model: study) { model.screen = .home }
+                        studyView(study, goHome: model.goHome)
                     }
                 }
             }
@@ -254,10 +256,19 @@ struct MainView: View {
     }
 
     private func readyView(_ ready: ReadyModel, goHome: (() -> Void)?) -> some View {
-        ReadyView(model: ready, goHome: goHome) { model.studyNow() }
-            // Another deck beside the list is a new screen, which loads its numbers.
-            .id(ObjectIdentifier(ready))
+        ReadyView(
+            model: ready, syncing: model.syncing, chooseFolder: chooseFolder, goHome: goHome,
+            study: model.studyNow
+        )
+        // Another deck beside the list is a new screen, which loads its numbers.
+        .id(ObjectIdentifier(ready))
     }
+
+    private func studyView(_ study: StudyModel, goHome: (() -> Void)?) -> some View {
+        StudyView(model: study, syncing: model.syncing, chooseFolder: chooseFolder, goHome: goHome)
+    }
+
+    private func chooseFolder() { isChoosingFolder = true }
 
     private var menuButton: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {

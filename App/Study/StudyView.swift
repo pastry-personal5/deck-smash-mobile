@@ -6,6 +6,8 @@ import WebKit
 /// One card after another: the question, then its answer. The done screen follows the last one.
 struct StudyView: View {
     let model: StudyModel
+    let syncing: SyncModel
+    let chooseFolder: () -> Void
     /// Nothing beside the list.
     let goHome: (() -> Void)?
     @State private var id = UUID()
@@ -23,10 +25,12 @@ struct StudyView: View {
 
     var body: some View {
         Group {
-            if let summary = model.done {
+            if model.isDone {
                 EndView(
                     title: "This deck is done for today",
-                    text: Words.doneLines(for: summary).joined(separator: "\n"), goHome: goHome)
+                    text: model.done.map { Words.doneLines(for: $0).joined(separator: "\n") },
+                    goHome: goHome,
+                    syncPanel: StudySyncPanel(syncing: syncing, chooseFolder: chooseFolder))
             } else if model.isDeckDeleted {
                 DeletedView(goHome: goHome)
             } else {
@@ -86,6 +90,7 @@ struct StudyView: View {
             .background(isDark ? .black : .white)
             // Below the card, not over it, so that a long card never scrolls behind them.
             VStack(spacing: 8) {
+                StudySyncPanel(syncing: syncing, chooseFolder: chooseFolder, compact: true)
                 if model.kind == .question, let numbers = model.card?.numbers {
                     NumbersSum(numbers: numbers)
                 }
@@ -118,25 +123,31 @@ struct DeletedView: View {
 /// The done screen and the deleted screen.
 private struct EndView: View {
     let title: LocalizedStringKey
-    let text: String
+    let text: String?
     /// Nothing beside the list.
     let goHome: (() -> Void)?
+    var syncPanel: StudySyncPanel?
     @State private var isReady = false
 
     var body: some View {
-        ScrollView {
-            ContentUnavailableView {
-                Text(title)
-            } description: {
-                Text(text)
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(spacing: 16) {
+                    Text(title).font(.title2.bold())
+                    if let syncPanel { syncPanel }
+                    if let text { Text(text).foregroundStyle(.secondary) }
+                }
+                .multilineTextAlignment(.center)
+                .padding()
+                .readableWidth()
             }
-        }
-        // In the middle, unless large text needs more than the screen.
-        .defaultScrollAnchor(.center, for: .alignment)
-        .safeAreaInset(edge: .bottom) {
+            // Center short content while keeping long content readable from the top.
+            .defaultScrollAnchor(.center, for: .alignment)
+            .defaultScrollAnchor(.top, for: .sizeChanges)
             if let goHome {
                 StudyButton(title: "Go Back Home") { if isReady { goHome() } }
                     .padding(.horizontal)
+                    .padding(.top, 8)
                     .padding(.bottom, 8)
             }
         }

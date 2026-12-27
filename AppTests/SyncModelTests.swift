@@ -1,18 +1,20 @@
 import Application
 import Domain
 import Foundation
+import Infrastructure
 import Testing
 
 @testable import DeckSmash
 
 @MainActor @Suite struct SyncModelTests {
-    private let sample: SampleDeck
-    private let model: AppModel
-    private let folder = TemporaryFolder()
-    private let deck = "Card features::3 Harmful"
+    let sample: SampleDeck
+    let model: AppModel
+    let folder = TemporaryFolder()
+    let deck = "Card features::3 Harmful"
+    let writes = DelayedSyncFolder.Writes()
 
     /// Goes away with the test.
-    private final class TemporaryFolder {
+    final class TemporaryFolder {
         let url = URL.temporaryDirectory.appending(path: "sync-\(UUID().uuidString)")
         init() {
             try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
@@ -21,7 +23,12 @@ import Testing
     }
 
     init() async throws {
-        let sample = try await SampleDeck()
+        let writes = self.writes
+        let sample = try await SampleDeck { url in
+            try await Services.open(in: url) {
+                DelayedSyncFolder(folder: try PickedFolder(bookmark: $0), writes: writes)
+            }
+        }
         self.sample = sample
         model = AppModel(
             open: { sample.services }, startFresh: {},
@@ -29,12 +36,12 @@ import Testing
         await model.start()
     }
 
-    private func choose(_ folder: TemporaryFolder) async {
+    func choose(_ folder: TemporaryFolder) async {
         model.syncing.choose(folder.url)
         await model.syncing.finish()
     }
 
-    private func reviews(in folder: TemporaryFolder) throws -> Int {
+    func reviews(in folder: TemporaryFolder) throws -> Int {
         try logs(in: folder).reduce(0) { $0 + $1.components(separatedBy: "\"review\"").count - 1 }
     }
 
@@ -57,17 +64,18 @@ import Testing
         try Data((line + "\n").utf8).write(to: log.appending(path: "2026-12.jsonl"))
     }
 
-    private func study(_ grades: Int) async throws -> StudyModel {
+    func study(_ grades: Int) async throws -> StudyModel {
         model.open(try #require(model.decks.first { $0.deck.name == deck }))
         model.studyNow()
         let study = try #require(model.study)
         await study.start()
         await study.finishRendering()
+        await model.syncing.finish()
         for _ in 0..<grades { await grade(study) }
         return study
     }
 
-    private func grade(_ study: StudyModel) async {
+    func grade(_ study: StudyModel) async {
         study.showAnswer()
         await study.finishRendering()
         await study.grade(.easy)
@@ -106,7 +114,9 @@ import Testing
         await model.syncing.finish()
         #expect(try reviews(in: folder) == 8)
     }
+}
 
+extension SyncModelTests {
     @Test func anotherFolderDuringASync() async throws {
         let other = TemporaryFolder()
         model.syncing.choose(folder.url)

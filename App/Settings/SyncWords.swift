@@ -98,3 +98,21 @@ extension Words {
         }
     }
 }
+
+extension SyncModel.StudyStatus {
+    var title: String {
+        switch self {
+        case .syncing: "Syncing…"
+        case .waiting: "Waiting to sync"
+        case .retry: "Sync did not finish"
+        case .chooseFolder: "Sync folder needed"
+        }
+    }
+
+    var detail: String? {
+        switch self {
+        case .waiting, .retry, .chooseFolder: "Your study progress is saved on this device."
+        case .syncing: nil
+        }
+    }
+}

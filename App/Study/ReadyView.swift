@@ -36,6 +36,8 @@ final class ReadyModel {
 
 struct ReadyView: View {
     let model: ReadyModel
+    let syncing: SyncModel
+    let chooseFolder: () -> Void
     /// Nothing beside the list.
     let goHome: (() -> Void)?
     let study: () -> Void
@@ -59,6 +61,7 @@ struct ReadyView: View {
                     Text(Words.readyLines(for: summary).joined(separator: "\n"))
                         .foregroundStyle(.secondary)
                 }
+                StudySyncPanel(syncing: syncing, chooseFolder: chooseFolder)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding()

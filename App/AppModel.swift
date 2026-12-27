@@ -51,11 +51,17 @@ final class AppModel {
     var screen = Screen.home {
         didSet {
             tapped = nil
+            goHomeWhenSaved = false
             if screen != .manage { manage.close() }
-            if study != nil, screen == .home || (screen != .study && !hasOpenCard) {
-                study?.isOnScreen = false
-                study = nil
-                syncing.request()
+            if let study, screen != .study {
+                if study.isSaving { studyToSyncAfterSave = study }
+                if oldValue == .study || screen == .home {
+                    syncing.requestStudySync(reviews: study.savedReviews)
+                }
+                if screen == .home || study.isOver {
+                    study.isOnScreen = false
+                    self.study = nil
+                }
             }
             updateSound()
         }
@@ -74,6 +80,8 @@ final class AppModel {
     private var studiedDeck: String?
     /// Waits until the grade of the open card is saved.
     private var tapped: BrowseLibrary.Entry?
+    private var goHomeWhenSaved = false
+    private weak var studyToSyncAfterSave: StudyModel?
     private var isInFront = false
     let imports = ImportModel()
     let manage = ManageModel()
@@ -136,7 +144,12 @@ final class AppModel {
         isInFront = isActive
         updateSound()
         syncing.isActive = isActive
-        syncing.request()
+        if let study, !isActive {
+            if study.isSaving { studyToSyncAfterSave = study }
+            syncing.requestStudySync(reviews: study.savedReviews)
+        } else {
+            syncing.request()
+        }
         if isActive {
             Task { await reminder.loadPermission() }
         } else {
@@ -168,9 +181,10 @@ final class AppModel {
     /// After the user deleted these decks. Before the decks are loaded, or the deleted screen would
     /// say that another device did it.
     private func close(_ decks: Set<String>) async {
-        if let deck = study == nil ? nil : studiedDeck, decks.contains(deck) {
-            study?.isOnScreen = false
-            study = nil
+        if let study, let deck = studiedDeck, decks.contains(deck) {
+            study.isOnScreen = false
+            self.study = nil
+            syncing.requestStudySync(reviews: study.savedReviews)
             // The user can have gone back to the card meanwhile.
             if screen == .study { screen = .home }
         }
@@ -196,51 +210,6 @@ final class AppModel {
         } catch {
             fail(error)
         }
-    }
-
-    var hasOpenCard: Bool { study.map { !$0.isOver } ?? false }
-
-    /// The deck of Ready, the card or the done screen.
-    var openDeck: String? { study == nil ? ready?.deck : studiedDeck }
-
-    /// Where Home in the side menu leads. Beside the list, the card is part of it.
-    var home: Screen { isWide && study != nil ? .study : .home }
-
-    func open(_ entry: BrowseLibrary.Entry) {
-        guard let services else { return }
-        // If the grade cannot be saved, the card and its alert must still be there.
-        if let study, study.isSaving {
-            tapped = entry
-            return
-        }
-        screen = .home
-        ready = ReadyModel(
-            entry, session: services.study(entry.deck.name),
-            onFailure: { [weak self] in self?.fail($0) })
-    }
-
-    func studyNow() {
-        guard let ready else { return }
-        let study = StudyModel(
-            session: ready.session, askAI: askAI, soundModel: sound,
-            onFailure: { [weak self] in self?.fail($0) })
-        study.onSaved = { [weak self] isSaved in
-            guard let self, let entry = tapped else { return }
-            tapped = nil
-            if isSaved { open(entry) }
-        }
-        study.onDone = { [weak self] in self?.syncing.request() }
-        study.onDeckGone = { [weak self, weak study] in
-            // A card that was closed meanwhile can still find out.
-            if let self, self.study === study { screen = .home }
-        }
-        study.onGraded = { [weak self] in
-            if let self, isWide { await loadDecks() }
-        }
-        self.study = study
-        studiedDeck = ready.deck
-        screen = .study
-        self.ready = nil
     }
 
     func checkForProblems() async {
@@ -328,6 +297,93 @@ final class AppModel {
         ready = nil
         screen = .home
         state = .failed(StartupProblem(error))
+    }
+}
+
+extension AppModel {
+    var hasOpenCard: Bool { study.map { !$0.isOver } ?? false }
+
+    /// The deck of Ready, the card or the done screen.
+    var openDeck: String? { study == nil ? ready?.deck : studiedDeck }
+
+    /// Where Home in the side menu leads. Beside the list, the card is part of it.
+    var home: Screen { isWide && study != nil ? .study : .home }
+
+    func goHome() {
+        syncing.requestStudySync(reviews: study?.savedReviews ?? [])
+        if study?.isSaving == true {
+            tapped = nil
+            goHomeWhenSaved = true
+        } else {
+            screen = home
+        }
+    }
+
+    func leaveReady() {
+        guard ready != nil else { return }
+        ready = nil
+        syncing.requestStudySync()
+    }
+
+    func open(_ entry: BrowseLibrary.Entry) {
+        guard let services else { return }
+        // If the grade cannot be saved, the card and its alert must still be there.
+        if let study, study.isSaving {
+            goHomeWhenSaved = false
+            tapped = entry
+            return
+        }
+        screen = .home
+        ready = ReadyModel(
+            entry, session: services.study(entry.deck.name),
+            onFailure: { [weak self] in self?.fail($0) })
+        syncing.requestStudySync()
+    }
+
+    func studyNow() {
+        guard let ready else { return }
+        let study = StudyModel(
+            session: ready.session, askAI: askAI, soundModel: sound,
+            onFailure: { [weak self] in self?.fail($0) })
+        study.onSaved = { [weak self, weak study] isSaved in
+            guard let self, let study else { return }
+            finishedSavingGrade(isSaved, in: study)
+        }
+        study.onDone = { [weak self, weak study] in
+            if let self, let study, self.study === study {
+                syncing.requestStudySync(reviews: study.savedReviews)
+            }
+        }
+        study.onDeckGone = { [weak self, weak study] in
+            // A card that was closed meanwhile can still find out.
+            if let self, self.study === study { screen = .home }
+        }
+        study.onGraded = { [weak self] in
+            if let self, isWide { await loadDecks() }
+        }
+        self.study = study
+        studiedDeck = ready.deck
+        screen = .study
+        self.ready = nil
+        syncing.requestStudySync()
+    }
+
+    private func finishedSavingGrade(_ isSaved: Bool, in study: StudyModel) {
+        if self.study !== study {
+            if isSaved { syncing.requestStudySync(reviews: study.savedReviews) }
+            return
+        }
+        let entry = tapped
+        let shouldGoHome = goHomeWhenSaved
+        let shouldSync = studyToSyncAfterSave === study
+        tapped = nil
+        goHomeWhenSaved = false
+        if shouldSync { studyToSyncAfterSave = nil }
+        // The alert is on the card, and Home can be tapped on another screen.
+        if !isSaved, shouldGoHome { screen = .study }
+        guard isSaved else { return }
+        if shouldSync { syncing.requestStudySync(reviews: study.savedReviews) }
+        if shouldGoHome { goHome() } else if let entry { open(entry) }
     }
 }
 
