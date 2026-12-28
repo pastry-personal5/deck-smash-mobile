@@ -15,7 +15,7 @@ final class SyncModel {
     private var showsStudyStatus = false
     private var reviews: Set<UUID> = []
     private var didPublishReviews = false
-    /// Whether the app is on screen. Only then does it ask again for files that are waiting.
+    /// Whether the app is on screen. Only then does it check the folder again and again.
     @ObservationIgnored var isActive = false { didSet { if !isActive { repeating?.cancel() } } }
     /// After a sync that brought something new.
     @ObservationIgnored var onChanges: () async -> Void = {}
@@ -60,12 +60,15 @@ final class SyncModel {
     }
 
     /// Syncs now, or once more after the sync that is running, which may have missed something.
-    func request() {
+    func request() { request(isRoutine: false) }
+
+    /// A routine check does not show as syncing, or the screen would change at every pause.
+    private func request(isRoutine: Bool) {
         guard sync != nil, status.access != .notSetUp || chosen != nil else { return }
         isRequested = true
         repeating?.cancel()
+        if !isRoutine { isWorking = true }
         if running == nil {
-            isWorking = true
             running = Task { await run() }
         }
     }
@@ -106,10 +109,11 @@ final class SyncModel {
         isWorking = false
         running = nil
         time.end()
-        guard isActive, sync != nil, status.waiting > 0 else { return }
-        repeating = Task {
+        guard isActive, sync != nil else { return }
+        repeating = Task { [weak self, pause] in
             try? await Task.sleep(for: pause)
-            if !Task.isCancelled { request() }
+            guard !Task.isCancelled, let self else { return }
+            request(isRoutine: status.waiting == 0)
         }
     }
 

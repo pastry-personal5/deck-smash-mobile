@@ -177,6 +177,20 @@ extension SyncModelTests {
         await model.syncing.finish()
     }
 
+    @Test func findsChangesWhileNothingIsWaiting() async throws {
+        await choose(folder)
+        model.moved(toFront: true)
+        await model.syncing.finish()
+        #expect(model.syncing.status.waiting == 0)
+        try rename(deck)
+        for _ in 0..<500 where !model.decks.contains(where: { $0.deck.name == "Renamed" }) {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(model.decks.contains { $0.deck.name == "Renamed" })
+        model.moved(toFront: false)
+        await model.syncing.finish()
+    }
+
     @Test func readyClosesIfItsDeckIsGone() async throws {
         await choose(folder)
         model.open(try #require(model.decks.first { $0.deck.name == deck }))

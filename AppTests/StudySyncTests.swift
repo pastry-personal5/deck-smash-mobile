@@ -46,6 +46,24 @@ extension SyncModelTests {
         #expect(summary.studied == 8 && summary == source)
     }
 
+    @Test func routineChecksStayQuietUntilTheUserAsks() async throws {
+        await choose(folder)
+        model.moved(toFront: true)
+        await model.syncing.finish()
+        writes.shouldPause.withLock { $0 = true }
+        defer { writes.resume.signal() }
+        try await sample.services.changeSetting.change(.newCardsPerDay(5), at: .now)
+        try await waitForPausedWrite()
+        #expect(!model.syncing.isWorking)
+        model.syncing.request()
+        #expect(model.syncing.isWorking)
+        writes.resume.signal()
+        await model.syncing.finish()
+        #expect(!model.syncing.isWorking)
+        model.moved(toFront: false)
+        await model.syncing.finish()
+    }
+
     @Test func homeDuringAGradeSavePublishesTheGrade() async throws {
         await choose(folder)
         let study = try await study(0)

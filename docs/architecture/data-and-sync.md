@@ -150,7 +150,7 @@ A version number says which app made the rebuildable tables. If it differs, they
 
 Reviews go out before the large packages, because iOS may stop the app soon after the user leaves it.
 
-While a file is waiting and the app is open, sync runs again every 30 seconds. If a package never arrives, the user can import the file again or remove it.
+While the app is open, sync runs again every 30 seconds, so progress from another device appears without a tap. This shows as syncing only if a file is waiting. If a package never arrives, the user can import the file again or remove it.
 
 `SyncWithFolder` runs these steps. [How it is built](../phase-1/milestone-12-sync-architecture.md) has the details.
 
