@@ -109,7 +109,9 @@ final class SyncModel {
         isWorking = false
         running = nil
         time.end()
-        guard isActive, sync != nil else { return }
+        // A file that is damaged or does not fit would be read as a whole at every check.
+        let canRepeat = status.damaged.isEmpty && status.withoutSpace.isEmpty
+        guard isActive, sync != nil, status.waiting > 0 || canRepeat else { return }
         repeating = Task { [weak self, pause] in
             try? await Task.sleep(for: pause)
             guard !Task.isCancelled, let self else { return }

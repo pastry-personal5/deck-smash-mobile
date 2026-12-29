@@ -152,6 +152,9 @@ Reviews go out before the large packages, because iOS may stop the app soon afte
 
 While the app is open, sync runs again every 30 seconds, so progress from another device appears without a tap. This shows as syncing only if a file is waiting. If a package never arrives, the user can import the file again or remove it.
 
+- **During study too:** new grades go out at the next check. Each time, this month's log file is written again as a whole, and iCloud may upload it again.
+- **Not for a file that is damaged or does not fit:** reading it again every 30 seconds would waste the battery. Unless another file is waiting, the next check then comes with the next [sync for another reason](../software-architecture.md#main-flows).
+
 `SyncWithFolder` runs these steps. [How it is built](../phase-1/milestone-12-sync-architecture.md) has the details.
 
 A failure at any step is safe. The next sync repeats the work, and repeated entries are recognized by `id`. If this install's own file has not been downloaded, its entries wait for the next sync.
