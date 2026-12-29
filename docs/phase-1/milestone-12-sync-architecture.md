@@ -32,7 +32,7 @@ Entries and deck files go through `Journal`, like every other change. What only 
 | `PackageLibrary` | Application | Also gives the address of a kept file, so that it can be copied out |
 | `LogState` | Domain | Also says which packages are removed and no longer needed |
 | `StudySession` | Application | Also says when its deck is gone |
-| `SyncModel` | App, `Settings/`, new | Starts sync at the right moments, never two at once, repeats it while files are waiting, and holds the status for the screens |
+| `SyncModel` | App, `Settings/`, new | Starts sync at the right moments, never two at once, repeats it while the app is on screen, and holds the status for the screens |
 | `SettingsView`, `SyncView` | App, `Settings/`, new | The two screens, the explaining sheet and the folder picker |
 | `HomeView`, `SideMenu`, `Words` | App | The notices, "Waiting for your decks", the gear, and the texts |
 
@@ -85,7 +85,7 @@ The numbers are those of the [sync steps](../architecture/data-and-sync.md#sync-
 
 ## The app
 
-- **`SyncModel` syncs** when the app opens or comes back, when a deck is done or its card is closed, after an import, when the user leaves the app, on Sync Now, and after a folder is picked. While files are waiting and the app is on screen, it repeats every 30 seconds.
+- **`SyncModel` syncs** when the app opens or comes back, when a deck is done or its card is closed, after an import, when the user leaves the app, on Sync Now, and after a folder is picked. While the app is on screen, it [repeats every 30 seconds](../architecture/data-and-sync.md#sync-steps).
 - **When the user leaves the app,** a background task asks iOS for more time. When that time ends, the sync is cancelled, because iOS would otherwise close the app.
 - **After a sync that changed something,** Home loads its decks again and Ready its numbers. Study notices nothing until its next card.
 - **If the open deck is gone**, `StudySession` says so instead of giving a summary, and the app goes Home. The done screen would wrongly say that the deck is done.
@@ -130,5 +130,5 @@ Not checked: the same on an iPhone. [P1-M5](../research/icloud-sync.md#tested-on
 |---|---|---|
 | Sync writes its own notes straight to the `Store` | Sending them through `Journal` | Two parts write to the database, but never to the same tables, except for `published` |
 | Merge all changed log files at once | One file at a time | All new lines are in memory together: about 15 MB for a year on the first sync |
-| Repeat every 30 seconds while files are waiting | Being told by iOS with `NSMetadataQuery` or a file presenter | A file can wait up to 30 seconds longer |
+| Repeat every 30 seconds while the app is on screen | Being told by iOS with `NSMetadataQuery` or a file presenter | A file or a change can wait up to 30 seconds longer |
 | A small stand-in for `SyncFolder` in tests that need waiting files | Only real folders | One test double, because a Mac folder cannot imitate a missing download |

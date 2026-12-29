@@ -4,6 +4,10 @@ Status: Active
 
 Changes of plan in [Phase 1](phase-1.md), newest first: milestones reordered or dropped, and departures from an execution plan.
 
+## 2026-12-28
+
+- **P1-M12, checking while nothing is waiting:** the plan repeated sync only for waiting files. A device trial with the Mac app showed that an iPhone left on Home never received new grades, so the owner approved checking every 30 seconds while the app is on screen.
+
 ## 2026-12-27
 
 - **P1-M23 added:** the owner requested immediate sync and visible feedback after completing a deck, returning Home, switching decks and starting Study.

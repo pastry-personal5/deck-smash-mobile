@@ -177,6 +177,41 @@ extension SyncModelTests {
         await model.syncing.finish()
     }
 
+    @Test func findsChangesWhileNothingIsWaiting() async throws {
+        await choose(folder)
+        model.moved(toFront: true)
+        await model.syncing.finish()
+        #expect(model.syncing.status.waiting == 0)
+        try rename(deck)
+        for _ in 0..<500 where !model.decks.contains(where: { $0.deck.name == "Renamed" }) {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(model.decks.contains { $0.deck.name == "Renamed" })
+        model.moved(toFront: false)
+        await model.syncing.finish()
+    }
+
+    @Test func damagedDeckFileIsNotReadAgainAndAgain() async throws {
+        await choose(folder)
+        try rename("Nothing")
+        let hash = String(repeating: "a", count: 64)
+        try Data("x".utf8).write(to: folder.url.appending(path: "packages/\(hash).apkg"))
+        model.moved(toFront: true)
+        await model.syncing.finish()
+        #expect(model.syncing.status.damaged == [hash] && model.syncing.status.waiting == 0)
+        let log = folder.url.appending(path: "log/other/2026-12.jsonl")
+        let handle = try FileHandle(forWritingTo: log)
+        try handle.seekToEnd()
+        try handle.write(contentsOf: Data("broken\n".utf8))
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(model.syncing.status.broken == 0)
+        model.syncing.request()
+        await model.syncing.finish()
+        #expect(model.syncing.status.broken == 1)
+        model.moved(toFront: false)
+        await model.syncing.finish()
+    }
+
     @Test func readyClosesIfItsDeckIsGone() async throws {
         await choose(folder)
         model.open(try #require(model.decks.first { $0.deck.name == deck }))
